@@ -1274,7 +1274,7 @@
   function highlightTranslationRow(ayahId = state.activeAyah) {
     $$('.translation-row[data-tkey]').forEach(row => {
       const [surahId, rowAyah] = row.dataset.tkey.split(':').map(Number);
-      row.classList.toggle('active', surahId === Number(state.activeSurah) && rowAyah === Number(ayahId));
+      row.classList.toggle('active', Boolean(state.translationAudioOn) && surahId === Number(state.activeSurah) && rowAyah === Number(ayahId));
     });
   }
 
@@ -1358,6 +1358,27 @@
     }
   }
 
+  // Turning the spoken translation off must take effect at once: the reciter
+  // carries on through the surah instead of stopping at the end of the ayah, and
+  // a translation clip that was speaking is cut and the recitation resumes.
+  function releaseTranslatedSessionToPlainRecitation(clipWasSpeaking) {
+    const rows = state.chapterRows || [];
+    if (!rows.length || !getReciter()?.timing?.word_file) return;
+    const wasPlayingArabic = !audio.paused && !audio.ended;
+    if (!wasPlayingArabic && !clipWasSpeaking) return;
+    state.clipEnd = null;
+    state.clipJustEndedAyah = null;
+    state.isFullSurahPlaying = true;
+    if (clipWasSpeaking) {
+      const index = rows.findIndex(row => row.ayahId === Number(state.activeAyah));
+      const next = rows[index + 1];
+      if (!next) { updatePlayButton(); return; }
+      audio.currentTime = next.start / 1000;
+      audio.play().then(updatePlayButton).catch(() => updatePlayButton());
+    }
+    updatePlayButton();
+  }
+
   function setTranslationAudioEnabled(enabled) {
     state.translationAudioOn = Boolean(enabled);
     writeStorage(STORAGE.translationAudio, { on: state.translationAudioOn, lang: state.translationLang });
@@ -1372,8 +1393,12 @@
       refreshTranslationText();
       showToast(`الترجمة الصوتية مفعّلة — ${currentTranslationLang().label}`);
     } else {
+      const wasSession = state.translationSession;
+      const clipWasSpeaking = Boolean(state.translationPlaying || state.translationAyah);
       state.translationSession = false;
       stopTranslationAudio();
+      if (wasSession) releaseTranslatedSessionToPlainRecitation(clipWasSpeaking);
+      highlightTranslationRow();
       showToast('تم إيقاف الترجمة الصوتية');
     }
     applyTranslationAudioUI();
