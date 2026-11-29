@@ -888,6 +888,9 @@
     $('#quran-content').classList.toggle('show-translation', state.translationVisible);
     state.currentPageLayout = pageData;
     refreshTranslationText();
+    // A new page appeared while the spoken translation is being followed: keep the
+    // reader on the translation of the current verse rather than at the page top.
+    if (translationFollowActive()) setTimeout(() => { if (translationFollowActive()) scrollToTranslationRow(state.activeSurah, state.activeAyah); }, 60);
   }
 
   let viewTrackingReady = false;
@@ -1080,7 +1083,19 @@
     renderSurahInformation(state.activeSurah);
   }
 
+  // While spoken translation is playing and its panel is open, the view follows the
+  // translation row of the current verse instead of jumping back up to the Arabic.
+  function translationFollowActive() {
+    return Boolean(state.translationAudioOn && state.translationSession && state.translationVisible && $('#quran-content')?.classList.contains('show-translation'));
+  }
+  function scrollToTranslationRow(surahId, ayahId, block = 'center') {
+    const row = $(`.translation-row[data-tkey="${Number(surahId)}:${Number(ayahId)}"]`);
+    if (!row) return false;
+    row.scrollIntoView({ behavior: 'smooth', block });
+    return true;
+  }
   function scrollToVerse(surahId, ayahId, block = 'center') {
+    if (translationFollowActive() && scrollToTranslationRow(surahId, ayahId, block)) return;
     const el = $(`.ayah-unit[data-surah="${Number(surahId)}"][data-ayah="${Number(ayahId)}"]`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block });
   }
@@ -1289,6 +1304,11 @@
     const content = $('#quran-content');
     if (content) content.classList.add('translation-speaking');
     updatePlayButton();
+    if (translationFollowActive()) {
+      // The row may belong to a page that is still rendering; try again shortly.
+      scrollToTranslationRow(state.activeSurah, ayahId);
+      setTimeout(() => { if (state.translationAyah === Number(ayahId) && translationFollowActive()) scrollToTranslationRow(state.activeSurah, ayahId); }, 450);
+    }
     try {
       await translationAudio.play();
       state.translationErrors = 0;
