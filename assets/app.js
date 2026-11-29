@@ -16,8 +16,17 @@
     audioVolume: 'mishkat.audioVolume.v1',
     audioSession: 'mishkat.audioSession.v1',
     lastView: 'mishkat.lastView.v1',
-    translationAudio: 'mishkat.translationAudio.v1'
+    translationAudio: 'mishkat.translationAudio.v1',
+    prefs: 'mishkat.prefs.v1'
   };
+
+  // Small preferences the site remembers between visits: the last reciter, the
+  // playback speed and whether the translation panel is open.
+  function savePrefs() {
+    try {
+      writeStorage(STORAGE.prefs, { reciterId: state.reciterId, speed: audio.playbackRate || 1, translationVisible: Boolean(state.translationVisible) });
+    } catch (_) {}
+  }
 
   const audio = $('#audio');
   const state = {
@@ -372,6 +381,19 @@
       state.flatIndex = new Map(state.flatVerses.map((entry, index) => [`${entry.surah.id}:${entry.verse.id}`, index]));
       setFallbackPageStarts();
       state.reciterId = (state.reciters.find(reciter => reciter.id === 'nasser_al_qatami_mp3quran') || state.reciters[0]).id;
+      const savedPrefs = readStorage(STORAGE.prefs, null);
+      if (savedPrefs && typeof savedPrefs === 'object') {
+        if (state.reciters.some(reciter => reciter.id === savedPrefs.reciterId)) state.reciterId = savedPrefs.reciterId;
+        const savedSpeed = Number(savedPrefs.speed);
+        if ([...($('#playback-speed')?.options || [])].some(option => Number(option.value) === savedSpeed)) {
+          audio.playbackRate = savedSpeed;
+          for (const select of [$('#playback-speed'), $('#studio-speed')]) { if (select) select.value = String(savedSpeed); }
+        }
+        if (savedPrefs.translationVisible) {
+          state.translationVisible = true;
+          $('#translation-toggle')?.setAttribute('aria-pressed', 'true');
+        }
+      }
       const savedVolume = Number(readStorage(STORAGE.audioVolume, 0.85));
       audio.volume = Number.isFinite(savedVolume) ? Math.max(0, Math.min(1, savedVolume)) : 0.85;
       if ($('#studio-volume')) { $('#studio-volume').value = String(audio.volume); paintRangeFill($('#studio-volume')); }
@@ -2680,7 +2702,7 @@
     state.clipJustEndedAyah = null;
     state.isSeeking = false;
   });
-  $('#playback-speed').addEventListener('change', event => { audio.playbackRate = Number(event.target.value) || 1; });
+  $('#playback-speed').addEventListener('change', event => { audio.playbackRate = Number(event.target.value) || 1; savePrefs(); });
 
   $('#reciter-select').addEventListener('change', async event => {
     const currentAyah = state.activeAyah;
@@ -2689,6 +2711,7 @@
     hideReaderMessage();
     state.isFullSurahPlaying = false;
     state.reciterId = event.target.value;
+    savePrefs();
     if (state.pageRepeat) stopPageRepeat();
     state.translationSession = false;
     stopTranslationAudio();
@@ -2714,6 +2737,7 @@
     state.translationVisible = !state.translationVisible;
     $('#quran-content').classList.toggle('show-translation', state.translationVisible);
     $('#translation-toggle').setAttribute('aria-pressed', String(state.translationVisible));
+    savePrefs();
     if (state.translationVisible) refreshTranslationText();
   });
   $('#translation-audio-toggle')?.addEventListener('click', () => setTranslationAudioEnabled(!state.translationAudioOn));
@@ -2810,7 +2834,7 @@
   $('#studio-progress')?.addEventListener('change', () => { if(Number.isFinite(audio.duration)&&audio.duration>0) audio.currentTime=(Number($('#studio-progress').value)/1000)*audio.duration; state.isSeeking=false; });
   $('#studio-volume')?.addEventListener('input', event => { audio.volume=Math.max(0,Math.min(1,Number(event.target.value))); writeStorage(STORAGE.audioVolume,audio.volume); $('#studio-mute').textContent=audio.volume===0?'◖×':'◖))'; paintRangeFill(event.target); });
   $('#studio-mute')?.addEventListener('click', () => { if(audio.volume>0){state.previousVolume=audio.volume;audio.volume=0;}else audio.volume=state.previousVolume||0.85; $('#studio-volume').value=String(audio.volume); writeStorage(STORAGE.audioVolume,audio.volume); $('#studio-mute').textContent=audio.volume===0?'◖×':'◖))'; });
-  $('#studio-speed')?.addEventListener('change', event => { audio.playbackRate=Number(event.target.value)||1; $('#playback-speed').value=event.target.value; });
+  $('#studio-speed')?.addEventListener('change', event => { audio.playbackRate=Number(event.target.value)||1; savePrefs(); $('#playback-speed').value=event.target.value; });
   $('#open-in-surah-player').addEventListener('click', openSurahInPlayer);
   $('#tafsir-surah-select').addEventListener('change', event => loadTafsirForSurah(Number(event.target.value)));
   $('#tafsir-ayah-number').addEventListener('change', () => { const max=getSurah(Number($('#tafsir-surah-select').value))?.array?.length||1; const value=Math.max(1,Math.min(max,Number($('#tafsir-ayah-number').value)||1)); $('#tafsir-ayah-number').value=String(value); renderSelectedTafsir(); });
