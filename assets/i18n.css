@@ -15,3 +15,16 @@ html.lang-en .translation-panel { direction: ltr; }
 html.lang-en .translation-row.rtl { direction: rtl; text-align: right; }
 html.lang-en .mirror-icon { transform: none; }
 html.lang-en svg:not(.mirror-icon):has(> use[href="#i-arrow"]) { transform: scaleX(-1); }
+html.lang-en #hadith-page-title { display: flex; flex-direction: row-reverse; justify-content: center; gap: .28em; }
+html.lang-en .studio-heading,
+html.lang-en .studio-column,
+html.lang-en .studio-center,
+html.lang-en .player-studio-grid,
+html.lang-en .home-dashboard { direction: ltr; text-align: left; }
+html.lang-en .studio-center { text-align: center; }
+html.lang-en .home-dashboard > .home-intro,
+html.lang-en .home-dashboard > .dashboard-main { direction: ltr; }
+html.lang-en .surah-item,
+html.lang-en .reciter-current,
+html.lang-en .reciter-chip,
+html.lang-en .studio-list-item { text-align: left; }

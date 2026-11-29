@@ -52,7 +52,7 @@ window.MESHKAH_I18N_DYN = {
 'ابدأ رحلتك من سورة الفاتحة': 'Start your journey from Surah Al-Fatihah',
 'لم تبدأ الاستماع بعد': 'You have not started listening yet',
 'ابدأ الاستماع لتظهر هنا': 'Start listening and it will appear here',
-'مدنية': 'Medinan', 'مكية': 'Meccan',
+'مدنية': 'Madinan', 'مكية': 'Makkan',
 'نوع السورة': 'Type of surah', 'عدد الآيات': 'Number of ayahs', 'عدد الكلمات': 'Number of words', 'عدد الحروف': 'Number of letters', 'ترتيب المصحف': 'Mushaf order', 'صفحة البداية': 'Starting page',
 'قارئ': 'reciter',
 'تقدّمي': 'My progress', 'بيانات السور': 'Surah data', 'مشغل السور': 'Surah player', 'التفسير': 'Tafsir', 'الأحاديث': 'Hadith',
