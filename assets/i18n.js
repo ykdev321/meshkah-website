@@ -43,7 +43,7 @@
   const norm = s => String(s).replace(/\s+/g, ' ').trim();
   const surahEn = n => { n = norm(n).replace(/^سورة\s+/, ''); return SURAH[n] || null; };
 
-  const EXACT = Object.assign({}, DYN, UI);
+  const EXACT = Object.assign({}, DYN, UI, window.MESHKAH_I18N_SURAH || {});
   Object.assign(EXACT, {
     'حفص (دون تظليل كلمات)': 'Hafs (no word highlighting)',
     'ترجمة إنجليزية': 'English translation',
@@ -62,6 +62,11 @@
   const PATTERNS = [
     [/^(\S+)، ([٠-٩\d]+) (\S+)$/, m => DAYS[m[1]] && MONTHS[m[3]] ? DAYS[m[1]] + ', ' + MONTHS[m[3]] + ' ' + dig(m[2]) : null],
     [/^([٠-٩\d]+) · (.+)$/, m => SURAH[norm(m[2])] ? dig(m[1]) + ' · ' + SURAH[norm(m[2])] : null],
+    [/^سورة رقم ([٠-٩\d]+) · (مكية|مدنية)$/, m => 'Surah no. ' + dig(m[1]) + ' · ' + (m[2] === 'مكية' ? 'Makkan' : 'Madinan')],
+    [/^الصفحات ([٠-٩\d]+)[–-]([٠-٩\d]+)$/, m => 'Pages ' + dig(m[1]) + ' to ' + dig(m[2])],
+    [/^الجزء ([٠-٩\d]+)[–-]([٠-٩\d]+)$/, m => 'Juz ' + dig(m[1]) + ' to ' + dig(m[2])],
+    [/^الجزء ([٠-٩\d]+)$/, m => 'Juz ' + dig(m[1])],
+    [/^([٠-٩\d]+) آيات$/, m => dig(m[1]) + ' ayahs'],
     [/^سورة (.+)$/, m => { const s = surahEn(m[1]); return s ? 'Surah ' + s : null; }],
     [/^(?:الآية|آية) ([٠-٩\d]+)$/, m => 'Ayah ' + dig(m[1])],
     [/^الصفحة ([٠-٩\d]+)$/, m => 'Page ' + dig(m[1])],

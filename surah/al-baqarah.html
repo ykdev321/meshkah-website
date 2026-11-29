@@ -30,6 +30,7 @@
 <script>(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get('lite'),K='mishkat.lite.v1';if(q==='1'||q==='0')localStorage.setItem(K,q);else if(q==='auto')localStorage.removeItem(K);var o=localStorage.getItem(K),c=navigator.connection||{},m=navigator.deviceMemory,h=navigator.hardwareConcurrency,r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,lite=o==='1'?true:o==='0'?false:!!((m&&m<4)||(h&&h<=2)||c.saveData||r);if(lite)d.classList.add('lite')}catch(e){}})();</script>
 <link href="../assets/styles.css" rel="stylesheet"/>
 <link href="../assets/surah.css" rel="stylesheet"/>
+<link href="../assets/i18n.css" rel="stylesheet"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"سورة البقرة","inLanguage":"ar","description":"سورة البقرة: ٢٨٦ آية مدنية، أطول سور القرآن، وفيها آية الكرسي وآية الدَّين. تعرّف عليها واقرأها في مصحف مشكاة أو استمع لها.","mainEntityOfPage":"https://quran-meshkah.pages.dev/surah/al-baqarah","isPartOf":{"@type":"WebSite","name":"مشكاة","url":"https://quran-meshkah.pages.dev/"},"about":{"@type":"Book","name":"القرآن الكريم"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"كم عدد آيات سورة البقرة؟","acceptedAnswer":{"@type":"Answer","text":"٢٨٦ آية، وهي أطول سورة في القرآن، وتمتد على ٤٨ صفحة في مصحف المدينة."}},{"@type":"Question","name":"هل سورة البقرة مكية أم مدنية؟","acceptedAnswer":{"@type":"Answer","text":"مدنية، نزلت بعد الهجرة، وفيها أول ما نزل بالمدينة من الأحكام المفصّلة."}},{"@type":"Question","name":"أين توجد آية الكرسي؟","acceptedAnswer":{"@type":"Answer","text":"في سورة البقرة، الآية ٢٥٥، وهي أعظم آية في القرآن."}}]}]}</script>
 </head>
 <body class="surah-page">
@@ -251,6 +252,11 @@
 <a class="btn btn-gold js-read" href="../index.html" data-surah="2" data-page="2">اقرأ السورة</a>
 <a class="btn btn-ghost js-listen" href="../player.html" data-surah="2">استمع</a>
 </div>
+<script defer="" src="../assets/i18n-names.js"></script>
+<script defer="" src="../assets/i18n-dict-ui.js"></script>
+<script defer="" src="../assets/i18n-dict-dyn.js"></script>
+<script defer="" src="../assets/i18n-dict-surah.js"></script>
+<script defer="" src="../assets/i18n.js"></script>
 <script defer="" src="../assets/about.js"></script>
 <script>(function(){function st(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 document.addEventListener('click',function(ev){var el=ev.target.closest('.js-read,.js-listen');if(!el)return;var s=Number(el.dataset.surah||0);if(!s)return;

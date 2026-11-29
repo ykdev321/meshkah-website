@@ -155,7 +155,7 @@ function page(s, all) {
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#08090a" name="theme-color"/>
-<meta content="8.5.0" name="application-version"/>
+<meta content="8.6.0" name="application-version"/>
 <meta property="og:site_name" content="مشكاة"/>
 <meta property="og:type" content="article"/>
 <meta property="og:locale" content="ar_AR"/>
@@ -181,6 +181,7 @@ function page(s, all) {
 ${LITE_SCRIPT}
 <link href="../assets/styles.css" rel="stylesheet"/>
 <link href="../assets/surah.css" rel="stylesheet"/>
+<link href="../assets/i18n.css" rel="stylesheet"/>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="surah-page">
@@ -272,6 +273,11 @@ ${footer()}
 <a class="btn btn-gold js-read" href="../index.html" data-surah="${s.id}" data-page="${s.pageStart}">اقرأ السورة</a>
 <a class="btn btn-ghost js-listen" href="../player.html" data-surah="${s.id}">استمع</a>
 </div>
+<script defer="" src="../assets/i18n-names.js"></script>
+<script defer="" src="../assets/i18n-dict-ui.js"></script>
+<script defer="" src="../assets/i18n-dict-dyn.js"></script>
+<script defer="" src="../assets/i18n-dict-surah.js"></script>
+<script defer="" src="../assets/i18n.js"></script>
 <script defer="" src="../assets/about.js"></script>
 <script>(function(){function st(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 document.addEventListener('click',function(ev){var el=ev.target.closest('.js-read,.js-listen');if(!el)return;var s=Number(el.dataset.surah||0);if(!s)return;

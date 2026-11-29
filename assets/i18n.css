@@ -13,3 +13,4 @@ html.lang-en #daily-verse-text,
 html.lang-en .surah-item-copy small { direction: rtl; }
 html.lang-en .translation-panel { direction: ltr; }
 html.lang-en .translation-row.rtl { direction: rtl; text-align: right; }
+html.lang-en .mirror-icon { transform: scaleX(-1); }
