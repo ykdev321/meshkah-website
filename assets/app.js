@@ -1693,21 +1693,41 @@
     try {
       // On browsers that support the File System Access API, stream the MP3
       // straight to disk. This avoids loading large surah files into RAM.
+      // The file is fetched first: some audio hosts (cdn.islamic.network, used by the
+      // translated recordings) do not let a page read their files. In that case no
+      // save dialog is opened and the browser downloads the link itself below, so an
+      // empty 0 B file is never created.
       if (typeof window.showSaveFilePicker === 'function') {
+        let response = null;
         try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: filename,
-            types: [{ description: 'ملف صوتي MP3', accept: { 'audio/mpeg': ['.mp3'] } }]
-          });
-          const response = await fetch(url, { mode: 'cors' });
+          response = await fetch(url, { mode: 'cors' });
           if (!response.ok || !response.body) throw new Error(`تعذر جلب الملف الصوتي (${response.status || 'CORS'}).`);
-          const writable = await handle.createWritable();
-          await response.body.pipeTo(writable);
-          showToast(`تم تنزيل سورة ${surah.name} بصوت ${reciter.name_ar}.${note}`);
-          return;
         } catch (error) {
-          if (error?.name === 'AbortError') return;
-          console.info('Streaming save was unavailable; falling back to the reciter audio URL.', error);
+          response = null;
+          console.info('Streaming save was unavailable for this host; using a normal download link.', error);
+        }
+        if (response) {
+          let handle = null;
+          try {
+            handle = await window.showSaveFilePicker({
+              suggestedName: filename,
+              types: [{ description: 'ملف صوتي MP3', accept: { 'audio/mpeg': ['.mp3'] } }]
+            });
+          } catch (error) {
+            try { await response.body.cancel(); } catch (_) {}
+            if (error?.name === 'AbortError') return;
+            console.info('Save dialog was unavailable; using a normal download link.', error);
+          }
+          if (handle) {
+            try {
+              const writable = await handle.createWritable();
+              await response.body.pipeTo(writable);
+              showToast(`تم تنزيل سورة ${surah.name} بصوت ${reciter.name_ar}.${note}`);
+              return;
+            } catch (error) {
+              console.info('Streaming save failed; using a normal download link.', error);
+            }
+          }
         }
       }
       // Cross-origin download headers vary by audio host. Let the browser handle
