@@ -1,0 +1,15 @@
+/* English interface: only applies when the page is switched to English. */
+.lang-toggle { font: 600 12px var(--sans, system-ui); letter-spacing: .02em; min-width: 38px; width: auto; padding: 0 10px; }
+html.lang-en body { font-family: var(--sans, "Readex Pro", system-ui, sans-serif); }
+/* Quran, tafsir and hadith text always stay right-to-left. */
+html.lang-en #quran-content,
+html.lang-en .mushaf-line,
+html.lang-en .mushaf-surah-title-row,
+html.lang-en .mushaf-basmala-line,
+html.lang-en #tafsir-text,
+html.lang-en #hadith-text,
+html.lang-en .tafsir-entry-text,
+html.lang-en #daily-verse-text,
+html.lang-en .surah-item-copy small { direction: rtl; }
+html.lang-en .translation-panel { direction: ltr; }
+html.lang-en .translation-row.rtl { direction: rtl; text-align: right; }
