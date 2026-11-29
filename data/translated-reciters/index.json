@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "title": "التلاوات المترجمة",
+ "note": "كل ملف يحتوي روابط السور الـ114 لتلاوة عربية مع ترجمة منطوقة، جُميعها تحققت في 2026-11-29.",
+ "editions": [
+  {
+   "id": "alafasy_english_walk",
+   "file": "alafasy-english-walk.json",
+   "name_ar": "مشاري العفاسي — ترجمة إنجليزية",
+   "language": "en"
+  },
+  {
+   "id": "ayyub_english_muhsin_khan",
+   "file": "ayyub-english-muhsinkhan.json",
+   "name_ar": "محمد أيوب — ترجمة إنجليزية",
+   "language": "en"
+  },
+  {
+   "id": "sudais_shuraym_english_athar",
+   "file": "sudais-shuraym-english-pickthall-athar.json",
+   "name_ar": "السديس والشريم — ترجمة إنجليزية",
+   "language": "en"
+  },
+  {
+   "id": "sudais_shuraym_english_sultan",
+   "file": "sudais-shuraym-english-pickthall-sultan.json",
+   "name_ar": "السديس والشريم — ترجمة إنجليزية (نسيم سلطان)",
+   "language": "en"
+  }
+ ]
+}

@@ -15,7 +15,8 @@
     readPages: 'mishkat.readPages.v1',
     audioVolume: 'mishkat.audioVolume.v1',
     audioSession: 'mishkat.audioSession.v1',
-    lastView: 'mishkat.lastView.v1'
+    lastView: 'mishkat.lastView.v1',
+    translationAudio: 'mishkat.translationAudio.v1'
   };
 
   const audio = $('#audio');
@@ -31,6 +32,15 @@
     bookmarks: readStorage(STORAGE.bookmarks, []),
     lastRead: readStorage(STORAGE.lastRead, null),
     translationVisible: false,
+    translationAudioOn: false,
+    translationLang: 'en',
+    translationSession: false,
+    translationPlaying: false,
+    translationAyah: null,
+    translationErrors: 0,
+    translationTexts: new Map(),
+    translationPending: new Set(),
+    translationFailed: new Set(),
     clipEnd: null,
     clipJustEndedAyah: null,
     currentSource: null,
@@ -121,10 +131,11 @@
   function reciterCardMarkup(reciter) {
     const active = reciter.id === state.reciterId;
     const timed = Boolean(reciter.timing?.word_file);
+    const badge = reciter.translation ? (reciter.translation.language_label || 'ترجمة') : (timed ? 'تزامن الكلمات' : 'صوت فقط');
     return `<button class="reciter-chip ${active ? 'active' : ''}" data-reciter="${escapeHTML(reciter.id)}" aria-pressed="${active}">
       <span class="avatar" style="--hue:${reciterHue(reciter)}">${escapeHTML(reciterInitial(reciter))}</span>
       <span class="reciter-chip-copy"><strong>${escapeHTML(reciter.name_ar)}</strong><small>${escapeHTML(reciter.name_en || '')}</small></span>
-      <span class="reciter-chip-badge ${timed ? 'timed' : ''}">${timed ? 'تزامن الكلمات' : 'صوت فقط'}</span>
+      <span class="reciter-chip-badge ${reciter.translation ? 'translated' : (timed ? 'timed' : '')}">${escapeHTML(badge)}</span>
       ${active ? '<svg class="check" aria-hidden="true"><use href="#i-check"/></svg>' : ''}
     </button>`;
   }
@@ -132,14 +143,16 @@
   function renderReciterPicker() {
     const container = $('#reciter-grid');
     if (!container) return;
-    const timed = state.reciters.filter(reciter => reciter.timing?.word_file);
-    const plain = state.reciters.filter(reciter => !reciter.timing?.word_file);
+    const translated = state.reciters.filter(reciter => reciter.translation);
+    const timed = state.reciters.filter(reciter => !reciter.translation && reciter.timing?.word_file);
+    const plain = state.reciters.filter(reciter => !reciter.translation && !reciter.timing?.word_file);
     const group = (title, note, items) => items.length ? `<div class="reciter-group">
       <div class="reciter-group-head"><span>${title}</span><small>${note}</small></div>
       <div class="reciter-grid-inner">${items.map(reciterCardMarkup).join('')}</div>
     </div>` : '';
     container.innerHTML = group('مع تزامن الكلمات', `${toArabicDigits(timed.length)} قرّاء`, timed) +
-      group('تلاوات كاملة', `${toArabicDigits(plain.length)} قارئان`, plain);
+      group('تلاوات كاملة', `${toArabicDigits(plain.length)} قارئان`, plain) +
+      group('تلاوة مع ترجمة منطوقة', `${toArabicDigits(translated.length)} تسجيلات · سورة كاملة`, translated);
   }
 
   function openReciterDialog() {
@@ -288,11 +301,46 @@
     return response.json();
   }
 
+  // Translated recitations (v8.6): each edition is one file under
+  // data/translated-reciters/ holding the 114 surah links of an Arabic reciter
+  // with its spoken translation. They are added to the reciter list as separate
+  // entries, so the Arabic-only reciters stay exactly as they were.
+  async function loadTranslatedReciters() {
+    try {
+      const manifest = await fetchJSON('data/translated-reciters/index.json');
+      const files = Array.isArray(manifest?.editions) ? manifest.editions : [];
+      const loaded = await Promise.all(files.map(async item => {
+        try { return await fetchJSON(`data/translated-reciters/${item.file}`); }
+        catch (error) { console.info('Translated recitation unavailable:', item.file, error); return null; }
+      }));
+      return loaded.filter(entry => entry && entry.audio?.surah_urls && Object.keys(entry.audio.surah_urls).length === 114);
+    } catch (error) {
+      console.info('Translated recitations list unavailable:', error);
+      return [];
+    }
+  }
+
+  function translatedReciterEntry(entry) {
+    return {
+      id: entry.id,
+      name_ar: entry.name_ar,
+      name_en: entry.name_en,
+      riwayah: entry.riwayah || 'hafs_an_asim',
+      style: entry.style || 'murattal_with_translation',
+      audio_source: entry.source?.provider || 'islamic.network',
+      audio_category: 'by_surah',
+      translation: entry.translation || null,
+      timing: null,
+      audio: entry.audio
+    };
+  }
+
   async function initialize() {
     try {
-      const [quran, recitersData] = await Promise.all([
+      const [quran, recitersData, translatedReciters] = await Promise.all([
         fetchJSON('data/quran.json'),
-        fetchJSON('data/reciters.json')
+        fetchJSON('data/reciters.json'),
+        loadTranslatedReciters()
       ]);
       try {
         if (document.fonts?.load) {
@@ -313,7 +361,7 @@
       }
       if (!Array.isArray(quran) || quran.length !== 114) throw new Error('ملف القرآن لا يحتوي على السور الـ114 المتوقعة.');
       state.quran = quran;
-      state.reciters = recitersData.reciters || [];
+      state.reciters = (recitersData.reciters || []).concat(translatedReciters.map(translatedReciterEntry));
       if (state.reciters.length < 12) throw new Error('قائمة القراء غير مكتملة.');
       if (state.reciters.some(reciter => reciter.riwayah !== 'hafs_an_asim')) throw new Error('تحتوي قائمة القراء على رواية غير حفص عن عاصم.');
       if (state.reciters.some(reciter => Object.keys(reciter.audio?.surah_urls || {}).length !== 114)) throw new Error('يوجد قارئ لا يحتوي على روابط السور الـ114 كاملة.');
@@ -332,6 +380,16 @@
       updateBookmarkCount();
       applyTheme(readStorage(STORAGE.theme, 'dark'));
       applyFontSize(state.fontSize, false);
+      const savedTranslationAudio = readStorage(STORAGE.translationAudio, null);
+      if (savedTranslationAudio && typeof savedTranslationAudio === 'object') {
+        state.translationAudioOn = Boolean(savedTranslationAudio.on);
+        if (TRANSLATION_AUDIO_LANGS.some(lang => lang.id === savedTranslationAudio.lang)) state.translationLang = savedTranslationAudio.lang;
+        if (state.translationAudioOn) {
+          state.translationVisible = true;
+          $('#translation-toggle').setAttribute('aria-pressed', 'true');
+        }
+      }
+      applyTranslationAudioUI();
       updateHeroCard();
 
       const confirmedPosition = state.lastConfirmedRead;
@@ -372,7 +430,7 @@
     const select = $('#reciter-select');
     if (select) {
       select.innerHTML = state.reciters.map(reciter =>
-        `<option value="${escapeHTML(reciter.id)}">${escapeHTML(reciter.name_ar)}${reciter.timing?.word_file ? '' : ' — حفص (دون تظليل كلمات)'}</option>`
+        `<option value="${escapeHTML(reciter.id)}">${escapeHTML(reciter.name_ar)}${reciter.translation ? ' — ترجمة منطوقة' : (reciter.timing?.word_file ? '' : ' — حفص (دون تظليل كلمات)')}</option>`
       ).join('');
       select.value = state.reciterId;
     }
@@ -822,16 +880,14 @@
       return `<div class="mushaf-line" data-line="${lineIndex + 1}">${words}</div>`;
     }).join('');
 
-    const translations = pageData.verses.map(item => {
-      const surah = getSurah(item.surah_number);
-      const verse = getVerse(item.surah_number, item.ayah_number);
-      if (!verse?.en) return '';
-      return `<div class="translation-row"><strong>${escapeHTML(surah?.name || '')} · ${toArabicDigits(item.ayah_number)}</strong><p>${escapeHTML(verse.en)}</p></div>`;
-    }).join('');
+    const translationLang = currentTranslationLang();
+    const translations = pageData.verses.map(item => translationRowMarkup(item.surah_number, item.ayah_number, translationLang)).join('');
+    const panelHead = `<div class="translation-panel-head"><span>الترجمة · ${escapeHTML(translationLang.label)}</span>${state.translationAudioOn ? '<span class="translation-panel-audio">مع صوت الترجمة · islamic.network</span>' : ''}</div>`;
 
-    $('#quran-content').innerHTML = `${html}<div class="translation-panel">${translations}</div>`;
+    $('#quran-content').innerHTML = `${html}<div class="translation-panel">${panelHead}${translations}</div>`;
     $('#quran-content').classList.toggle('show-translation', state.translationVisible);
     state.currentPageLayout = pageData;
+    refreshTranslationText();
   }
 
   let viewTrackingReady = false;
@@ -944,6 +1000,8 @@
     state.pageRepeat = false;
     state.repeatSegments = [];
     state.clipEnd = null;
+    state.translationSession = false;
+    stopTranslationAudio();
     $('#repeat-page').setAttribute('aria-pressed', 'false');
     $('#repeat-page').classList.remove('active');
   }
@@ -1001,6 +1059,8 @@
     if (!surah) return;
     if (Number(surahId) !== state.activeSurah) {
       audio.pause();
+      state.translationSession = false;
+      stopTranslationAudio();
       state.clipEnd = null;
       state.currentSource = null;
       audio.removeAttribute('src');
@@ -1037,6 +1097,7 @@
   function updateActiveVerseUI() {
     $$('.ayah-unit').forEach(unit => unit.classList.toggle('active-ayah', Number(unit.dataset.surah) === state.activeSurah && Number(unit.dataset.ayah) === state.activeAyah));
     $('#reader-location-text').textContent = `${getSurah(state.activeSurah)?.name || ''} · الآية ${toArabicDigits(state.activeAyah)} · الصفحة ${toArabicDigits(state.pageIndex + 1)}`;
+    highlightTranslationRow();
     updateHeroCard();
   }
 
@@ -1093,6 +1154,221 @@
   function getAudioUrl(surahId = state.activeSurah) {
     const reciter = getReciter();
     return reciter?.audio?.surah_urls?.[String(surahId)] || null;
+  }
+
+  // ---- Per-ayah translated audio (v8.6) ----
+  // With the option on, each verse plays the chosen reciter's Arabic clip, then a
+  // separate recording of that verse's spoken translation, then the next verse.
+  // Arabic recitation stays the site's own reciter audio; translation audio is the
+  // per-ayah files on cdn.islamic.network (30-330 KB each) and the translated text
+  // comes from api.alquran.cloud, cached in memory per surah.
+  const TRANSLATION_AUDIO_CDN = 'https://cdn.islamic.network/quran/audio';
+  const TRANSLATION_TEXT_API = 'https://api.alquran.cloud/v1/surah';
+  const TRANSLATION_AUDIO_LANGS = [
+    { id: 'en', label: 'الإنجليزية', audio: 'en.walk', bitrate: 192, text: 'en.sahih', dir: 'ltr', note: 'Saheeh International' },
+    { id: 'ru', label: 'الروسية', audio: 'ru.kuliev-audio', bitrate: 128, text: 'ru.kuliev', dir: 'ltr', note: 'Kuliev' },
+    { id: 'tr', label: 'التركية', audio: 'tr.vakfi-audio', bitrate: 128, text: 'tr.vakfi', dir: 'ltr', note: 'Diyanet Vakfı' },
+    { id: 'zh', label: 'الصينية', audio: 'zh.chinese', bitrate: 128, text: 'zh.jian', dir: 'ltr', note: 'Ma Jian' },
+    { id: 'fa', label: 'الفارسية', audio: 'fa.hedayatfarfooladvand', bitrate: 40, text: 'fa.fooladvand', dir: 'rtl', note: 'Fooladvand' },
+    { id: 'fr', label: 'الفرنسية', audio: 'fr.leclerc', bitrate: 128, text: 'fr.hamidullah', dir: 'ltr', note: 'Hamidullah (النص)' },
+    { id: 'ur', label: 'الأردية', audio: 'ur.khan', bitrate: 64, text: 'ur.jalandhry', dir: 'rtl', note: 'Jalandhry (النص)' },
+    { id: 'uz', label: 'الأوزبكية', audio: 'uz.sodik-audio', bitrate: 128, text: 'uz.sodik', dir: 'ltr', note: 'Sodik' }
+  ];
+  const SURAH_AYAH_COUNTS = [7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+  const SURAH_AYAH_OFFSETS = SURAH_AYAH_COUNTS.reduce((list, count, index) => { list.push((list[index] || 0) + count); return list; }, [0]);
+  const translationAudio = new Audio();
+  translationAudio.preload = 'none';
+
+  function currentTranslationLang() {
+    return TRANSLATION_AUDIO_LANGS.find(lang => lang.id === state.translationLang) || TRANSLATION_AUDIO_LANGS[0];
+  }
+
+  function globalAyahNumber(surahId, ayahId) {
+    const surahNumber = Number(surahId), ayahNumber = Number(ayahId);
+    if (!(surahNumber >= 1 && surahNumber <= 114) || !(ayahNumber >= 1)) return 0;
+    if (ayahNumber > SURAH_AYAH_COUNTS[surahNumber - 1]) return 0;
+    return SURAH_AYAH_OFFSETS[surahNumber - 1] + ayahNumber;
+  }
+
+  function translationAudioUrl(surahId, ayahId, lang = currentTranslationLang()) {
+    const number = globalAyahNumber(surahId, ayahId);
+    if (!number) return null;
+    return `${TRANSLATION_AUDIO_CDN}/${lang.bitrate}/${lang.audio}/${number}.mp3`;
+  }
+
+  function translationTextFor(surahId, ayahId, lang = currentTranslationLang()) {
+    if (lang.id === 'en') {
+      const verse = getVerse(surahId, ayahId);
+      if (verse?.en) return verse.en;
+    }
+    const cached = state.translationTexts.get(`${lang.id}:${Number(surahId)}`);
+    return cached?.get(Number(ayahId)) || '';
+  }
+
+  async function loadSurahTranslation(surahId, lang = currentTranslationLang()) {
+    const key = `${lang.id}:${Number(surahId)}`;
+    if (state.translationTexts.has(key) || state.translationPending.has(key) || state.translationFailed.has(key)) return;
+    state.translationPending.add(key);
+    try {
+      const response = await fetch(`${TRANSLATION_TEXT_API}/${Number(surahId)}/${lang.text}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      const ayahs = payload?.data?.ayahs;
+      if (!Array.isArray(ayahs)) throw new Error('unexpected payload');
+      state.translationTexts.set(key, new Map(ayahs.map(item => [Number(item.numberInSurah), String(item.text || '').replace(/\s+/g, ' ').trim()])));
+    } catch (error) {
+      state.translationFailed.add(key);
+      console.info(`Translation text unavailable for ${key}`, error);
+    } finally {
+      state.translationPending.delete(key);
+      refreshTranslationText();
+    }
+  }
+
+  function translationRowMarkup(surahId, ayahId, lang) {
+    const surah = getSurah(surahId);
+    const text = translationTextFor(surahId, ayahId, lang);
+    const body = text ? escapeHTML(text) : (lang.id === 'en' ? '' : '<span class="translation-pending">جارٍ تحميل نص الترجمة…</span>');
+    return `<div class="translation-row${lang.dir === 'rtl' ? ' rtl' : ''}" data-tkey="${Number(surahId)}:${Number(ayahId)}"><strong>${escapeHTML(surah?.name || '')} · ${toArabicDigits(ayahId)}</strong><p>${body}</p></div>`;
+  }
+
+  function refreshTranslationText() {
+    const rows = $$('.translation-row[data-tkey]');
+    if (!rows.length) return;
+    const lang = currentTranslationLang();
+    const missing = new Set();
+    rows.forEach(row => {
+      const [surahId, ayahId] = row.dataset.tkey.split(':').map(Number);
+      const paragraph = $('p', row);
+      const text = translationTextFor(surahId, ayahId, lang);
+      if (text) {
+        if (paragraph && paragraph.textContent !== text) paragraph.textContent = text;
+        return;
+      }
+      if (lang.id === 'en') return;
+      if (state.translationFailed.has(`${lang.id}:${surahId}`)) {
+        if (paragraph && !paragraph.textContent.trim()) paragraph.textContent = 'تعذّر تحميل نص هذه الترجمة الآن.';
+        return;
+      }
+      missing.add(surahId);
+    });
+    missing.forEach(surahId => loadSurahTranslation(surahId, lang));
+    highlightTranslationRow(state.activeAyah);
+  }
+
+  function highlightTranslationRow(ayahId = state.activeAyah) {
+    $$('.translation-row[data-tkey]').forEach(row => {
+      const [surahId, rowAyah] = row.dataset.tkey.split(':').map(Number);
+      row.classList.toggle('active', surahId === Number(state.activeSurah) && rowAyah === Number(ayahId));
+    });
+  }
+
+  function isAnythingPlaying() {
+    return (state.translationPlaying && !translationAudio.paused && !translationAudio.ended) || (!audio.paused && !audio.ended);
+  }
+
+  function stopTranslationAudio() {
+    state.translationPlaying = false;
+    state.translationAyah = null;
+    try { translationAudio.pause(); } catch (_) {}
+    translationAudio.removeAttribute('src');
+    const content = $('#quran-content');
+    if (content) content.classList.remove('translation-speaking');
+  }
+
+  async function playTranslationClip(ayahId) {
+    const lang = currentTranslationLang();
+    const url = translationAudioUrl(state.activeSurah, ayahId, lang);
+    if (!url) { continueTranslatedSession(); return; }
+    state.translationAyah = Number(ayahId);
+    state.translationPlaying = true;
+    translationAudio.src = url;
+    translationAudio.volume = audio.volume;
+    translationAudio.playbackRate = audio.playbackRate || 1;
+    highlightTranslationRow(ayahId);
+    const content = $('#quran-content');
+    if (content) content.classList.add('translation-speaking');
+    updatePlayButton();
+    try {
+      await translationAudio.play();
+      state.translationErrors = 0;
+    } catch (error) {
+      state.translationPlaying = false;
+      updatePlayButton();
+      if (error && error.name === 'NotAllowedError') {
+        // Some browsers (notably iOS Safari) block the second audio element until
+        // the user presses play themselves; keep the verse so play resumes it.
+        state.translationSession = false;
+        showToast('المتصفح منع تشغيل صوت الترجمة تلقائيًا. اضغط زر التشغيل مرة أخرى.');
+        return;
+      }
+      showToast(`تعذّر تشغيل صوت الترجمة (${lang.label}).`);
+      continueTranslatedSession();
+    }
+  }
+
+  async function continueTranslatedSession() {
+    if (!state.translationSession) { updatePlayButton(); return; }
+    const surah = getSurah(state.activeSurah);
+    if (!surah) return;
+    const index = surah.array.findIndex(verse => Number(verse.id) === state.activeAyah);
+    const next = surah.array[index + 1];
+    if (!next) {
+      state.translationSession = false;
+      stopTranslationAudio();
+      showToast(`انتهت سورة ${surah.name}.`);
+      updatePlayButton();
+      return;
+    }
+    await playAyah(next.id);
+  }
+
+  function applyTranslationAudioUI() {
+    const toggle = $('#translation-audio-toggle');
+    const select = $('#translation-audio-lang');
+    if (toggle) {
+      toggle.setAttribute('aria-pressed', String(state.translationAudioOn));
+      toggle.classList.toggle('active', state.translationAudioOn);
+    }
+    if (select) {
+      if (!select.options.length) select.innerHTML = TRANSLATION_AUDIO_LANGS.map(lang => `<option value="${escapeHTML(lang.id)}">${escapeHTML(lang.label)}</option>`).join('');
+      select.value = state.translationLang;
+      select.hidden = !state.translationAudioOn;
+      select.classList.toggle('visible', state.translationAudioOn);
+    }
+  }
+
+  function setTranslationAudioEnabled(enabled) {
+    state.translationAudioOn = Boolean(enabled);
+    writeStorage(STORAGE.translationAudio, { on: state.translationAudioOn, lang: state.translationLang });
+    if (state.translationAudioOn) {
+      if (!state.translationVisible) {
+        state.translationVisible = true;
+        const content = $('#quran-content');
+        if (content) content.classList.add('show-translation');
+        const toggle = $('#translation-toggle');
+        if (toggle) toggle.setAttribute('aria-pressed', 'true');
+      }
+      refreshTranslationText();
+      showToast(`الترجمة الصوتية مفعّلة — ${currentTranslationLang().label}`);
+    } else {
+      state.translationSession = false;
+      stopTranslationAudio();
+      showToast('تم إيقاف الترجمة الصوتية');
+    }
+    applyTranslationAudioUI();
+    updatePlayButton();
+  }
+
+  function setTranslationLang(langId) {
+    if (!TRANSLATION_AUDIO_LANGS.some(lang => lang.id === langId)) return;
+    state.translationLang = langId;
+    state.translationErrors = 0;
+    state.translationFailed.clear();
+    writeStorage(STORAGE.translationAudio, { on: state.translationAudioOn, lang: state.translationLang });
+    applyTranslationAudioUI();
+    refreshTranslationText();
+    showToast(`لغة الترجمة: ${currentTranslationLang().label}`);
   }
 
   // Cross-page playback continuity (v8.5): the live session is saved here so
@@ -1278,10 +1554,17 @@
 
   async function playSurah() {
     hideReaderMessage();
+    if (state.translationAudioOn && getReciter()?.timing?.word_file) {
+      // With translated audio on, listening runs verse by verse so that every
+      // verse is followed by its spoken translation before the next one.
+      await openSurah(state.activeSurah, 1, false);
+      await ensureChapterTiming();
+      return playAyah(1);
+    }
     state.isFullSurahPlaying = true;
     if (state.pageRepeat) stopPageRepeat();
     await openSurah(state.activeSurah, 1, false);
-    await ensureChapterTiming();
+    if (getReciter()?.timing?.word_file) await ensureChapterTiming();
     try {
       await ensureAudioSource(state.activeSurah);
       state.clipEnd = null;
@@ -1352,10 +1635,18 @@
   async function playAyah(ayahId) {
     hideReaderMessage();
     state.isFullSurahPlaying = false;
+    if (!getReciter()?.timing?.word_file) {
+      // Translated editions are full-surah files with no per-ayah timings.
+      showToast('هذا التسجيل سورة كاملة (تلاوة وترجمة منطوقة). سيبدأ من أول السورة.');
+      return playSurah();
+    }
+    if (state.translationPlaying || state.translationAyah) stopTranslationAudio();
+    state.translationSession = state.translationAudioOn;
     const rows = state.chapterRows.length ? state.chapterRows : await ensureChapterTiming();
     const row = rows.find(item => item.ayahId === Number(ayahId));
     if (!row) {
       const reciter = getReciter();
+      state.translationSession = false;
       showReaderMessage(`توقيت الآية ${toArabicDigits(ayahId)} غير موجود في ملف هذا التسجيل (${reciter?.name_ar || ''}). جرّب قارئًا آخر أو استمع إلى السورة كاملة.`);
       setActiveVerse(ayahId, true);
       return;
@@ -1438,7 +1729,7 @@
   function updatePlayButton() {
     const button = $('#player-toggle');
     const use = $('use', button);
-    const playing = !audio.paused && !audio.ended;
+    const playing = isAnythingPlaying();
     use.setAttribute('href', playing ? '#i-pause' : '#i-play');
     button.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
     const albumButton = $('#album-play-toggle');
@@ -1566,6 +1857,7 @@
       // playback resumes or the user seeks.
       state.clipJustEndedAyah = state.activeAyah;
       updatePlayButton();
+      if (state.translationSession && state.translationAudioOn) { playTranslationClip(state.activeAyah); return; }
       return;
     }
     if (state.chapterRows.length) {
@@ -1600,6 +1892,18 @@
   }
 
   async function togglePlayback() {
+    if (state.translationAyah && audio.paused && translationAudio.getAttribute('src') && !translationAudio.ended) {
+      // Paused between the Arabic verse and its spoken translation.
+      if (translationAudio.paused) {
+        try { await translationAudio.play(); state.translationPlaying = true; }
+        catch (error) { showToast('تعذّر استئناف صوت الترجمة.'); }
+      } else {
+        translationAudio.pause();
+        state.translationPlaying = false;
+      }
+      updatePlayButton();
+      return;
+    }
     if (audio.paused || audio.ended) {
       if (!state.currentSource) return playSurah();
       try {
@@ -1780,7 +2084,7 @@
     const q = normalizeArabic(query);
     const items = state.reciters.filter(reciter => !q || normalizeArabic(`${reciter.name_ar} ${reciter.name_en || ''}`).includes(q));
     $('#studio-reciter-count').textContent = `${dashboardNumber(items.length)} قارئ`;
-    host.innerHTML = items.map(reciter => `<button class="studio-list-item studio-reciter-item ${reciter.id === state.reciterId ? 'active' : ''}" data-studio-reciter="${escapeHTML(reciter.id)}" aria-pressed="${reciter.id === state.reciterId}"><span class="studio-item-avatar">${escapeHTML(reciterInitial(reciter))}</span><span class="studio-item-copy"><strong>${escapeHTML(reciter.name_ar)}</strong><small>${reciter.timing?.word_file ? 'تزامن الكلمات متاح' : 'تلاوة كاملة'}</small></span>${reciter.id === state.reciterId ? '<span class="studio-item-check">✓</span>' : ''}</button>`).join('') || '<p class="dashboard-note">لا يوجد قارئ بهذا الاسم.</p>';
+    host.innerHTML = items.map(reciter => `<button class="studio-list-item studio-reciter-item ${reciter.id === state.reciterId ? 'active' : ''}" data-studio-reciter="${escapeHTML(reciter.id)}" aria-pressed="${reciter.id === state.reciterId}"><span class="studio-item-avatar">${escapeHTML(reciterInitial(reciter))}</span><span class="studio-item-copy"><strong>${escapeHTML(reciter.name_ar)}</strong><small>${reciter.translation ? 'تلاوة مع ترجمة' : (reciter.timing?.word_file ? 'تزامن الكلمات متاح' : 'تلاوة كاملة')}</small></span>${reciter.id === state.reciterId ? '<span class="studio-item-check">✓</span>' : ''}</button>`).join('') || '<p class="dashboard-note">لا يوجد قارئ بهذا الاسم.</p>';
   }
   function renderStudioSurahList(query = '') {
     const host = $('#studio-surah-list');
@@ -2223,6 +2527,16 @@
     setActiveVerse(ayahId, false);
     if (word) {
       state.isFullSurahPlaying = false;
+      // Translated editions are full-surah files with no per-ayah timings.
+      if (!getReciter()?.timing?.word_file) {
+        showToast('هذا التسجيل سورة كاملة (تلاوة وترجمة منطوقة). سيبدأ من أول السورة.');
+        return playSurah();
+      }
+      // With translated audio on, tapping a verse plays that verse followed by its
+      // spoken translation instead of starting free continuous playback.
+      if (state.translationAudioOn) return playAyah(ayahId);
+      state.translationSession = false;
+      stopTranslationAudio();
       if (!state.timings.has(state.reciterId)) await ensureChapterTiming();
       const row = getTimingRow(surahId, ayahId);
       const wordIndex = Number(word.dataset.word);
@@ -2272,6 +2586,34 @@
     if (state.currentSource) showAudioError('تعذّر تحميل الصوت من خادم هذا القارئ؛ قد يكون الخادم متوقفًا مؤقتًا أو الرابط لا يعمل حاليًا.', { kind: 'position', time: audio.currentTime || 0 });
     updatePlayButton();
   });
+  // Translated-audio clip: when it ends, the next verse starts; when it fails,
+  // we keep going but stop the option after three failures in a row.
+  translationAudio.addEventListener('ended', () => {
+    state.translationPlaying = false;
+    state.translationAyah = null;
+    const content = $('#quran-content');
+    if (content) content.classList.remove('translation-speaking');
+    updatePlayButton();
+    if (state.translationSession) continueTranslatedSession();
+  });
+  translationAudio.addEventListener('error', () => {
+    if (!translationAudio.getAttribute('src')) return;
+    state.translationPlaying = false;
+    state.translationAyah = null;
+    const content = $('#quran-content');
+    if (content) content.classList.remove('translation-speaking');
+    updatePlayButton();
+    state.translationErrors += 1;
+    if (state.translationErrors >= 3) {
+      setTranslationAudioEnabled(false);
+      showToast('تعذّر تشغيل صوت الترجمة أكثر من مرة؛ تم إيقاف الخيار. جرّب لغة أخرى أو تحقق من الاتصال.');
+      return;
+    }
+    showToast('تعذّر تشغيل صوت الترجمة لهذه الآية؛ نكمل بالآية التالية.');
+    if (state.translationSession) continueTranslatedSession();
+  });
+  audio.addEventListener('volumechange', () => { translationAudio.volume = audio.volume; });
+  audio.addEventListener('ratechange', () => { translationAudio.playbackRate = audio.playbackRate || 1; });
   audio.addEventListener('timeupdate', () => saveAudioSessionThrottled(false));
   audio.addEventListener('play', () => { if (state.audioErrorPending) { state.audioErrorPending = false; hideReaderMessage(); } saveAudioSessionThrottled(true); });
   audio.addEventListener('pause', () => { clearAudioStallWatch(); saveAudioSessionThrottled(true); });
@@ -2303,6 +2645,8 @@
     state.isFullSurahPlaying = false;
     state.reciterId = event.target.value;
     if (state.pageRepeat) stopPageRepeat();
+    state.translationSession = false;
+    stopTranslationAudio();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -2313,7 +2657,8 @@
     updatePlayButton();
     showToast(`تم اختيار ${getReciter()?.name_ar || 'القارئ'}`);
     // Load only the chosen reciter's timing data when needed, without downloading audio.
-    await ensureChapterTiming();
+    if (getReciter()?.timing?.word_file) await ensureChapterTiming();
+    else { state.chapterRows = []; hideReaderMessage(); }
     setActiveVerse(currentAyah, false);
     renderReader();
     updateDashboardProgress();
@@ -2324,7 +2669,10 @@
     state.translationVisible = !state.translationVisible;
     $('#quran-content').classList.toggle('show-translation', state.translationVisible);
     $('#translation-toggle').setAttribute('aria-pressed', String(state.translationVisible));
+    if (state.translationVisible) refreshTranslationText();
   });
+  $('#translation-audio-toggle')?.addEventListener('click', () => setTranslationAudioEnabled(!state.translationAudioOn));
+  $('#translation-audio-lang')?.addEventListener('change', event => setTranslationLang(event.target.value));
   $('#font-larger').addEventListener('click', () => applyFontSize(state.fontSize + .15));
   $('#font-reset').addEventListener('click', () => applyFontSize(DEFAULT_QURAN_FONT_SIZE));
   $('#font-smaller').addEventListener('click', () => applyFontSize(state.fontSize - .15));

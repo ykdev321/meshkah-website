@@ -1,5 +1,5 @@
-// Mishkat v8.5 — cross-page audio continuity, social share cards, actionable audio errors; keeps every downloaded hadith edition side by side and falls back to the app shell for the bundled one.
-const CACHE_NAME = 'mishkat-app-v8-5-0-audio-continuity';
+// Mishkat v8.6 — per-ayah translated audio and translated recitation editions (Arabic reciter with spoken translation, 114 verified surah links each); keeps every downloaded hadith edition side by side and falls back to the app shell for the bundled one.
+const CACHE_NAME = 'mishkat-app-v8-6-0-translation-audio';
 const TAFSIR_CACHE = 'mishkat-tafsir-v1';
 const HADITH_CACHE = 'mishkat-hadith-local-v2';
 const APP_FILES = [
