@@ -1647,39 +1647,10 @@
     }
   }
 
-  // Which file the "download surah" button saves. With the spoken translation
-  // on, the translated recitation in that language is saved when one exists
-  // (the same reciter's edition if there is one); otherwise the plain Arabic
-  // recitation of the chosen reciter is saved, as before. Only the links already
-  // loaded for the reciters are used; none are built here.
-  function pickDownloadSource(surahId) {
-    const reciter = getReciter();
-    const own = { reciter, url: getAudioUrl(surahId), note: '' };
-    if (!reciter || reciter.translation || !state.translationAudioOn) return own;
-    const lang = currentTranslationLang();
-    const editions = state.reciters.filter(item => item.translation && item.translation.language === lang.id && item.audio?.surah_urls?.[String(surahId)]);
-    if (!editions.length) {
-      own.note = `لا يوجد ملف سورة كاملة مترجم إلى ${lang.label}، فنُزّلت التلاوة العربية.`;
-      return own;
-    }
-    // Match by the reciter's family name (e.g. "العفاسي"), since the plain and
-    // translated entries are not spelled identically.
-    const family = String(reciter.name_ar || '').split('—')[0].trim().split(/\s+/).pop();
-    const sameReciter = family ? editions.find(item => String(item.name_ar || '').includes(family)) : null;
-    const chosen = sameReciter || editions[0];
-    return {
-      reciter: chosen,
-      url: chosen.audio.surah_urls[String(surahId)],
-      note: sameReciter ? '' : `لا توجد ترجمة باللغة ${lang.label} بصوت ${reciter.name_ar}، فنُزّل التسجيل المترجم: ${chosen.name_ar}.`
-    };
-  }
-
   async function downloadCurrentSurahAudio() {
     const surah = getSurah(state.activeSurah);
-    const source = pickDownloadSource(state.activeSurah);
-    const reciter = source.reciter;
-    const url = source.url;
-    const note = source.note ? ` ${source.note}` : '';
+    const reciter = getReciter();
+    const url = getAudioUrl(state.activeSurah);
     if (!surah || !reciter || !url) {
       showToast('لا يتوفر رابط صوتي للسورة والقارئ المحددين.');
       return;
@@ -1693,10 +1664,9 @@
     try {
       // On browsers that support the File System Access API, stream the MP3
       // straight to disk. This avoids loading large surah files into RAM.
-      // The file is fetched first: some audio hosts (cdn.islamic.network, used by the
-      // translated recordings) do not let a page read their files. In that case no
-      // save dialog is opened and the browser downloads the link itself below, so an
-      // empty 0 B file is never created.
+      // The file is fetched first: some audio hosts do not let a page read their
+      // files. In that case no save dialog is opened and the browser downloads the
+      // link itself below, so an empty 0 B file is never created.
       if (typeof window.showSaveFilePicker === 'function') {
         let response = null;
         try {
@@ -1722,7 +1692,7 @@
             try {
               const writable = await handle.createWritable();
               await response.body.pipeTo(writable);
-              showToast(`تم تنزيل سورة ${surah.name} بصوت ${reciter.name_ar}.${note}`);
+              showToast(`تم تنزيل سورة ${surah.name} بصوت ${reciter.name_ar}.`);
               return;
             } catch (error) {
               console.info('Streaming save failed; using a normal download link.', error);
@@ -1741,7 +1711,7 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
-      showToast(`أُرسل طلب تحميل سورة ${surah.name} بصوت ${reciter.name_ar}. إذا فتح المتصفح مشغل الصوت بدل الحفظ، استخدم قائمة المشغل واختر تنزيل.${note}`);
+      showToast(`أُرسل طلب تحميل سورة ${surah.name} بصوت ${reciter.name_ar}. إذا فتح المتصفح مشغل الصوت بدل الحفظ، استخدم قائمة المشغل واختر تنزيل.`);
     } finally {
       button.disabled = false;
       button.classList.remove('loading');
