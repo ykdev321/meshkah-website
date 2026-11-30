@@ -1647,6 +1647,8 @@
     }
   }
 
+  const DIRECT_DOWNLOAD_MAX_BYTES = 200 * 1024 * 1024;
+
   async function downloadCurrentSurahAudio() {
     const surah = getSurah(state.activeSurah);
     const reciter = getReciter();
@@ -1662,21 +1664,41 @@
     button.disabled = true;
     button.classList.add('loading');
     try {
-      // On browsers that support the File System Access API, stream the MP3
-      // straight to disk. This avoids loading large surah files into RAM.
       // The file is fetched first: some audio hosts do not let a page read their
-      // files. In that case no save dialog is opened and the browser downloads the
-      // link itself below, so an empty 0 B file is never created.
-      if (typeof window.showSaveFilePicker === 'function') {
-        let response = null;
-        try {
-          response = await fetch(url, { mode: 'cors' });
-          if (!response.ok || !response.body) throw new Error(`تعذر جلب الملف الصوتي (${response.status || 'CORS'}).`);
-        } catch (error) {
-          response = null;
-          console.info('Streaming save was unavailable for this host; using a normal download link.', error);
-        }
-        if (response) {
+      // files. In that case the browser downloads the link itself (below), so an
+      // empty 0 B file is never created.
+      let response = null;
+      try {
+        response = await fetch(url, { mode: 'cors' });
+        if (!response.ok || !response.body) throw new Error(`تعذر جلب الملف الصوتي (${response.status || 'CORS'}).`);
+      } catch (error) {
+        response = null;
+        console.info('The audio host does not allow reading the file; using a normal download link.', error);
+      }
+      if (response) {
+        // Normal surah files (up to about 120 MB) are saved straight to the Downloads
+        // folder with no "where to save" dialog. Very large or unknown-size files are
+        // streamed to disk instead, so they never fill the memory of an old device.
+        const size = Number(response.headers.get('content-length')) || 0;
+        if (size > 0 && size <= DIRECT_DOWNLOAD_MAX_BYTES) {
+          try {
+            showToast(`جارٍ تحميل سورة ${surah.name}…`);
+            const blob = new Blob([await response.blob()], { type: 'audio/mpeg' });
+            const objectUrl = URL.createObjectURL(blob);
+            const saveLink = document.createElement('a');
+            saveLink.href = objectUrl;
+            saveLink.download = filename;
+            saveLink.style.display = 'none';
+            document.body.appendChild(saveLink);
+            saveLink.click();
+            saveLink.remove();
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 120000);
+            showToast(`تم تنزيل سورة ${surah.name} بصوت ${reciter.name_ar}.`);
+            return;
+          } catch (error) {
+            console.info('Direct save failed; using a normal download link.', error);
+          }
+        } else if (typeof window.showSaveFilePicker === 'function') {
           let handle = null;
           try {
             handle = await window.showSaveFilePicker({
@@ -1698,6 +1720,8 @@
               console.info('Streaming save failed; using a normal download link.', error);
             }
           }
+        } else {
+          try { await response.body.cancel(); } catch (_) {}
         }
       }
       // Cross-origin download headers vary by audio host. Let the browser handle
