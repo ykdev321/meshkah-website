@@ -35,3 +35,12 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /data/translated-reciters/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Safe security headers. No Content-Security-Policy on purpose: the pages use
+# inline bootstrap scripts (Lite Mode detection, structured data), so a CSP
+# would need unsafe-inline or a full refactor and is left out deliberately.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

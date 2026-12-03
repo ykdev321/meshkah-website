@@ -76,7 +76,7 @@ assert 'hadith-collection' in pages['hadith.html'] and 'hadith-list' in pages['h
 assert 'tafsir-entries' in pages['tafsir.html'] and 'quran-content' in pages['tafsir.html']
 assert 'hadith.html' in (root/'index.html').read_text(encoding='utf-8') and 'tafsir.html' in (root/'index.html').read_text(encoding='utf-8')
 assert 'privacy.html' in (root/'service-worker.js').read_text(encoding='utf-8')
-assert 'mishkat-app-v8-5-0-audio-continuity' in (root/'service-worker.js').read_text(encoding='utf-8')
+assert 'mishkat-app-v8-6-9-review' in (root/'service-worker.js').read_text(encoding='utf-8')
 
 app = (root/'assets/app.js').read_text(encoding='utf-8')
 used = set(re.findall(r"\$\(['\"]#([\w-]+)['\"]\)", app))
@@ -89,7 +89,9 @@ studio_only = {
     'studio-surah-search','studio-volume'
 }
 assert not (used - pages['index.html'] - studio_only), f'missing index IDs: {sorted(used-pages["index.html"]-studio_only)}'
-assert not (used - pages['player.html']), f'missing player IDs: {sorted(used-pages["player.html"])}'
+# Optional-chained controls that exist only on the main page; safe on player.html.
+index_only = {'translation-audio-toggle', 'translation-audio-lang', 'offline-download-toggle', 'offline-download-status'}
+assert not (used - pages['player.html'] - index_only), f'missing player IDs: {sorted(used-pages["player.html"]-index_only)}'
 assert 'mishkat.playerLaunchTarget.v1' in app and "location.href = 'player.html'" in app
 assert 'markCurrentPageRead' in app and 'selection.isCollapsed' in app
 assert 'range.intersectsNode(unit)' in app

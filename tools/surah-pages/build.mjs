@@ -140,7 +140,8 @@ function page(s, all) {
       },
       {
         '@type': 'FAQPage',
-        mainEntity: s.faq.map((f) => ({
+        // Keep the structured data in step with the visible list, which shows faq + faq2.
+        mainEntity: [...s.faq, ...(s.faq2 || [])].map((f) => ({
           '@type': 'Question',
           name: f.q,
           acceptedAnswer: { '@type': 'Answer', text: f.a }

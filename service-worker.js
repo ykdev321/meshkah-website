@@ -1,5 +1,5 @@
 // Mishkat v8.6 — per-ayah translated audio and translated recitation editions (Arabic reciter with spoken translation, 114 verified surah links each); keeps every downloaded hadith edition side by side and falls back to the app shell for the bundled one.
-const CACHE_NAME = 'mishkat-app-v8-6-8-direct-download';
+const CACHE_NAME = 'mishkat-app-v8-6-9-review';
 const TAFSIR_CACHE = 'mishkat-tafsir-v1';
 const HADITH_CACHE = 'mishkat-hadith-local-v2';
 const APP_FILES = [
@@ -45,34 +45,45 @@ self.addEventListener('fetch', event => {
     return;
   }
   if(url.pathname.includes('/data/tafsir/')){
+    // Stale-while-revalidate: serve the saved copy instantly, then update it in
+    // the background so corrected tafsir data reaches repeat visitors.
     event.respondWith((async()=>{
       const cache=await caches.open(TAFSIR_CACHE);
       const cached=await cache.match(request);
-      if(cached)return cached;
-      const response=await fetch(request);
-      if(response.ok){try{await cache.put(request,response.clone());await trimTafsirCache(cache,5)}catch(_){}}
-      return response;
+      const refresh=(async()=>{
+        try{
+          const response=await fetch(request);
+          if(response.ok){try{await cache.put(request,response.clone());await trimTafsirCache(cache,5)}catch(_){}}
+          return response;
+        }catch(error){ if(cached)return cached; throw error; }
+      })();
+      if(cached){event.waitUntil(refresh);return cached;}
+      return refresh;
     })());
     return;
   }
   if(url.pathname.includes('/data/hadith/')){
+    // Stale-while-revalidate here too, still keeping every downloaded edition
+    // side by side and falling back to the bundled one when the network fails.
     event.respondWith((async()=>{
       const cache=await caches.open(HADITH_CACHE);
       const cached=await cache.match(request);
-      if(cached)return cached;
-      try{
-        const response=await fetch(request);
-        if(response.ok){
-          // Keep every downloaded edition side by side; deleting the other keys
-          // here is what silently wiped the previously saved books offline.
-          try{const candidate=await response.clone().json();if(Array.isArray(candidate.hadiths)&&candidate.hadiths.length>0&&candidate.hadiths.some(item=>typeof item?.text==='string'&&item.text.trim()))await cache.put(request,response.clone())}catch(_){}
-        }
-        return response
-      }catch(error){
-        // The bundled edition is also precached in the application shell,
-        // so it stays readable offline even before this bucket holds a copy.
-        try{const shell=await caches.open(CACHE_NAME);const shellCached=await shell.match(request);if(shellCached)return shellCached}catch(_){}
-        throw error}
+      const refresh=(async()=>{
+        try{
+          const response=await fetch(request);
+          if(response.ok){
+            try{const candidate=await response.clone().json();if(Array.isArray(candidate.hadiths)&&candidate.hadiths.length>0&&candidate.hadiths.some(item=>typeof item?.text==='string'&&item.text.trim()))await cache.put(request,response.clone())}catch(_){}
+          }
+          return response;
+        }catch(error){
+          // The bundled edition is also precached in the application shell,
+          // so it stays readable offline even before this bucket holds a copy.
+          try{const shell=await caches.open(CACHE_NAME);const shellCached=await shell.match(request);if(shellCached)return shellCached}catch(_){}
+          if(cached)return cached;
+          throw error}
+      })();
+      if(cached){event.waitUntil(refresh);return cached;}
+      return refresh;
     })());
     return;
   }
