@@ -42,7 +42,7 @@ const ARCH = `<svg class="hero-arch" viewBox="0 0 600 560" width="600" height="5
 <path class="arch-mark" d="M300 24l6 10-6 10-6-10z"/>
 </svg>`;
 
-const LITE_SCRIPT = `<script>(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get('lite'),K='mishkat.lite.v1';if(q==='1'||q==='0')localStorage.setItem(K,q);else if(q==='auto')localStorage.removeItem(K);var o=localStorage.getItem(K),c=navigator.connection||{},m=navigator.deviceMemory,h=navigator.hardwareConcurrency,r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,lite=o==='1'?true:o==='0'?false:!!((m&&m<4)||(h&&h<=2)||c.saveData||r);if(lite)d.classList.add('lite')}catch(e){}})();</script>`;
+const LITE_SCRIPT = `<script>(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get('lite'),K='mishkat.lite.v1';if(q==='1'||q==='0')localStorage.setItem(K,q);else if(q==='auto')localStorage.removeItem(K);var o=localStorage.getItem(K),c=navigator.connection||{},m=navigator.deviceMemory,h=navigator.hardwareConcurrency,r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,lite=o==='1'?true:o==='0'?false:!!((m&&m<4)||(h&&h<=2)||((m&&m<=4)&&(h&&h<=4))||c.saveData||r);if(lite)d.classList.add('lite')}catch(e){}})();</script><script defer src="../assets/lite-detect.js"></script>`;
 
 function topbar() {
   return `<header class="topbar" id="topbar">

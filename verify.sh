@@ -76,7 +76,7 @@ assert 'hadith-collection' in pages['hadith.html'] and 'hadith-list' in pages['h
 assert 'tafsir-entries' in pages['tafsir.html'] and 'quran-content' in pages['tafsir.html']
 assert 'hadith.html' in (root/'index.html').read_text(encoding='utf-8') and 'tafsir.html' in (root/'index.html').read_text(encoding='utf-8')
 assert 'privacy.html' in (root/'service-worker.js').read_text(encoding='utf-8')
-assert 'mishkat-app-v8-6-9-review' in (root/'service-worker.js').read_text(encoding='utf-8')
+assert 'mishkat-app-v8-6-10-lite-detect' in (root/'service-worker.js').read_text(encoding='utf-8')
 
 app = (root/'assets/app.js').read_text(encoding='utf-8')
 used = set(re.findall(r"\$\(['\"]#([\w-]+)['\"]\)", app))
