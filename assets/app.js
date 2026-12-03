@@ -437,9 +437,9 @@
       loadOfficialPageMap().then(loaded => {
         if (loaded) { state.pageIndex = pageIndexForVerse(state.activeSurah, state.activeAyah); renderReader(); }
         requestPersistentStorage();
-        // Download all 604 page layouts in the background, resume after interruption,
-        // and keep them in a dedicated Cache Storage bucket across app updates.
-        precacheAllMushafPages();
+        // Save the pages around the current reading spot for offline use. The
+        // full 604-page download is started by the user from the dashboard.
+        precacheNeighborhoodPages();
       });
     } catch (error) {
       console.error(error);
@@ -638,14 +638,16 @@
     }
   }
 
-  // Offline page download plan (staged, to keep weak phones smooth):
-  // the surah the reader is on plus the one before and after it come first,
-  // then three more surahs (nearest first) every minute until all 604 pages are
-  // saved. Lite mode (weak devices) only saves the first three surahs.
+  // Offline page saving: the surah being read plus its two neighbors are saved
+  // automatically (never on data-saver connections). Saving all 604 pages happens
+  // only when the user asks from the dashboard, with live progress and pause/resume.
   const OFFLINE_BATCH_SURAHS = 3;
   const OFFLINE_BATCH_DELAY_MS = 60000;
   const OFFLINE_START_DELAY_MS = 4000;
   const IS_LITE = document.documentElement.classList.contains('lite');
+  const OFFLINE_CACHE_NAME = 'mishkat-mushaf-layout-v3';
+  const OFFLINE_COMPLETED_KEY = 'mishkat.mushaf-layout-cache.v3';
+  const offlineDownloadState = { running: false, paused: false };
 
   function surahPageRange(surahId) {
     const surah = getSurah(surahId);
@@ -675,53 +677,109 @@
     });
   }
 
+  // Save one Mushaf page layout into the offline bucket; true when the page is
+  // verified present (already cached or freshly downloaded). Already-saved pages
+  // are skipped, so a resumed download never fetches them twice.
+  async function cacheOfflineMushafPage(cache, page) {
+    const key = `./data/pages/page-${String(page).padStart(3, '0')}.json`;
+    const fallback = `https://raw.githubusercontent.com/ouryhamdalaye/madinah-mushaf-json/main/pages/page-${String(page).padStart(3, '0')}.json`;
+    try {
+      const cached = await cache.match(key);
+      if (cached) {
+        const saved = await cached.clone().json();
+        if (saved?.page === page && Array.isArray(saved.lines) && Array.isArray(saved.verses)) return true;
+      }
+      let lastError = null;
+      for (const url of [key, fallback]) {
+        try {
+          const response = await fetch(url, { mode: 'cors', cache: 'no-cache' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const candidate = await response.json();
+          if (candidate?.page !== page || !Array.isArray(candidate.lines) || !Array.isArray(candidate.verses)) throw new Error('بيانات الصفحة غير مكتملة');
+          await cache.put(key, new Response(JSON.stringify(candidate), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
+          return true;
+        } catch (error) { lastError = error; }
+      }
+      console.info(`Could not cache Mushaf page ${page}:`, lastError);
+    } catch (error) {
+      console.info(`Could not cache Mushaf page ${page}:`, error);
+    }
+    return false;
+  }
+
+  // Automatic saving stays small: only the pages of the surah being read and its
+  // two neighbors, so the current reading spot works offline. Data-saver users get
+  // no automatic download at all.
+  async function precacheNeighborhoodPages() {
+    if (!('caches' in window) || !navigator.onLine) return;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+    if (connection.saveData) return;
+    if (readStorage(OFFLINE_COMPLETED_KEY, null)?.complete === true) return;
+    let cache;
+    try { cache = await caches.open(OFFLINE_CACHE_NAME); }
+    catch (_) { return; }
+    try { await caches.delete('mishkat-mushaf-layout-v2'); } catch (_) { /* optional cleanup */ }
+    await new Promise(resolve => setTimeout(resolve, OFFLINE_START_DELAY_MS));
+    await waitWhileHidden();
+    if (!navigator.onLine) return;
+    const surahIds = offlineSurahOrder(state.activeSurah).slice(0, OFFLINE_BATCH_SURAHS);
+    let verified = 0;
+    for (const surahId of surahIds) {
+      const [first, last] = surahPageRange(surahId);
+      for (let page = first; page <= last; page++) {
+        if (await cacheOfflineMushafPage(cache, page)) verified++;
+      }
+    }
+    const existing = readStorage(OFFLINE_COMPLETED_KEY, null);
+    writeStorage(OFFLINE_COMPLETED_KEY, { complete: false, pages: Math.max(existing?.pages || 0, verified), failed: 0, savedAt: new Date().toISOString() });
+    updateDashboardProgress();
+  }
+
+  // Dashboard offline-download button: label and live status line.
+  function updateOfflineDownloadUI(record) {
+    const button = $('#offline-download-toggle');
+    if (!button) return;
+    const label = button.querySelector('span');
+    const status = $('#offline-download-status');
+    const saved = record?.complete ? 604 : (record?.pages || 0);
+    if (record?.complete === true) {
+      button.disabled = true;
+      label.textContent = 'اكتمل حفظ المصحف دون اتصال';
+      if (status) status.textContent = '';
+      return;
+    }
+    if (offlineDownloadState.running) {
+      label.textContent = offlineDownloadState.paused ? 'استئناف الحفظ' : 'إيقاف الحفظ مؤقتًا';
+      if (status) status.textContent = offlineDownloadState.paused
+        ? `متوقف مؤقتًا عند ${toArabicDigits(saved)} من ٦٠٤ صفحة`
+        : `يُحفظ الآن: ${toArabicDigits(saved)} من ٦٠٤ صفحة`;
+      return;
+    }
+    label.textContent = saved > 0 ? 'استكمال حفظ المصحف دون اتصال' : 'حفظ المصحف كاملًا دون اتصال';
+    if (status) status.textContent = saved > 0 ? `محفوظ حتى الآن ${toArabicDigits(saved)} من ٦٠٤ صفحة` : '';
+  }
+
+  // Full 604-page download. Started only from the dashboard button; resumable
+  // because saved pages are skipped, and pausable between pages.
   async function precacheAllMushafPages() {
     if (!('caches' in window) || !navigator.onLine) return;
-    const completedKey = 'mishkat.mushaf-layout-cache.v3';
-    if (readStorage(completedKey, null)?.complete === true) return;
-    const cacheName = 'mishkat-mushaf-layout-v3';
+    if (readStorage(OFFLINE_COMPLETED_KEY, null)?.complete === true) return;
     // Drop the previous layout bucket so corrected pages replace stale copies.
     try { await caches.delete('mishkat-mushaf-layout-v2'); } catch (_) { /* optional cleanup */ }
     let cache;
-    try { cache = await caches.open(cacheName); }
+    try { cache = await caches.open(OFFLINE_CACHE_NAME); }
     catch (error) { console.info('Browser cache storage is unavailable; page layouts cannot be saved offline.', error); return; }
-    const primary = page => `./data/pages/page-${String(page).padStart(3, '0')}.json`;
-    const fallback = page => `https://raw.githubusercontent.com/ouryhamdalaye/madinah-mushaf-json/main/pages/page-${String(page).padStart(3, '0')}.json`;
     const done = new Set();
     let failed = 0;
     async function cachePage(page) {
-      const key = primary(page);
-      try {
-        const cached = await cache.match(key);
-        if (cached) {
-          const saved = await cached.clone().json();
-          if (saved?.page === page && Array.isArray(saved.lines) && Array.isArray(saved.verses)) { done.add(page); return; }
-        }
-        let data = null;
-        let lastError = null;
-        for (const url of [key, fallback(page)]) {
-          try {
-            const response = await fetch(url, { mode: 'cors', cache: 'no-cache' });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const candidate = await response.json();
-            if (candidate?.page !== page || !Array.isArray(candidate.lines) || !Array.isArray(candidate.verses)) throw new Error('بيانات الصفحة غير مكتملة');
-            data = candidate;
-            break;
-          } catch (error) { lastError = error; }
-        }
-        if (!data) throw lastError || new Error('تعذر تحميل الصفحة');
-        await cache.put(key, new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
-        done.add(page);
-      } catch (error) {
-        failed++;
-        console.info(`Could not cache Mushaf page ${page}:`, error);
-      }
+      while (offlineDownloadState.paused) await new Promise(resolve => setTimeout(resolve, 400));
+      if (await cacheOfflineMushafPage(cache, page)) done.add(page);
+      else failed++;
     }
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
     const lowMemory = Number(navigator.deviceMemory || 4) <= 2;
     const slowNetwork = connection.saveData || ['slow-2g', '2g'].includes(connection.effectiveType);
     const workers = (IS_LITE || lowMemory || slowNetwork) ? 1 : 2;
-    const onlyFirstBatch = IS_LITE || Boolean(connection.saveData);
     async function runBatch(pages) {
       let cursor = 0;
       async function worker() { while (cursor < pages.length) await cachePage(pages[cursor++]); }
@@ -735,31 +793,31 @@
       for (let i = 0; i < surahOrder.length; i += OFFLINE_BATCH_SURAHS) {
         if (!navigator.onLine) throw new Error('offline');
         await waitWhileHidden();
+        while (offlineDownloadState.paused) await new Promise(resolve => setTimeout(resolve, 400));
         const pages = [];
         surahOrder.slice(i, i + OFFLINE_BATCH_SURAHS).forEach(surahId => {
           const [first, last] = surahPageRange(surahId);
           for (let page = first; page <= last; page++) if (!planned.has(page)) { planned.add(page); pages.push(page); }
         });
         if (pages.length) {
-          if (!announced && !onlyFirstBatch) { announced = true; showToast('يبدأ حفظ صفحات المصحف على دفعات صغيرة للاستخدام دون اتصال...'); }
+          if (!announced) { announced = true; showToast('يبدأ حفظ صفحات المصحف على دفعات صغيرة للاستخدام دون اتصال...'); }
           await runBatch(pages);
-          writeStorage(completedKey, { complete: false, pages: done.size, failed, savedAt: new Date().toISOString() });
+          writeStorage(OFFLINE_COMPLETED_KEY, { complete: false, pages: done.size, failed, savedAt: new Date().toISOString() });
           updateDashboardProgress();
           console.info(`Mishkat offline pages cached: ${done.size}/604`);
         }
-        if (onlyFirstBatch) return;
         if (i + OFFLINE_BATCH_SURAHS < surahOrder.length) await new Promise(resolve => setTimeout(resolve, OFFLINE_BATCH_DELAY_MS));
       }
       if (done.size === 604 && failed === 0) {
-        writeStorage(completedKey, { complete: true, pages: 604, savedAt: new Date().toISOString() });
+        writeStorage(OFFLINE_COMPLETED_KEY, { complete: true, pages: 604, savedAt: new Date().toISOString() });
         updateDashboardProgress();
         showToast('اكتمل حفظ صفحات المصحف الـ604 للاستخدام دون اتصال.');
       } else {
-        writeStorage(completedKey, { complete: false, pages: done.size, failed, savedAt: new Date().toISOString() });
+        writeStorage(OFFLINE_COMPLETED_KEY, { complete: false, pages: done.size, failed, savedAt: new Date().toISOString() });
         if (done.size < 604) showToast(`تم حفظ ${toArabicDigits(done.size)} من ٦٠٤ صفحة؛ سيُستكمل الحفظ عند توفر الإنترنت.`);
       }
     } catch (error) {
-      console.info('Mushaf page pre-caching interrupted; it will resume on the next visit.', error);
+      console.info('Mushaf page pre-caching interrupted; it can be resumed from the dashboard button.', error);
     }
   }
 
@@ -2159,7 +2217,9 @@
     const lastVerse = last ? getVerse(last.s, last.a) : null;
     const versePreview = lastVerse?.ar ? `${lastVerse.ar.slice(0, 54)}${lastVerse.ar.length > 54 ? '…' : ''}` : '';
     $('#last-listened-ayah').textContent = last ? `الآية ${dashboardNumber(last.a)} · ${versePreview} · ${last.reciter || getReciter()?.name_ar || ''}` : 'ابدأ الاستماع لتظهر هنا';
-    $('#offline-pages-count').textContent = readStorage('mishkat.mushaf-layout-cache.v3', null)?.complete ? '٦٠٤ / ٦٠٤' : `${dashboardNumber(readStorage('mishkat.mushaf-layout-cache.v3', null)?.pages || 0)} / ٦٠٤`;
+    const offlineRecord = readStorage('mishkat.mushaf-layout-cache.v3', null);
+    $('#offline-pages-count').textContent = offlineRecord?.complete ? '٦٠٤ / ٦٠٤' : `${dashboardNumber(offlineRecord?.pages || 0)} / ٦٠٤`;
+    updateOfflineDownloadUI(offlineRecord);
     const activeSurah = getSurah(state.activeSurah);
     if (activeSurah) {
       const albumSurahName = $('#album-surah-name');
@@ -2681,6 +2741,23 @@
   $('#next-page').addEventListener('click', () => goToPage(state.pageIndex + 2));
   $('#repeat-page').addEventListener('click', togglePageRepeat);
   $('#download-surah-audio').addEventListener('click', downloadCurrentSurahAudio);
+  $('#offline-download-toggle')?.addEventListener('click', () => {
+    if (offlineDownloadState.running) {
+      offlineDownloadState.paused = !offlineDownloadState.paused;
+      showToast(offlineDownloadState.paused ? 'توقف الحفظ مؤقتًا؛ سيُستأنف من حيث توقف.' : 'استؤنف حفظ صفحات المصحف.');
+      updateDashboardProgress();
+      return;
+    }
+    if (!navigator.onLine) { showToast('لا يوجد اتصال بالإنترنت حاليًا.'); return; }
+    offlineDownloadState.running = true;
+    offlineDownloadState.paused = false;
+    updateDashboardProgress();
+    precacheAllMushafPages().finally(() => {
+      offlineDownloadState.running = false;
+      offlineDownloadState.paused = false;
+      updateDashboardProgress();
+    });
+  });
   $('#page-number-input').addEventListener('change', event => { const n = Number(event.target.value); if (Number.isFinite(n)) goToPage(n); });
   $('#page-number-input').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); $('#page-number-input').blur(); } });
   $('#player-toggle').addEventListener('click', togglePlayback);
