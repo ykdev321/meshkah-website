@@ -78,7 +78,7 @@
     ];
     const request = (async () => {
       let cache = null;
-      try { if ('caches' in window) cache = await caches.open('mishkat-mushaf-layout-v2'); } catch (_) { cache = null; }
+      try { if ('caches' in window) cache = await caches.open('mishkat-mushaf-layout-v3'); } catch (_) { cache = null; }
       if (cache) {
         try {
           const cached = await cache.match(localUrl);

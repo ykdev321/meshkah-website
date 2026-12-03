@@ -2520,7 +2520,7 @@
       ctx.fillText(`آيات استمعت إليها: ${dashboardNumber(state.heardAyahs.size)}`,1060,1120);
       ctx.fillText(`العلامات المرجعية: ${dashboardNumber(state.bookmarks.length)}`,1060,1190);
       ctx.textAlign='center'; ctx.fillStyle='rgba(229,203,146,.5)'; ctx.font='26px "Amiri", serif'; ctx.fillText('اللَّهُمَّ اجْعَلِ الْقُرْآنَ نُورَ قُلُوبِنَا',600,1325);
-      ctx.textAlign='right'; ctx.direction='rtl'; ctx.fillStyle='rgba(242,236,223,.38)'; ctx.font='18px "Readex Pro", sans-serif'; ctx.fillText('مشكاة  ·  quran-meshkat.ykdev321.workers.dev',1090,1400);
+      ctx.textAlign='right'; ctx.direction='rtl'; ctx.fillStyle='rgba(242,236,223,.38)'; ctx.font='18px "Readex Pro", sans-serif'; ctx.fillText('مشكاة  ·  quran-meshkah.pages.dev',1090,1400);
       const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
       if (!blob) throw new Error('لم يتمكن المتصفح من إنشاء الصورة.');
       const url=URL.createObjectURL(blob), link=document.createElement('a'); link.href=url; link.download='mishkat-reading-progress.png'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
