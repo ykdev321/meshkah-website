@@ -90,7 +90,7 @@ studio_only = {
 }
 assert not (used - pages['index.html'] - studio_only), f'missing index IDs: {sorted(used-pages["index.html"]-studio_only)}'
 # Optional-chained controls that exist only on the main page; safe on player.html.
-index_only = {'translation-audio-toggle', 'translation-audio-lang', 'offline-download-toggle', 'offline-download-status'}
+index_only = {'translation-audio-toggle', 'translation-audio-lang', 'offline-download-toggle', 'offline-download-status', 'bookmark-verse-toggle'}
 assert not (used - pages['player.html'] - index_only), f'missing player IDs: {sorted(used-pages["player.html"]-index_only)}'
 assert 'mishkat.playerLaunchTarget.v1' in app and "location.href = 'player.html'" in app
 assert 'markCurrentPageRead' in app and 'selection.isCollapsed' in app

@@ -1232,6 +1232,8 @@ body.light-theme .record-disc{box-shadow:0 15px 35px rgba(0,0,0,.2)}body.light-t
 @media(max-width:640px){.home-dashboard{padding-top:14px;gap:12px}.home-intro,.dashboard-main{padding:16px;border-radius:21px}.home-intro{display:flex;gap:14px}.home-brand-lockup img{width:76px;height:76px}.home-brand-lockup h1{font-size:48px}.daily-verse-box{padding:15px 12px}.daily-verse-box blockquote{font-size:21px}.dashboard-tabs{gap:4px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:9px}.dashboard-tab{flex:0 0 auto;padding:8px 11px}.progress-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-stat:last-child{grid-column:1/-1}.progress-detail-grid{grid-template-columns:1fr 1fr}.surah-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tafsir-filters{grid-template-columns:1fr 1fr}.tafsir-filters label:last-child{grid-column:1/-1}.album-player{grid-template-columns:112px minmax(0,1fr);gap:14px}.record-disc{width:108px;height:108px}.record-disc .record-label{width:52px;height:52px}.record-label img{width:34px;height:34px}.album-player-info h3{font-size:22px}.hadith-layout{grid-template-columns:1fr}.hadith-list{max-height:150px;grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-header h2{font-size:26px}}
 @media(max-width:390px){.progress-detail-grid{grid-template-columns:1fr}.album-modes{justify-content:flex-start}.home-brand-lockup p{max-width:190px}.daily-verse-actions .btn{font-size:9px;padding:0 10px}}
 @media(hover:none) and (pointer:coarse){.ayah-selection-menu{display:none!important}}
+/* Save-ayah is a desktop/pointer tool: on touch devices tapping an ayah plays it, exactly as before. */
+@media(hover:none) and (pointer:coarse){#bookmark-verse-toggle{display:none!important}}
 
 
 [hidden]{display:none!important}

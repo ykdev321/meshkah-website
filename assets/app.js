@@ -1193,7 +1193,21 @@
     $$('.ayah-unit').forEach(unit => unit.classList.toggle('active-ayah', Number(unit.dataset.surah) === state.activeSurah && Number(unit.dataset.ayah) === state.activeAyah));
     $('#reader-location-text').textContent = `${getSurah(state.activeSurah)?.name || ''} · الآية ${toArabicDigits(state.activeAyah)} · الصفحة ${toArabicDigits(state.pageIndex + 1)}`;
     highlightTranslationRow();
+    updateBookmarkVerseButton();
     updateHeroCard();
+  }
+
+  // The save-verse button in the page tools row mirrors whether the active
+  // verse is already in the saved list.
+  function updateBookmarkVerseButton() {
+    const button = $('#bookmark-verse-toggle');
+    if (!button) return;
+    const saved = isBookmarked(state.activeSurah, state.activeAyah);
+    button.setAttribute('aria-pressed', String(saved));
+    button.classList.toggle('saved', saved);
+    button.title = saved ? 'إزالة الآية من المحفوظات' : 'احفظ الآية الحالية في المحفوظات';
+    const label = button.querySelector('span');
+    if (label) label.textContent = saved ? 'محفوظة' : 'احفظ الآية';
   }
 
   async function decompressGzip(buffer) {
@@ -2094,6 +2108,7 @@
       : [...state.bookmarks, key];
     writeStorage(STORAGE.bookmarks, state.bookmarks);
     updateBookmarkCount();
+    updateDashboardProgress();
     const button = $(`[data-bookmark-verse="${key.a}"]`);
     if (button) {
       button.classList.toggle('saved', !exists);
@@ -2952,6 +2967,7 @@
   $$('.dashboard-tab').forEach(button => button.addEventListener('click', () => showDashboardView(button.dataset.dashboardView)));
   $$('[data-open-reader]').forEach(button => button.addEventListener('click', () => setNavState('reader')));
   $('#confirm-page-read').addEventListener('click', markCurrentPageRead);
+  $('#bookmark-verse-toggle')?.addEventListener('click', () => { toggleBookmark(state.activeAyah); updateBookmarkVerseButton(); });
   $('#dashboard-continue').addEventListener('click', async () => { const lv=readStorage(STORAGE.lastView,null); const saved=getVerse(lv?.s,lv?.a)?lv:(state.lastConfirmedRead||{s:1,a:1}); await openSurah(saved.s,saved.a,true); setNavState('reader'); });
   $('#hero-browse').addEventListener('click', () => { setNavState('reader'); });
   $('#daily-ayah-play').addEventListener('click', () => playDailyVerse());
