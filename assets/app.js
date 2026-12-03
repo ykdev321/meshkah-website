@@ -2541,6 +2541,21 @@
     $('#search-open').focus();
   }
 
+  // Search index: the normalized text of every verse is prepared once (lazily,
+  // on the first search) instead of re-normalizing all 6,236 verses per keystroke.
+  let searchIndex = null;
+  function getSearchIndex() {
+    if (searchIndex) return searchIndex;
+    searchIndex = [];
+    for (const surah of state.quran) {
+      const surahText = normalizeArabic(`${surah.name} ${surah.name_en} ${surah.name_translation}`);
+      for (const verse of surah.array) {
+        searchIndex.push({ surah, verse, surahText, ar: normalizeArabic(verse.ar), en: normalizeArabic(verse.en || '') });
+      }
+    }
+    return searchIndex;
+  }
+
   function runSearch(query) {
     const normalized = normalizeArabic(query);
     const results = $('#search-results');
@@ -2549,17 +2564,14 @@
       return;
     }
     const matches = [];
-    for (const surah of state.quran) {
-      const surahMatch = normalizeArabic(`${surah.name} ${surah.name_en} ${surah.name_translation}`).includes(normalized);
-      for (const verse of surah.array) {
-        const arabicMatch = normalizeArabic(verse.ar).includes(normalized);
-        const englishMatch = normalizeArabic(verse.en || '').includes(normalized);
-        if (arabicMatch || englishMatch || (surahMatch && verse.id === 1)) {
-          matches.push({ surah, verse, reason: arabicMatch ? 'مطابقة في النص العربي' : englishMatch ? 'مطابقة في الترجمة' : 'اسم السورة' });
-          if (matches.length >= 90) break;
-        }
+    for (const entry of getSearchIndex()) {
+      const arabicMatch = entry.ar.includes(normalized);
+      const englishMatch = entry.en.includes(normalized);
+      const surahMatch = entry.surahText.includes(normalized);
+      if (arabicMatch || englishMatch || (surahMatch && entry.verse.id === 1)) {
+        matches.push({ surah: entry.surah, verse: entry.verse, reason: arabicMatch ? 'مطابقة في النص العربي' : englishMatch ? 'مطابقة في الترجمة' : 'اسم السورة' });
+        if (matches.length >= 90) break;
       }
-      if (matches.length >= 90) break;
     }
     if (!matches.length) {
       results.innerHTML = '<div class="search-empty">لم نعثر على نتائج مطابقة. جرّب كلمة أخرى.</div>';
@@ -2792,7 +2804,13 @@
   $('#search-open').addEventListener('click', openSearch);
   $('#search-close').addEventListener('click', closeSearch);
   $('[data-close-search]').addEventListener('click', closeSearch);
-  $('#global-search').addEventListener('input', event => runSearch(event.target.value));
+  let searchDebounceTimer = 0;
+  $('#global-search').addEventListener('input', event => {
+    // Wait for a short pause in typing so slow phones are not re-scanning on every letter.
+    const value = event.target.value;
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => runSearch(value), 200);
+  });
   $('#search-results').addEventListener('click', async event => {
     const result = event.target.closest('[data-go-verse]');
     if (!result) return;
