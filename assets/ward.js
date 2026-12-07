@@ -240,7 +240,7 @@
       const complete = target > 0 && done >= target;
       const rest = isRest(key);
       const future = key > today;
-      const before = !!state.started && key < state.started;
+      const before = !!state.started && key < state.started && !entry(key);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ward-day' +
@@ -493,6 +493,11 @@
     paintTheme(savedTheme() === 'light');
     const themeBtn = $('#theme-toggle');
     if (themeBtn) themeBtn.addEventListener('click', () => setTheme(!document.body.classList.contains('light-theme')));
+
+    // This page does not load app.js, so it registers the shared service worker itself.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    }
 
     $$('.ward-seg-btn').forEach((btn) => btn.addEventListener('click', () => {
       state.unit = btn.dataset.unit;

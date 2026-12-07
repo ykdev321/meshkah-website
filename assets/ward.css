@@ -300,6 +300,26 @@ body.light-theme .ward-sheet-panel { background: linear-gradient(180deg, #fdfaf3
 .ward-sheet-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 9px; }
 .ward-sheet-panel .ward-btn { width: 100%; }
 
+/* ---------- desktop hero: ring beside the copy ---------- */
+@media (min-width: 701px) {
+  .ward-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "copy ring"
+      "actions ring"
+      "line ring"
+      "note ring";
+    align-items: center;
+    column-gap: 30px;
+    padding: 26px 28px;
+  }
+  .ward-hero-copy { grid-area: copy; grid-column: auto; }
+  .ward-ring-wrap { grid-area: ring; align-self: center; }
+  .ward-hero-actions { grid-area: actions; grid-column: auto; }
+  .ward-today-line { grid-area: line; grid-column: auto; }
+  .ward-hero-note { grid-area: note; grid-column: auto; justify-self: start; }
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 700px) {
   .ward-shell { padding: 18px 14px 32px; gap: 13px; }
