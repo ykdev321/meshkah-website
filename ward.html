@@ -262,11 +262,11 @@
 <label class="ward-label" for="ward-surah" data-en="Surah">السورة</label>
 <select class="ward-select" id="ward-surah"></select>
 <label class="ward-label" for="ward-ayah" data-en="Verse number">رقم الآية</label>
-<input class="ward-input" id="ward-ayah" inputmode="numeric" min="1" type="number" value="1"/>
+<input class="ward-input ward-num-input" id="ward-ayah" inputmode="numeric" pattern="[0-9٠-٩]*" type="text" value="١"/>
 </div>
 <div class="ward-kind-fields" hidden="" id="ward-page-field">
 <label class="ward-label" for="ward-page" data-en="Page number">رقم الصفحة</label>
-<input class="ward-input" id="ward-page" inputmode="numeric" max="604" min="1" type="number" value="1"/>
+<input class="ward-input ward-num-input" id="ward-page" inputmode="numeric" pattern="[0-9٠-٩]*" type="text" value="١"/>
 </div>
 <p class="ward-day-lock ward-day-future" hidden="" id="ward-day-future"><svg><use href="#i-clock"></use></svg><span data-en="This day has not come yet. You can plan its portion; logging opens on the day.">اليوم ده لسه مجاش — تقدر تخطط ورده، والتسجيل يفتح يومه.</span></p>
 <div class="ward-sheet-actions">

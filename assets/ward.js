@@ -43,6 +43,9 @@
   const mark = (n) => '<span class="ward-num">' + num(n) + '</span>';
 
   const num = (n) => (EN ? String(n) : String(n).replace(/[0-9]/g, (d) => AR_DIGITS[+d]));
+  // Inputs show Arabic-Indic digits but still read back as plain numbers.
+  const toLatin = (v) => String(v == null ? '' : v).replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+  const intOf = (v) => parseInt(toLatin(v).replace(/[^0-9]/g, ''), 10) || 0;
   const unitLabel = (unit, n) => {
     if (EN) {
       const base = unit === 'verses' ? 'verse' : 'page';
@@ -407,10 +410,12 @@
     if (els.pageField) els.pageField.hidden = dayKind !== 'page';
     if (els.kindField) els.kindField.hidden = !sheetDate || sheetDate > dateKey();
     if (dayKind === 'ayah' && els.surah && els.ayah) {
-      const max = SURAHS[Math.min(114, Math.max(1, +els.surah.value || 1)) - 1][2];
-      els.ayah.max = String(max);
-      if ((+els.ayah.value || 0) > max) els.ayah.value = String(max);
-      if ((+els.ayah.value || 0) < 1) els.ayah.value = '1';
+      const max = SURAHS[Math.min(114, Math.max(1, intOf(els.surah.value) || 1)) - 1][2];
+      els.ayah.dataset.max = String(max);
+      let v = intOf(els.ayah.value);
+      if (v > max) v = max;
+      if (v < 1) v = 1;
+      els.ayah.value = num(v);
     }
   }
 
@@ -425,8 +430,8 @@
     const custom = customFor(key);
     dayKind = custom ? custom.kind : 'plan';
     if (els.surah && custom && custom.kind === 'ayah') els.surah.value = String(custom.surah);
-    if (els.ayah && custom && custom.kind === 'ayah') els.ayah.value = String(custom.ayah);
-    if (els.page && custom && custom.kind === 'page') els.page.value = String(custom.page);
+    if (els.ayah && custom && custom.kind === 'ayah') els.ayah.value = num(custom.ayah);
+    if (els.page && custom && custom.kind === 'page') els.page.value = num(custom.page);
     paintKind();
     const locked = false;
     els.sheet.hidden = false;
@@ -460,12 +465,12 @@
     if (rest) {
       setDay(sheetDate, { rest: true, target: 0, custom: null });
     } else if (dayKind === 'ayah' && els.surah && els.ayah) {
-      const surah = Math.min(114, Math.max(1, parseInt(els.surah.value, 10) || 1));
+      const surah = Math.min(114, Math.max(1, intOf(els.surah.value) || 1));
       const max = SURAHS[surah - 1][2];
-      const ayah = Math.min(max, Math.max(1, parseInt(els.ayah.value, 10) || 1));
+      const ayah = Math.min(max, Math.max(1, intOf(els.ayah.value) || 1));
       setDay(sheetDate, { rest: false, custom: { kind: 'ayah', surah, ayah } });
     } else if (dayKind === 'page' && els.page) {
-      const page = Math.min(PAGES, Math.max(1, parseInt(els.page.value, 10) || 1));
+      const page = Math.min(PAGES, Math.max(1, intOf(els.page.value) || 1));
       setDay(sheetDate, { rest: false, custom: { kind: 'page', page } });
     } else {
       setDay(sheetDate, { rest: false, target: value || planDaily(), custom: null });
@@ -763,6 +768,20 @@
     if (els.surah) {
       els.surah.innerHTML = SURAHS.map((s) => '<option value="' + s[0] + '">' + num(s[0]) + ' — ' + s[1] + '</option>').join('');
       els.surah.addEventListener('change', paintKind);
+      [els.ayah, els.page].forEach((input) => {
+        if (!input) return;
+        input.addEventListener('input', () => {
+          const digits = toLatin(input.value).replace(/[^0-9]/g, '');
+          input.value = EN ? digits : num(digits);
+        });
+        input.addEventListener('blur', () => {
+          const max = input === els.ayah ? parseInt(input.dataset.max || '286', 10) : PAGES;
+          let v = intOf(input.value);
+          if (v > max) v = max;
+          if (v < 1) v = 1;
+          input.value = num(v);
+        });
+      });
     }
     $$('.ward-kind-btn').forEach((b) => b.addEventListener('click', () => { dayKind = b.dataset.kind; paintKind(); }));
 

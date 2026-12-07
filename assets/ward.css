@@ -149,7 +149,8 @@ body.light-theme .ward-invite-link { color: var(--ward-green-deep); border-botto
 }
 .ward-stat span { font-size: 9.5px; letter-spacing: .1em; color: var(--muted-2); }
 .ward-stat strong { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.2; }
-.ward-stat small { font-size: 9.5px; color: var(--muted-2); }
+.ward-stat small { font-size: 10.5px; color: var(--muted-2); }
+.ward-stat small .ward-num { font-family: var(--serif); font-size: 13px; color: var(--ink-soft); }
 body.light-theme .ward-stat { border-color: rgba(23, 26, 24, .1); background: rgba(255, 255, 255, .7); box-shadow: 0 14px 40px rgba(60, 50, 30, .1); }
 body.light-theme .ward-stat strong { color: #211f19; }
 
@@ -222,6 +223,7 @@ body.light-theme .ward-card-head h2 { color: #211f19; }
 .ward-kind-btn { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; cursor: pointer; }
 .ward-kind-btn[aria-checked="true"] { background: rgba(var(--accent-rgb), .16); color: var(--accent-strong); }
 .ward-kind-fields { display: grid; gap: 6px; margin-top: 2px; }
+.ward-num-input { font-family: var(--serif); font-size: 16px; letter-spacing: .04em; }
 .ward-select, .ward-input { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--faint); border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--ink); font-family: inherit; font-size: 13px; }
 body.light-theme .ward-select, body.light-theme .ward-input { background: #fff; color: #211f19; }
 .ward-day-future { border-color: rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .03); }
@@ -294,6 +296,13 @@ body.light-theme .ward-cal-day.is-today { background: rgba(var(--accent-rgb), .1
 .ward-day.is-today .ward-day-num { color: var(--accent-strong); font-size: 16.5px; }
 .ward-day.is-today .ward-day-label { color: var(--accent-strong); }
 .ward-day.is-done { border-color: rgba(23, 101, 75, .55); background: rgba(23, 101, 75, .22); }
+/* today keeps its royal gold frame even after it is complete */
+.ward-day.is-today.is-done {
+  border-color: rgba(var(--accent-rgb), .9);
+  background: rgba(23, 101, 75, .26);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .4) inset, 0 6px 18px rgba(var(--accent-rgb), .16);
+}
+.ward-day.is-today.is-done .ward-day-num { color: var(--accent-strong); }
 .ward-day.is-done .ward-day-mark { background: var(--ward-green); box-shadow: 0 0 8px rgba(139, 216, 181, .6); }
 .ward-day.is-partial .ward-day-mark { background: var(--accent); }
 .ward-day.is-rest { border-style: dashed; opacity: .88; }
