@@ -76,7 +76,12 @@ assert 'hadith-collection' in pages['hadith.html'] and 'hadith-list' in pages['h
 assert 'tafsir-entries' in pages['tafsir.html'] and 'quran-content' in pages['tafsir.html']
 assert 'hadith.html' in (root/'index.html').read_text(encoding='utf-8') and 'tafsir.html' in (root/'index.html').read_text(encoding='utf-8')
 assert 'privacy.html' in (root/'service-worker.js').read_text(encoding='utf-8')
-assert 'mishkat-app-v8-6-10-lite-detect' in (root/'service-worker.js').read_text(encoding='utf-8')
+sw = (root/'service-worker.js').read_text(encoding='utf-8')
+assert 'mishkat-app-v8-6-11-invite' in sw
+# The invite sheet ships its own module, QR encoder and stylesheet; the shell
+# cache must list all three or returning visitors would get a broken sheet.
+for asset in ('./assets/qr.js', './assets/invite.js', './assets/invite.css'):
+    assert asset in sw, f'missing {asset} from the service worker cache list'
 
 app = (root/'assets/app.js').read_text(encoding='utf-8')
 used = set(re.findall(r"\$\(['\"]#([\w-]+)['\"]\)", app))
