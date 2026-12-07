@@ -2705,7 +2705,9 @@
       bar.id = 'offline-bar';
       bar.className = 'offline-bar';
       bar.setAttribute('role', 'status');
-      document.body.appendChild(bar);
+      // Inside the header, so the strip sits under the navigation and never
+      // floats over a card or the mushaf page.
+      (document.getElementById('topbar') || document.body).appendChild(bar);
     }
     bar.textContent = 'أنت أوفلاين — بتشوف المحتوى المحفوظ على جهازك.';
     if (!offline) return;
