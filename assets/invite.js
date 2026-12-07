@@ -19,6 +19,7 @@
       subtitle: 'شارك الخير… ولك أجر من قرأ',
       hint: 'امسح الكود أو ابعت الرابط اللي بيريحك',
       qrButton: 'رمز QR',
+      shareButton: 'شارك الدعوة',
       copyButton: 'نسخ رابط الدعوة',
       copied: 'تم النسخ',
       bubbleAfterCopy: 'الرابط في الحافظة… باقي تبعته لصاحبك',
@@ -59,6 +60,7 @@
       subtitle: 'Share the good… and the reward of whoever recites',
       hint: 'Scan the code, or send the link whichever suits you',
       qrButton: 'QR code',
+      shareButton: 'Share the invite',
       copyButton: 'Copy invite link',
       copied: 'Copied',
       bubbleAfterCopy: 'The link is in your clipboard… it just needs sending',
@@ -116,7 +118,7 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
-  let layer, sheet, card, qrPanel, qrSvg, qrFull, qrFullSvg, share, companion, bubble, lamp, live, copyBtn, headTitle, headSub;
+  let layer, sheet, card, qrPanel, qrSvg, qrFull, qrFullSvg, share, companion, bubble, lamp, live, shareOpenBtn, headTitle, headSub;
   let hadithEl, peekEl, peekBubble;
   let hadithTimers = [];
   let peekTimer = 0;
@@ -124,6 +126,9 @@
   let teaseTimer = 0;
   let openAt = 0;
   let copyCount = 0;
+  let shared = false;
+  let copiedOnce = false;
+  let reminderShown = false;
   let themeTeased = false;
   const seenThemes = {};
   let lastFocus = null;
@@ -353,11 +358,6 @@
     }, 4600);
   }
 
-  function resetCardButton() {
-    copyBtn.classList.remove('is-done');
-    $('span:last-child', copyBtn).textContent = T.copyButton;
-  }
-
   function focusable() {
     return $$('button, [href], input, [tabindex]:not([tabindex="-1"])', sheet).filter(el => !el.disabled && el.offsetParent !== null);
   }
@@ -367,6 +367,9 @@
     opened = true;
     openAt = Date.now();
     copyCount = 0;
+    shared = false;
+    copiedOnce = false;
+    reminderShown = false;
     themeTeased = false;
     Object.keys(seenThemes).forEach(key => { delete seenThemes[key]; });
     clearTimeout(teaseTimer);
@@ -376,7 +379,6 @@
     setMode('card');
     hideCompanion();
     resetHadith();
-    resetCardButton();
     requestAnimationFrame(() => {
       layer.classList.add('open');
       // Focus the dialog itself, not a control: no ring flashes on the close
@@ -388,6 +390,16 @@
 
   function close() {
     if (!opened) return;
+    // Closing before sharing or copying turns into the reminder once, so the
+    // invite is never dropped by a stray tap.
+    if (mode === 'card' && !shared && !copiedOnce && !reminderShown) {
+      reminderShown = true;
+      clearTimeout(reminderTimer);
+      clearTimeout(teaseTimer);
+      hideCompanion();
+      setMode('reminder');
+      return;
+    }
     const teaseOnClose = mode !== 'success' && (Date.now() - openAt) > 2200;
     clearTimeout(reminderTimer);
     clearTimeout(teaseTimer);
@@ -408,28 +420,37 @@
   }
 
   function onCopied() {
-    copyBtn.classList.add('is-done');
-    $('span:last-child', copyBtn).textContent = T.copied;
+    copiedOnce = true;
     say(T.copiedLive);
     showCompanion(T.bubbleAfterCopy);
     clearTimeout(reminderTimer);
     reminderTimer = setTimeout(() => {
       if (!opened || mode !== 'card') return;
       hideCompanion();
+      reminderShown = true;
       setMode('reminder');
     }, 3800);
   }
 
-  async function handleCopy() {
-    const ok = await copyText(SHARE_TEXT);
-    if (!ok) {
-      say(T.copyFailed);
-      toast(T.copyFailed);
-      return;
+  // The primary button: the phone's own share sheet when it exists, and our
+  // own list of places when it does not.
+  async function openShareOrNative() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'مشكاة', text: T.shareMessage.trim(), url: INVITE_URL });
+        markShared();
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+      }
     }
-    copyCount++;
-    onCopied();
-    if (copyCount === 2 || copyCount === 3) showTease(T.copyTease);
+    openShare();
+  }
+
+  function markShared() {
+    shared = true;
+    closeShare(true);
+    setTimeout(() => { if (opened) setMode('success'); }, 220);
   }
 
   function openQrFull() {
@@ -471,27 +492,47 @@
 
   async function shareTo(target) {
     const message = SHARE_TEXT;
+    if (target === 'copy') {
+      const ok = await copyText(message);
+      if (!ok) { say(T.copyFailed); toast(T.copyFailed); closeShare(); return; }
+      copyCount++;
+      closeShare();
+      setTimeout(() => {
+        if (!opened) return;
+        setMode('card');
+        onCopied();
+        if (copyCount === 2 || copyCount === 3) showTease(T.copyTease);
+      }, 220);
+      return;
+    }
     if (target === 'whatsapp') {
       launch('https://wa.me/?text=' + encodeURIComponent(message), true);
     } else if (target === 'telegram') {
       launch('https://t.me/share/url?url=' + encodeURIComponent(INVITE_URL) + '&text=' + encodeURIComponent(T.shareMessage.trim()), true);
     } else if (target === 'messages') {
       launch('sms:?&body=' + encodeURIComponent(message), false);
-    } else if (target === 'copy') {
-      const ok = await copyText(message);
-      say(ok ? T.copiedLive : T.copyFailed);
     } else if (target === 'more') {
       if (navigator.share) {
         try {
           await navigator.share({ title: 'مشكاة', text: T.shareMessage.trim(), url: INVITE_URL });
-        } catch (_) { /* the person dismissed the sheet */ }
+        } catch (error) {
+          closeShare();
+          return;
+        }
       } else {
         const ok = await copyText(message);
-        say(ok ? T.copiedLive : T.copyFailed);
+        if (!ok) { say(T.copyFailed); toast(T.copyFailed); closeShare(); return; }
+        copyCount++;
+        closeShare();
+        setTimeout(() => {
+          if (!opened) return;
+          setMode('card');
+          onCopied();
+        }, 220);
+        return;
       }
     }
-    closeShare();
-    setTimeout(() => { if (opened) setMode('success'); }, 220);
+    markShared();
   }
 
   function wire() {
@@ -505,9 +546,9 @@
       if (qrFull && !qrFull.hidden) { closeQrFull(); return; }
       close();
     });
-    copyBtn.addEventListener('click', handleCopy);
+    shareOpenBtn.addEventListener('click', openShareOrNative);
     $('#invite-qr-open').addEventListener('click', openQrFull);
-    $('#invite-send-now').addEventListener('click', openShare);
+    $('#invite-send-now').addEventListener('click', openShareOrNative);
     $('#invite-later').addEventListener('click', close);
     $('#invite-done').addEventListener('click', close);
     $('.invite-close', qrFull).addEventListener('click', () => closeQrFull());
@@ -553,7 +594,7 @@
     headSub.textContent = T.subtitle;
     $('.invite-hint').textContent = T.hint;
     $('#invite-qr-open span').textContent = T.qrButton;
-    $('span:last-child', copyBtn).textContent = T.copyButton;
+    $('#invite-share-open span').textContent = T.shareButton;
     $('#invite-send-now span').textContent = T.sendNow;
     $('#invite-later').textContent = T.later;
     $('#invite-done').textContent = T.done;
@@ -604,7 +645,7 @@
     bubble = $('.invite-bubble', layer);
     lamp = $('.invite-lamp', layer);
     live = $('#invite-live');
-    copyBtn = $('#invite-copy');
+    shareOpenBtn = $('#invite-share-open');
     hadithEl = $('.invite-hadith', layer);
     headTitle = $('.invite-head h2');
     headSub = $('.invite-head p');
