@@ -59,7 +59,7 @@ class Parser(HTMLParser):
             if attrs.get(key): self.refs.append(attrs[key])
 
 pages = {}
-for name in ('index.html','player.html','about.html','privacy.html','hadith.html','tafsir.html'):
+for name in ('index.html','player.html','about.html','privacy.html','hadith.html','tafsir.html','ward.html'):
     parser = Parser(); parser.feed((root/name).read_text(encoding='utf-8'))
     assert len(parser.ids) == len(set(parser.ids)), f'duplicate IDs in {name}'
     for ref in parser.refs:
@@ -74,13 +74,18 @@ assert 'player-standalone' in (root/'player.html').read_text(encoding='utf-8')
 assert 'studio-reciter-list' in pages['player.html'] and 'studio-surah-list' in pages['player.html']
 assert 'hadith-collection' in pages['hadith.html'] and 'hadith-list' in pages['hadith.html']
 assert 'tafsir-entries' in pages['tafsir.html'] and 'quran-content' in pages['tafsir.html']
+assert 'ward-week' in pages['ward.html'] and 'ward-ring-fill' in pages['ward.html']
+assert 'ward.html' in (root/'index.html').read_text(encoding='utf-8')
 assert 'hadith.html' in (root/'index.html').read_text(encoding='utf-8') and 'tafsir.html' in (root/'index.html').read_text(encoding='utf-8')
 assert 'privacy.html' in (root/'service-worker.js').read_text(encoding='utf-8')
 sw = (root/'service-worker.js').read_text(encoding='utf-8')
-assert 'mishkat-app-v8-6-12-invite-delight' in sw
+assert 'mishkat-app-v8-6-17-ward' in sw
 # The invite sheet ships its own module, QR encoder and stylesheet; the shell
 # cache must list all three or returning visitors would get a broken sheet.
 for asset in ('./assets/qr.js', './assets/invite.js', './assets/invite.css'):
+    assert asset in sw, f'missing {asset} from the service worker cache list'
+# The daily portion page ships its own module and stylesheet.
+for asset in ('./assets/ward.js', './assets/ward.css', './ward.html'):
     assert asset in sw, f'missing {asset} from the service worker cache list'
 
 app = (root/'assets/app.js').read_text(encoding='utf-8')
@@ -105,7 +110,7 @@ for script_name, page_name in (('assets/hadith.js','hadith.html'), ('assets/tafs
     used_ids = set(re.findall(r"\$\(['\"]#([\w-]+)['\"]\)", (root/script_name).read_text(encoding='utf-8')))
     missing = used_ids - pages[page_name]
     assert not missing, f'missing {page_name} IDs referenced by {script_name}: {sorted(missing)}'
-print(f'PASS HTML/navigation: six pages / unique IDs / local resources / all application selectors resolved in the appropriate page')
+print(f'PASS HTML/navigation: seven pages / unique IDs / local resources / all application selectors resolved in the appropriate page')
 
 # Tafsir data: preserve the five selected local sources.
 expected = {'التفسير الميسر','تفسير ابن كثير','تفسير السعدي','تفسير القرطبي','تفسير الطبري'}

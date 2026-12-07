@@ -1,0 +1,506 @@
+/* ============================================================
+   Mishkat — «الورد اليومي» daily portion
+   Scoped to .ward-* so nothing here can reach the reader, the
+   player or any existing page. Colours come from the site tokens;
+   the only additions are the royal-green tint used for a finished
+   portion and the gold ring.
+   ============================================================ */
+
+.ward-page { --ward-green: #8bd8b5; --ward-green-deep: #17654b; }
+
+.ward-shell { width: min(980px, 100%); margin: 0 auto; padding: 28px 18px 44px; display: grid; gap: 16px; }
+
+/* ---------- hero ---------- */
+.ward-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 24px;
+  border-radius: 26px;
+  border: 1px solid rgba(var(--accent-rgb), .18);
+  background:
+    radial-gradient(ellipse 70% 120% at 100% 0%, rgba(23, 101, 75, .34), transparent 62%),
+    radial-gradient(ellipse 60% 90% at 0% 100%, rgba(var(--accent-rgb), .10), transparent 60%),
+    linear-gradient(160deg, rgba(20, 24, 26, .96), rgba(10, 12, 14, .98));
+  box-shadow: var(--shadow);
+}
+body.light-theme .ward-hero {
+  background:
+    radial-gradient(ellipse 70% 120% at 100% 0%, rgba(23, 101, 75, .16), transparent 62%),
+    radial-gradient(ellipse 60% 90% at 0% 100%, rgba(180, 150, 90, .14), transparent 60%),
+    linear-gradient(160deg, #fdfaf3, #f2ece0);
+  border-color: rgba(23, 26, 24, .12);
+}
+.ward-hero-copy { min-width: 0; }
+.ward-hero-copy h1 { margin: 6px 0 0; font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.ward-hero-sub { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+body.light-theme .ward-hero-copy h1 { color: #211f19; }
+body.light-theme .ward-hero-sub { color: #5c594f; }
+
+.ward-ring-wrap { position: relative; width: 168px; height: 168px; flex: 0 0 auto; }
+.ward-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ward-ring circle { fill: none; stroke-linecap: round; }
+.ward-ring-track { stroke: rgba(243, 241, 235, .12); stroke-width: 9; }
+body.light-theme .ward-ring-track { stroke: rgba(23, 26, 24, .12); }
+.ward-ring-fill {
+  stroke: url(#none);
+  stroke: var(--accent);
+  stroke-width: 9;
+  stroke-dasharray: 326.7;
+  stroke-dashoffset: 326.7;
+  transition: stroke-dashoffset .7s cubic-bezier(.2, .9, .25, 1), stroke .3s ease;
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), .35));
+}
+.ward-ring-fill.is-complete { stroke: var(--ward-green); filter: drop-shadow(0 0 8px rgba(139, 216, 181, .4)); }
+.ward-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.ward-ring-center strong { font-family: var(--serif); font-size: 46px; font-weight: 700; color: var(--ink); line-height: 1; }
+.ward-ring-center span { font-size: 11px; color: var(--muted-2); }
+body.light-theme .ward-ring-center strong { color: #211f19; }
+.ward-ring-center strong.is-word { font-size: 26px; color: var(--accent-strong); }
+body.light-theme .ward-ring-center strong.is-word { color: var(--ward-green-deep); }
+
+.ward-today-line { grid-column: 1 / -1; margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.ward-hero-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 2px; }
+.ward-hero-note {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  padding: 10px 13px;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--accent-rgb), .28);
+  background: rgba(var(--accent-rgb), .08);
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+
+/* ---------- buttons ---------- */
+.ward-btn {
+  min-height: 46px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), .3);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: transform .16s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease;
+}
+.ward-btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.ward-btn:active { transform: scale(.96); }
+.ward-btn-primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, #f7e7bd, #e9d3a0);
+  color: #221a08;
+  font-weight: 500;
+  box-shadow: 0 10px 26px rgba(233, 211, 160, .2);
+}
+.ward-btn-primary:hover { box-shadow: 0 14px 32px rgba(233, 211, 160, .3); }
+.ward-btn-ghost { border-color: rgba(243, 241, 235, .16); background: rgba(255, 255, 255, .04); color: var(--ink-soft); }
+.ward-btn-ghost:hover { border-color: rgba(var(--accent-rgb), .42); color: var(--accent-strong); }
+body.light-theme .ward-btn-ghost { border-color: rgba(23, 26, 24, .14); background: rgba(23, 26, 24, .04); color: #2c2b26; }
+.ward-btn.is-done { border-color: transparent; background: linear-gradient(180deg, #d9f0e2, #b9e2cc); color: #0f3a29; box-shadow: 0 10px 26px rgba(23, 101, 75, .22); }
+
+/* ---------- stats ---------- */
+.ward-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.ward-stats.is-basic { grid-template-columns: repeat(2, 1fr); }
+.ward-plan-invite {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px dashed rgba(var(--accent-rgb), .3);
+  border-radius: 18px;
+  background: rgba(var(--accent-rgb), .05);
+}
+.ward-plan-invite p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.9; }
+.ward-invite-link { color: var(--accent-strong); font-size: 11.5px; white-space: nowrap; border-bottom: 1px solid rgba(var(--accent-rgb), .5); padding-bottom: 2px; }
+body.light-theme .ward-plan-invite { border-color: rgba(23, 26, 24, .18); background: rgba(23, 101, 75, .06); }
+body.light-theme .ward-plan-invite p { color: #5c594f; }
+body.light-theme .ward-invite-link { color: var(--ward-green-deep); border-bottom-color: rgba(23, 101, 75, .4); }
+.ward-card, #ward-settings-title { scroll-margin-top: 92px; }
+.ward-stat {
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--faint);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  display: grid;
+  gap: 4px;
+}
+.ward-stat span { font-size: 9.5px; letter-spacing: .1em; color: var(--muted-2); }
+.ward-stat strong { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.ward-stat small { font-size: 10.5px; color: var(--muted-2); }
+.ward-stat small .ward-num { font-family: var(--serif); font-size: 13px; color: var(--ink-soft); }
+body.light-theme .ward-stat { border-color: rgba(23, 26, 24, .1); background: rgba(255, 255, 255, .7); box-shadow: 0 14px 40px rgba(60, 50, 30, .1); }
+body.light-theme .ward-stat strong { color: #211f19; }
+
+/* ---------- cards ---------- */
+.ward-card {
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid var(--faint);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+}
+body.light-theme .ward-card { border-color: rgba(23, 26, 24, .1); background: rgba(255, 255, 255, .72); box-shadow: 0 16px 44px rgba(60, 50, 30, .1); }
+.ward-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ward-card-head h2 { margin: 5px 0 0; font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--ink); }
+.ward-card-hint { margin: 2px 0 0; max-width: 210px; color: var(--muted-2); font-size: 10px; line-height: 1.7; text-align: end; }
+body.light-theme .ward-card-head h2 { color: #211f19; }
+
+/* ---------- week strip ---------- */
+.ward-week-head-side { display: grid; gap: 8px; justify-items: end; }
+.ward-cal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(var(--accent-rgb), .3);
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), .08);
+  color: var(--accent-strong);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.ward-cal-btn:hover { border-color: rgba(var(--accent-rgb), .55); background: rgba(var(--accent-rgb), .14); }
+.ward-cal-btn svg { width: 15px; height: 15px; }
+.ward-cal-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 10px; }
+.ward-cal-month { font-family: var(--serif); font-size: 16px; color: var(--ink); }
+.ward-cal-nav { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--faint); border-radius: 50%; background: rgba(255, 255, 255, .04); color: var(--ink-soft); cursor: pointer; }
+.ward-cal-nav svg { width: 15px; height: 15px; }
+.ward-cal-nav:disabled { opacity: .35; cursor: default; }
+.ward-cal-weekdays, .ward-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.ward-cal-weekdays span { text-align: center; font-size: 9.5px; color: var(--muted); padding-bottom: 2px; }
+.ward-cal-grid { margin-bottom: 6px; }
+.ward-cal-day {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--faint);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .03);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease, transform .14s ease;
+}
+.ward-cal-day:hover { border-color: rgba(var(--accent-rgb), .45); }
+.ward-cal-day:active { transform: scale(.95); }
+.ward-cal-day.is-done { background: rgba(23, 101, 75, .22); border-color: rgba(23, 101, 75, .5); }
+.ward-cal-day.is-rest { border-style: dashed; color: var(--muted); }
+.ward-cal-day.is-today { border-color: rgba(var(--accent-rgb), .9); background: rgba(var(--accent-rgb), .16); color: var(--accent-strong); box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .3) inset; }
+.ward-cal-day.is-future { opacity: .5; border-style: dotted; }
+.ward-cal-day.is-past { position: relative; }
+.ward-cal-lock { position: absolute; top: 3px; inset-inline-start: 3px; width: 9px; height: 9px; color: var(--muted-2); opacity: .8; }
+.ward-kind { display: grid; gap: 8px; margin-top: 4px; }
+.ward-kind[hidden], .ward-kind-fields[hidden] { display: none; }
+.ward-kind-seg { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--faint); border-radius: 999px; background: rgba(255, 255, 255, .03); width: fit-content; }
+.ward-kind-btn { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; cursor: pointer; }
+.ward-kind-btn[aria-checked="true"] { background: rgba(var(--accent-rgb), .16); color: var(--accent-strong); }
+.ward-kind-fields { display: grid; gap: 6px; margin-top: 2px; }
+.ward-num-input { font-family: var(--serif); font-size: 16px; letter-spacing: .04em; }
+.ward-select, .ward-input { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--faint); border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--ink); font-family: inherit; font-size: 13px; }
+body.light-theme .ward-select, body.light-theme .ward-input { background: #fff; color: #211f19; }
+.ward-day-future { border-color: rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .03); }
+.ward-cal-pad { display: block; }
+.ward-day.is-past { border-color: var(--faint); background: rgba(255, 255, 255, .02); }
+.ward-day.is-past:hover { border-color: var(--faint); }
+.ward-day.is-past:active { transform: none; }
+.ward-day.is-past .ward-day-label { color: var(--muted-2); }
+.ward-cal-day.is-past { color: var(--ink-soft); }
+/* the past-day card: a quiet note, not a warning */
+.ward-past { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 20px; }
+.ward-past[hidden] { display: none; }
+.ward-past-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(4, 5, 6, .74); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .32s ease; }
+.ward-past.open .ward-past-scrim { opacity: 1; }
+.ward-past-card {
+  position: relative;
+  width: min(322px, calc(100vw - 56px));
+  padding: 26px 24px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(var(--accent-rgb), .16);
+  background: #0f1214;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .62);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px) scale(.985);
+  transition: opacity .32s ease, transform .36s cubic-bezier(.2, .8, .25, 1);
+}
+.ward-past.open .ward-past-card { opacity: 1; transform: translateY(0) scale(1); }
+.ward-past-rule { display: block; width: 54px; height: 1px; margin: 0 auto 16px; background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .85), transparent); }
+.ward-past-date { margin: 0 0 8px; font-size: 10.5px; letter-spacing: .04em; color: var(--muted); }
+.ward-past-card h2 { margin: 0 0 10px; font-family: var(--serif); font-size: 21px; font-weight: 700; color: var(--ink); }
+.ward-past-line { margin: 0 0 18px; font-size: 13px; line-height: 1.95; color: var(--ink-soft); }
+.ward-past-btn { width: 100%; }
+body.light-theme .ward-past-card { background: #fdfaf3; border-color: rgba(23, 26, 24, .12); box-shadow: 0 24px 54px rgba(40, 34, 20, .22); }
+body.light-theme .ward-past-card h2 { color: #211f19; }
+@media (prefers-reduced-motion: reduce) {
+  .ward-past-card { transition: opacity .2s ease; transform: none; }
+  .ward-past.open .ward-past-card { transform: none; }
+}
+.ward-day-stamp { position: absolute; top: 6px; inset-inline-start: 6px; width: 10px; height: 10px; color: var(--muted-2); opacity: .7; }
+.ward-sheet-panel { max-height: calc(100vh - 28px); overflow-y: auto; overscroll-behavior: contain; }
+.ward-cal-note { margin: 10px 0 0; font-size: 10.5px; line-height: 1.8; color: var(--muted); }
+body.light-theme .ward-cal-day { background: rgba(255, 255, 255, .6); color: #211f19; }
+body.light-theme .ward-cal-day.is-today { background: rgba(var(--accent-rgb), .14); color: #6b5316; }
+.ward-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+.ward-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 10px 4px 9px;
+  border-radius: 15px;
+  border: 1px solid var(--faint);
+  background: rgba(255, 255, 255, .03);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease, transform .16s ease;
+}
+.ward-day:hover { border-color: rgba(var(--accent-rgb), .4); }
+.ward-day:active { transform: scale(.96); }
+.ward-day-label { font-size: 9.5px; letter-spacing: .06em; color: var(--muted); }
+.ward-day-num { font-family: var(--serif); font-size: 15.5px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+.ward-day-mark { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.ward-day.is-today {
+  border-color: rgba(var(--accent-rgb), .9);
+  background: rgba(var(--accent-rgb), .13);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .35) inset, 0 6px 18px rgba(var(--accent-rgb), .16);
+}
+.ward-day.is-today .ward-day-num { color: var(--accent-strong); font-size: 16.5px; }
+.ward-day.is-today .ward-day-label { color: var(--accent-strong); }
+.ward-day.is-done { border-color: rgba(23, 101, 75, .55); background: rgba(23, 101, 75, .22); }
+/* today keeps its royal gold frame even after it is complete */
+.ward-day.is-today.is-done {
+  border-color: rgba(var(--accent-rgb), .9);
+  background: rgba(23, 101, 75, .26);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .4) inset, 0 6px 18px rgba(var(--accent-rgb), .16);
+}
+.ward-day.is-today.is-done .ward-day-num { color: var(--accent-strong); }
+.ward-day.is-done .ward-day-mark { background: var(--ward-green); box-shadow: 0 0 8px rgba(139, 216, 181, .6); }
+.ward-day.is-partial .ward-day-mark { background: var(--accent); }
+.ward-day.is-rest { border-style: dashed; opacity: .88; }
+.ward-day.is-rest .ward-day-mark { background: rgba(243, 241, 235, .28); }
+.ward-day.is-missed .ward-day-mark { background: rgba(230, 166, 160, .6); }
+.ward-day.is-future { opacity: .45; }
+body.light-theme .ward-day { background: rgba(255, 255, 255, .6); }
+body.light-theme .ward-day.is-today { background: rgba(var(--accent-rgb), .12); }
+body.light-theme .ward-day-num { color: #211f19; }
+
+/* ---------- settings ---------- */
+.ward-settings { display: grid; gap: 14px; }
+.ward-field { display: grid; gap: 7px; }
+.ward-label { font-size: 11px; color: var(--muted); }
+.ward-field-note { margin: 0; color: var(--muted-2); font-size: 11px; line-height: 1.8; }
+.ward-field-note .ward-num { font-family: var(--serif); font-size: 13.5px; color: var(--ink-soft); }
+body.light-theme .ward-field-note .ward-num { color: #2c2b26; }
+.ward-seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; border: 1px solid var(--faint); background: rgba(255, 255, 255, .03); width: fit-content; }
+.ward-seg-btn {
+  min-height: 34px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+.ward-seg-btn[aria-checked="true"] { background: rgba(var(--accent-rgb), .16); color: var(--accent-strong); }
+.ward-stepper { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; border: 1px solid var(--faint); background: rgba(255, 255, 255, .03); width: fit-content; }
+.ward-step {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), .1);
+  color: var(--accent-strong);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ward-step:active { transform: scale(.94); }
+.ward-stepper input {
+  width: 62px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.ward-stepper input::-webkit-outer-spin-button,
+.ward-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ward-stepper-value {
+  width: 62px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+}
+.ward-field[hidden] { display: none; }
+#ward-khatma { font-size: 18px; }
+.ward-field select,
+.ward-reminder-row select {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 1px solid var(--faint);
+  background: rgba(255, 255, 255, .04);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  width: fit-content;
+  min-width: 160px;
+}
+body.light-theme .ward-field select, body.light-theme .ward-reminder-row select { color: #211f19; background: rgba(255, 255, 255, .7); }
+
+/* ---------- switch ---------- */
+.ward-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.ward-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.ward-switch-track { position: relative; width: 42px; height: 24px; border-radius: 999px; background: rgba(243, 241, 235, .16); transition: background-color .22s ease; flex: 0 0 auto; }
+.ward-switch-track i { position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #f3f1eb; transition: transform .22s cubic-bezier(.2, 1.2, .4, 1); }
+.ward-switch input:checked + .ward-switch-track { background: rgba(23, 101, 75, .7); }
+.ward-switch input:checked + .ward-switch-track i { transform: translateX(-18px); }
+html[dir="ltr"] .ward-switch input:checked + .ward-switch-track i { transform: translateX(18px); }
+.ward-switch-label { font-size: 11px; color: var(--muted); }
+.ward-switch-row { justify-content: flex-start; }
+
+/* ---------- reminder ---------- */
+.ward-reminder-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ward-reminder-actions { display: grid; gap: 8px; justify-items: start; }
+.ward-ios-note { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muted-2); font-size: 10px; line-height: 1.8; }
+
+/* ---------- day sheet ---------- */
+.ward-sheet { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: center; }
+.ward-sheet[hidden] { display: none; }
+.ward-sheet-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(4, 5, 6, .7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .3s ease; }
+.ward-sheet.open .ward-sheet-scrim { opacity: 1; }
+.ward-sheet-panel {
+  position: relative;
+  width: min(432px, calc(100% - 20px));
+  margin-bottom: 10px;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 14px;
+  border-radius: 26px;
+  border: 1px solid rgba(var(--accent-rgb), .18);
+  background: linear-gradient(180deg, rgba(20, 22, 26, .98), rgba(9, 10, 12, .99));
+  box-shadow: 0 -30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+  transform: translateY(102%);
+  transition: transform .48s cubic-bezier(.16, 1.06, .3, 1);
+}
+.ward-sheet.open .ward-sheet-panel { transform: translateY(0); }
+body.light-theme .ward-sheet-panel { background: linear-gradient(180deg, #fdfaf3, #f2ece0); border-color: rgba(23, 26, 24, .12); }
+.ward-grabber { width: 44px; height: 4px; margin: 4px auto 0; border-radius: 999px; background: rgba(243, 241, 235, .22); }
+.ward-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ward-sheet-head h2 { margin: 5px 0 0; font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--ink); }
+.ward-sheet-close { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--faint); border-radius: 50%; background: rgba(255, 255, 255, .04); color: var(--ink-soft); cursor: pointer; }
+.ward-sheet-close svg { width: 15px; height: 15px; }
+.ward-sheet-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 9px; }
+.ward-sheet-panel .ward-btn { width: 100%; }
+
+/* ---------- desktop hero: ring beside the copy ---------- */
+@media (min-width: 701px) {
+  .ward-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "copy ring"
+      "actions ring"
+      "line ring"
+      "note ring";
+    align-items: center;
+    column-gap: 30px;
+    padding: 26px 28px;
+  }
+  .ward-hero-copy { grid-area: copy; grid-column: auto; }
+  .ward-ring-wrap { grid-area: ring; align-self: center; }
+  .ward-hero-actions { grid-area: actions; grid-column: auto; }
+  .ward-today-line { grid-area: line; grid-column: auto; }
+  .ward-hero-note { grid-area: note; grid-column: auto; justify-self: start; }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 700px) {
+  .ward-shell { padding: 18px 14px 32px; gap: 13px; }
+  .ward-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 22px 18px; }
+  .ward-hero-actions { justify-content: center; }
+  .ward-today-line { text-align: center; }
+  .ward-stats { grid-template-columns: repeat(2, 1fr); }
+  .ward-week { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .ward-day { padding: 9px 2px 8px; }
+  .ward-card-head { flex-direction: column; align-items: flex-start; }
+  .ward-card-hint { text-align: start; max-width: none; }
+  .ward-week-head-side { justify-items: start; }
+}
+@media (max-width: 380px) {
+  .ward-hero-copy h1 { font-size: 25px; }
+  .ward-ring-wrap { width: 150px; height: 150px; }
+  .ward-day-num { font-size: 13px; }
+  .ward-btn { font-size: 11.5px; padding: 0 13px; }
+}
+
+/* ---------- motion ---------- */
+@keyframes ward-rise { from { opacity: 0; transform: translateY(10px); } }
+.ward-hero, .ward-stat, .ward-card { animation: ward-rise .5s cubic-bezier(.2, .9, .25, 1) both; }
+.ward-stat:nth-child(2) { animation-delay: .05s; }
+.ward-stat:nth-child(3) { animation-delay: .1s; }
+.ward-stat:nth-child(4) { animation-delay: .15s; }
+.ward-card:nth-of-type(1) { animation-delay: .12s; }
+.ward-card:nth-of-type(2) { animation-delay: .18s; }
+.ward-card:nth-of-type(3) { animation-delay: .24s; }
+@media (prefers-reduced-motion: reduce) {
+  .ward-hero, .ward-stat, .ward-card { animation: none; }
+  .ward-ring-fill, .ward-sheet-panel, .ward-sheet-scrim, .ward-switch-track i { transition-duration: .01ms !important; }
+}
+html.lite .ward-hero, html.lite .ward-stat, html.lite .ward-card { animation: none; }
+html.lite .ward-ring-fill { transition-duration: .2s; }
+
+/* the sticky header must never let the page show through */
+html body .topbar {
+  z-index: 95;
+  background: rgba(8, 9, 10, .97);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  transition: background-color .25s ease, border-color .25s ease;
+}
+html body .topbar.scrolled,
+html body:not(.light-theme) .topbar.scrolled,
+html.lite body:not(.light-theme) .topbar.scrolled { background: #08090a; border-bottom-color: rgba(255, 255, 255, .08); }
+html body.light-theme .topbar { background: rgba(247, 244, 236, .97); }
+html body.light-theme .topbar.scrolled { background: #f7f4ec; border-bottom-color: rgba(23, 26, 24, .1); }

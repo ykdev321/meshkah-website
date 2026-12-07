@@ -77,10 +77,12 @@
 <a aria-current="page" aria-label="فتح مشغل السور" class="nav-link active" data-nav="listen" href="player.html">التلاوة</a>
 <a class="nav-link" href="tafsir.html">المصحف والتفسير</a>
 <a class="nav-link" href="hadith.html">الأحاديث</a>
+<a class="nav-link nav-link-ward" href="ward.html">الورد</a>
 <button class="nav-link" data-nav="saved">المحفوظات</button>
 <a class="nav-link nav-about" href="about.html">عن الموقع</a>
 </nav>
 <div class="topbar-actions">
+<a aria-label="الورد اليومي" class="glass-icon ward-top-btn" href="ward.html" title="الورد اليومي"><svg><use href="#i-book"></use></svg></a>
 <button aria-label="بحث في القرآن" class="glass-action search-action" id="search-open">
 <svg><use href="#i-search"></use></svg><span>بحث</span><kbd aria-hidden="true">⌘K</kbd>
 </button>
@@ -205,6 +207,7 @@
 <div class="reader-position">
 <span class="position-emblem">۞</span>
 <div><small>موضع القراءة</small><strong id="reader-location-text">سورة الفاتحة · الآية ١</strong></div>
+<button aria-label="اجعله ورد اليوم" class="icon-btn ward-ayah-btn" id="ward-ayah-btn" title="اجعله ورد اليوم"><svg><use href="#i-book"></use></svg></button>
 </div>
 <div class="reader-tools">
 <div aria-label="حجم الخط" class="tool-group">
@@ -271,7 +274,7 @@
 <div class="footer-credit"><span>صنع بواسطة</span><strong>YKdev</strong><i>•</i><a href="mailto:ykdev321@gmail.com">ykdev321@gmail.com</a></div>
 <div class="footer-sources">تخطيط صفحات المصحف: <a href="https://github.com/ouryhamdalaye/madinah-mushaf-json" rel="noopener" target="_blank">Madinah Mushaf JSON · CC BY-SA 4.0</a></div>
 <div class="footer-about-bottom"><a aria-label="اقرأ عن موقع مشكاة" href="about.html"><svg><use href="#i-info"></use></svg><span>عن الموقع</span></a></div>
-<nav aria-label="روابط الموقع" class="footer-links"><a href="about.html">عن مشكاة</a><a href="privacy.html">سياسة الخصوصية</a></nav></footer>
+<nav aria-label="روابط الموقع" class="footer-links"><a href="ward.html">الورد اليومي</a><a href="about.html">عن مشكاة</a><a href="privacy.html">سياسة الخصوصية</a></nav></footer>
 </main>
 </div>
 <div class="focus-bar glass-panel" hidden="" id="mushaf-focus-bar">
@@ -310,7 +313,8 @@
 <div aria-label="إجراءات الآية المحددة" class="ayah-selection-menu glass-panel" hidden="" id="ayah-selection-menu" role="menu">
 <button id="selection-copy" role="menuitem" type="button">نسخ الآية</button>
 <button id="selection-play" role="menuitem" type="button">تشغيل الآية</button>
-<button id="selection-tafsir" role="menuitem" type="button">فتح في التفسير</button></div>
+<button id="selection-tafsir" role="menuitem" type="button">فتح في التفسير</button>
+<button id="selection-ward" role="menuitem" type="button">اجعله ورد اليوم</button></div>
 <audio id="audio" preload="none"></audio>
 <div class="search-overlay" hidden="" id="search-overlay">
 <div class="search-backdrop" data-close-search=""></div>
@@ -353,6 +357,7 @@
 <script defer="" src="assets/i18n-dict-dyn.js"></script>
 <script defer="" src="assets/i18n.js"></script>
 <script defer="" src="assets/app.js"></script>
+<script defer="" src="assets/ward-pick.js"></script>
 <div class="modal-layer" hidden="" id="progress-share-dialog">
 <div class="modal-scrim" data-close-progress-share=""></div>
 <section aria-labelledby="progress-share-title" aria-modal="true" class="modal-card progress-share-card glass-panel" role="dialog">
