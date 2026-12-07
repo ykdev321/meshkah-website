@@ -212,6 +212,11 @@
     els.todayTarget.textContent = target > 0 ? countText(target, state.unit) : T('راحة', 'Rest');
     els.todayDone.textContent = done > 0 ? T('خلّصت ' + num(done), num(done) + ' logged') : T('ما اتسجلش', 'Not logged');
     const left = Math.max(0, target - done);
+    const hasPlan = state.plan.days > 0;
+    if (els.stats) els.stats.classList.toggle('is-basic', !hasPlan);
+    if (els.remainingCard) els.remainingCard.hidden = !hasPlan;
+    if (els.khatmaCard) els.khatmaCard.hidden = !hasPlan;
+    if (els.planInvite) els.planInvite.hidden = hasPlan;
     els.remaining.textContent = target === 0 ? '—' : (left === 0 ? T('خلصت', 'Done') : countText(left, state.unit));
     els.planName.textContent = state.plan.days > 0
       ? T('خطة ' + num(state.plan.days) + ' يوم', num(state.plan.days) + '-day plan')
@@ -458,6 +463,10 @@
       khatma: $('#ward-khatma'),
       khatmaSub: $('#ward-khatma-sub'),
       week: $('#ward-week'),
+      stats: $('.ward-stats'),
+      remainingCard: $('#ward-remaining-card'),
+      khatmaCard: $('#ward-khatma-card'),
+      planInvite: $('#ward-plan-invite'),
       goal: $('#ward-goal'),
       goalValue: $('#ward-goal-value'),
       goalField: $('#ward-goal-field'),
@@ -493,6 +502,12 @@
     paintTheme(savedTheme() === 'light');
     const themeBtn = $('#theme-toggle');
     if (themeBtn) themeBtn.addEventListener('click', () => setTheme(!document.body.classList.contains('light-theme')));
+
+    // The header is sticky; without this the page content would show through it.
+    const topbar = document.querySelector('.topbar');
+    const onScroll = () => { if (topbar) topbar.classList.toggle('scrolled', window.scrollY > 12); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     // This page does not load app.js, so it registers the shared service worker itself.
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
