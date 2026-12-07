@@ -1,9 +1,9 @@
 // Mishkat v8.6 — per-ayah translated audio and translated recitation editions (Arabic reciter with spoken translation, 114 verified surah links each); keeps every downloaded hadith edition side by side and falls back to the app shell for the bundled one.
-const CACHE_NAME = 'mishkat-app-v8-6-12-invite-delight';
+const CACHE_NAME = 'mishkat-app-v8-6-13-ward';
 const TAFSIR_CACHE = 'mishkat-tafsir-v1';
 const HADITH_CACHE = 'mishkat-hadith-local-v2';
 const APP_FILES = [
-  './','./index.html','./player.html','./about.html','./privacy.html','./hadith.html','./tafsir.html','./assets/styles.css','./assets/app.js','./assets/i18n.js','./assets/i18n.css','./assets/i18n-names.js','./assets/i18n-dict-ui.js','./assets/i18n-dict-dyn.js','./assets/i18n-dict-surah.js','./assets/audio-continuity.js','./assets/about.js','./assets/hadith.js','./assets/tafsir.js','./assets/lite-detect.js','./assets/qr.js','./assets/invite.js','./assets/invite.css',
+  './','./index.html','./player.html','./about.html','./privacy.html','./hadith.html','./tafsir.html','./assets/styles.css','./assets/app.js','./assets/i18n.js','./assets/i18n.css','./assets/i18n-names.js','./assets/i18n-dict-ui.js','./assets/i18n-dict-dyn.js','./assets/i18n-dict-surah.js','./assets/audio-continuity.js','./assets/about.js','./assets/hadith.js','./assets/tafsir.js','./assets/lite-detect.js','./assets/qr.js','./assets/invite.js','./assets/invite.css','./assets/ward.js','./assets/ward.css','./ward.html',
   './assets/fonts/readex-pro-ar.woff2','./assets/fonts/readex-pro-latin.woff2','./assets/fonts/amiri-400-ar.woff2','./assets/fonts/amiri-700-ar.woff2','./assets/fonts/noto-naskh-arabic-ar.woff2',
   './manifest.webmanifest','./icons/favicon.svg','./icons/logo-mishkat.png','./icons/logo-mishkat-256.png','./icons/og-cover.jpg'
 ];
