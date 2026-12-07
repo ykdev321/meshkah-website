@@ -175,6 +175,7 @@ body.light-theme .invite-grabber { background: rgba(23, 26, 24, .2); }
 }
 .invite-qr-panel {
   position: relative;
+  z-index: 2;
   margin: 15px 0 0;
   padding: 22px;
   border-radius: 19px;
@@ -246,6 +247,7 @@ body.light-theme .invite-grabber { background: rgba(23, 26, 24, .2); }
 .invite-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
 
 .invite-lamp {
+  position: relative;
   flex: 0 0 48px;
   width: 48px;
   height: 52px;
@@ -513,15 +515,174 @@ body.light-theme .invite-share-row:hover { background: rgba(23, 26, 24, .04); }
   .invite-qr-panel svg { width: 148px; height: 148px; }
 }
 
+/* ---------- delight: sheen, staggered ornaments, drawn code, lit lamp ---------- */
+
+/* a gold glint crosses the card once, the moment the sheet opens */
+@keyframes invite-sheen {
+  from { opacity: 0; transform: translateX(-140%); }
+  16% { opacity: 1; }
+  to { opacity: 0; transform: translateX(140%); }
+}
+.invite-card::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 44%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 214, .26) 42%, rgba(255, 252, 240, .46) 50%, rgba(255, 244, 214, .26) 58%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-140%);
+}
+.invite-layer.open .invite-card::before { animation: invite-sheen 1.3s cubic-bezier(.35, .55, .3, 1) .18s 1 both; }
+
+/* the ornaments arrive one after another instead of all at once */
+@keyframes invite-fade { from { opacity: 0; } }
+@keyframes invite-grow-x { from { opacity: 0; transform: scaleX(.25); } }
+@keyframes invite-grow { from { opacity: 0; transform: scale(.3); } }
+.invite-layer.open .invite-card-pattern { animation: invite-fade .9s ease-out .06s 1 both; }
+.invite-layer.open .invite-card-arch path { animation: invite-fade .8s ease-out 1 both; }
+.invite-layer.open .invite-card-arch path:first-child { animation-delay: .2s; }
+.invite-layer.open .invite-card-arch path:last-child { animation-delay: .36s; }
+.invite-layer.open .invite-ornament i { animation: invite-grow-x .7s cubic-bezier(.2, .9, .3, 1) 1 both; }
+.invite-layer.open .invite-ornament i:first-child { animation-delay: .46s; }
+.invite-layer.open .invite-ornament i:last-child { animation-delay: .54s; }
+.invite-layer.open .invite-ornament b { animation: invite-grow .6s cubic-bezier(.2, 1.3, .4, 1) .64s 1 both; }
+
+/* the code is drawn band by band rather than popping in finished */
+@keyframes invite-band { from { opacity: 0; transform: translateY(-3px); } }
+.invite-layer.open .invite-card .invite-qr-panel g { animation: invite-band .42s ease-out 1 both; animation-delay: calc(.2s + var(--i, 0) * 44ms); }
+.invite-qr-full.open .invite-qr-panel g { animation: invite-band .42s ease-out 1 both; animation-delay: calc(.14s + var(--i, 0) * 40ms); }
+
+/* the copy button breathes instead of shouting */
+@keyframes invite-glow {
+  0%, 100% { box-shadow: 0 10px 26px rgba(233, 211, 160, .22), 0 0 0 0 rgba(247, 231, 189, .32); }
+  50% { box-shadow: 0 12px 30px rgba(233, 211, 160, .34), 0 0 0 4px rgba(247, 231, 189, .10); }
+}
+.invite-btn-primary { animation: invite-glow 3.6s ease-in-out 1.2s infinite; }
+
+/* the lamp warms up and throws a soft beam in the success state */
+.invite-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 52%;
+  width: 76px;
+  height: 70px;
+  margin-left: -38px;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  background: radial-gradient(ellipse 46% 100% at 50% 100%, rgba(255, 238, 190, .62), rgba(255, 226, 152, .22) 46%, transparent 76%);
+}
+.invite-lamp.is-lit .invite-beam { animation: invite-beam 1.9s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes invite-beam {
+  0% { opacity: 0; transform: scaleY(.3) scaleX(.7); }
+  38% { opacity: 1; }
+  100% { opacity: .5; transform: scaleY(1) scaleX(1); }
+}
+.invite-lamp.is-lit svg { animation: invite-lamp-lit 1.7s ease-out both; }
+@keyframes invite-lamp-lit {
+  from { filter: brightness(.9) saturate(.94); }
+  to { filter: brightness(1.16) saturate(1.06) drop-shadow(0 0 10px rgba(255, 214, 130, .5)); }
+}
+
+/* the hadith under the lamp, then it steps back */
+.invite-hadith {
+  margin: 0;
+  max-width: 300px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.invite-hadith.show { opacity: 1; transform: none; }
+.invite-hadith.fade { opacity: 0; transform: translateY(-3px); transition-duration: .9s; }
+.invite-hadith-text { font-family: var(--serif); font-size: 15px; line-height: 2.05; color: var(--ink); }
+.invite-hadith-src { font-size: 8.5px; letter-spacing: .1em; color: var(--muted-2); }
+body.light-theme .invite-hadith-text { color: #2c2b26; }
+
+/* in the success state the lamp takes the stage on its own */
+.invite-sheet[data-mode="success"] .invite-bubble { display: none; }
+.invite-sheet[data-mode="success"] .invite-companion { margin-top: -16px; }
+.invite-sheet[data-mode="success"] .invite-lamp { flex: 0 0 58px; width: 58px; height: 64px; }
+.invite-lamp.is-lit::before {
+  content: "";
+  position: absolute;
+  inset: -22% -32%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 64%, rgba(255, 222, 150, .34), rgba(255, 210, 130, .10) 52%, transparent 72%);
+  animation: invite-warm 1.9s ease-out both;
+}
+@keyframes invite-warm { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+
+/* the lamp peeking up after a closed invite */
+.invite-peek {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 121;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(110%);
+  transition: transform .5s cubic-bezier(.16, 1.04, .3, 1), opacity .3s ease;
+}
+.invite-peek.show { opacity: 1; transform: none; }
+.invite-peek-bubble {
+  margin: 0 0 14px;
+  max-width: 214px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: #f6efdd;
+  color: #2a2113;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .42);
+}
+.invite-peek-lamp { width: 44px; height: 48px; flex: 0 0 44px; }
+.invite-peek-lamp svg { width: 100%; height: 100%; display: block; }
+
 /* ---------- motion preferences and Lite Mode ---------- */
 @media (prefers-reduced-motion: reduce) {
   .invite-sheet, .invite-scrim, .invite-share, .invite-qr-full, .invite-qr-full .invite-qr-panel,
-  .invite-bubble, .invite-lamp, .invite-btn, .invite-swatch, .invite-card, .invite-seal { transition-duration: .01ms !important; animation: none !important; }
+  .invite-bubble, .invite-lamp, .invite-btn, .invite-swatch, .invite-card, .invite-seal,
+  .invite-peek, .invite-hadith { transition-duration: .01ms !important; animation: none !important; }
+  .invite-card::before, .invite-beam, .invite-btn-primary,
+  .invite-card-pattern, .invite-card-arch path, .invite-ornament i, .invite-ornament b,
+  .invite-qr-panel g { animation: none !important; }
+  .invite-card-pattern { opacity: .3; }
+  .invite-card-arch path:last-child { opacity: .5; }
+  .invite-qr-panel g, .invite-ornament i, .invite-ornament b { opacity: 1; }
+  .invite-lamp.is-lit svg { filter: brightness(1.12) drop-shadow(0 0 8px rgba(255, 214, 130, .45)); }
+  .invite-lamp.is-lit::before { animation: none !important; opacity: 1; transform: none; }
   .invite-layer.closing .invite-sheet { opacity: 0; }
 }
 html.lite .invite-sheet { transition-duration: .28s; }
 html.lite .invite-layer.open .invite-sheet { animation: none; }
 html.lite .invite-card::after { display: none; }
+html.lite .invite-card::before,
+html.lite .invite-beam,
+html.lite .invite-btn-primary,
+html.lite .invite-card-pattern,
+html.lite .invite-card-arch path,
+html.lite .invite-ornament i,
+html.lite .invite-ornament b,
+html.lite .invite-qr-panel g { animation: none; }
+html.lite .invite-card-pattern { opacity: .3; }
+html.lite .invite-card-arch path:last-child { opacity: .5; }
+html.lite .invite-qr-panel g, html.lite .invite-ornament i, html.lite .invite-ornament b { opacity: 1; }
 
 /* ---------- QR modules and drawn icons ---------- */
 .invite-qr-panel svg { fill: none; stroke: none; transition: color .32s ease; }

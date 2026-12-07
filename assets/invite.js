@@ -47,7 +47,12 @@
       themeLabel: 'ثيم الكارت',
       openLabel: 'ادعُ صديقًا',
       closeLabel: 'إغلاق نافذة الدعوة',
-      closeQrLabel: 'إغلاق رمز QR'
+      closeQrLabel: 'إغلاق رمز QR',
+      copyTease: 'نسخت تاني؟ اللينك مش هيهرب.',
+      themeTease: 'الثمانية كلهم؟ اختار واحدة بقى.',
+      closeTease: 'قفلت المشاركة… والأجر لسه مستني.',
+      hadith: 'مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ',
+      hadithSrc: 'رواه مسلم'
     },
     en: {
       title: 'Invite a friend to Mishkat',
@@ -82,7 +87,12 @@
       themeLabel: 'Card theme',
       openLabel: 'Invite a friend',
       closeLabel: 'Close the invite sheet',
-      closeQrLabel: 'Close the QR code'
+      closeQrLabel: 'Close the QR code',
+      copyTease: 'Copied again? The link is not going anywhere.',
+      themeTease: 'All eight of them? Pick one already.',
+      closeTease: 'You closed the invite… the reward is still waiting.',
+      hadith: 'Whoever guides someone to good has a reward like that of the one who does it.',
+      hadithSrc: 'Sahih Muslim'
     }
   };
   const T = STRINGS[LANG];
@@ -107,6 +117,14 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   let layer, sheet, card, qrPanel, qrSvg, qrFull, qrFullSvg, share, companion, bubble, lamp, live, copyBtn, headTitle, headSub;
+  let hadithEl, peekEl, peekBubble;
+  let hadithTimers = [];
+  let peekTimer = 0;
+  let teaseTimer = 0;
+  let openAt = 0;
+  let copyCount = 0;
+  let themeTeased = false;
+  const seenThemes = {};
   let lastFocus = null;
   let mode = 'card';
   let reminderTimer = 0;
@@ -142,6 +160,30 @@
     $$('.invite-swatch').forEach(btn => btn.setAttribute('aria-checked', String(btn.dataset.theme === theme.id)));
   }
 
+  // The code is drawn in horizontal bands so it can appear band by band
+  // instead of popping in finished. The geometry matches MishkatQR.toPath.
+  function qrBands(result, count) {
+    const size = result.size, radius = 0.13, scale = 1;
+    const per = Math.ceil(size / count);
+    let out = '';
+    for (let b = 0; b < count; b++) {
+      let d = '';
+      for (let r = b * per; r < Math.min(size, (b + 1) * per); r++) {
+        for (let c = 0; c < size; c++) {
+          if (!result.modules[r][c]) continue;
+          const x = c * scale, y = r * scale;
+          d += 'M' + (x + radius) + ' ' + y + 'h' + (scale - radius * 2) +
+               'a' + radius + ' ' + radius + ' 0 0 1 ' + radius + ' ' + radius +
+               'v' + (scale - radius * 2) + 'a' + radius + ' ' + radius + ' 0 0 1 -' + radius + ' ' + radius +
+               'h-' + (scale - radius * 2) + 'a' + radius + ' ' + radius + ' 0 0 1 -' + radius + ' -' + radius +
+               'v-' + (scale - radius * 2) + 'a' + radius + ' ' + radius + ' 0 0 1 ' + radius + ' -' + radius + 'z';
+        }
+      }
+      if (d) out += '<g style="--i:' + b + '"><path d="' + d + '"></path></g>';
+    }
+    return out;
+  }
+
   function buildQr() {
     if (!window.MishkatQR) return null;
     let result;
@@ -150,12 +192,12 @@
     } catch (error) {
       return null;
     }
-    const path = window.MishkatQR.toPath(result, { scale: 1, radius: 0.13 });
+    const markup = qrBands(result, 10);
     [qrSvg, qrFullSvg].forEach(svg => {
       if (!svg) return;
       svg.setAttribute('viewBox', '0 0 ' + result.size + ' ' + result.size);
       svg.setAttribute('aria-label', LANG === 'en' ? 'Invite QR code' : 'رمز QR للدعوة');
-      svg.innerHTML = '<path d="' + path + '"></path>';
+      svg.innerHTML = markup;
     });
     return result;
   }
@@ -217,7 +259,7 @@
       headTitle.textContent = T.successTitle;
       headSub.textContent = T.successSub;
       headSub.hidden = false;
-      hideCompanion();
+      showSuccessCompanion();
     }
   }
 
@@ -231,7 +273,60 @@
   function hideCompanion() {
     companion.classList.remove('show');
     bubble.classList.remove('show');
-    lamp.classList.remove('show');
+    lamp.classList.remove('show', 'is-lit');
+  }
+
+  // A one-off lamp line: it shows, then steps back so it never nags.
+  function showTease(text) {
+    if (!opened || mode === 'success') return;
+    showCompanion(text);
+    clearTimeout(teaseTimer);
+    teaseTimer = setTimeout(() => { if (mode !== 'reminder') hideCompanion(); }, 3200);
+  }
+
+  // Success: the lamp stays on stage and warms up while the hadith shows
+  // under it for a few seconds, then fades quietly.
+  function showSuccessCompanion() {
+    companion.classList.add('show');
+    bubble.classList.remove('show');
+    lamp.classList.add('show');
+    requestAnimationFrame(() => lamp.classList.add('is-lit'));
+    if (!hadithEl) return;
+    hadithEl.classList.remove('fade');
+    hadithEl.classList.add('show');
+    hadithTimers.forEach(clearTimeout);
+    hadithTimers = [
+      setTimeout(() => hadithEl.classList.add('fade'), 4000),
+      setTimeout(() => hadithEl.classList.remove('show', 'fade'), 4900)
+    ];
+  }
+
+  function resetHadith() {
+    hadithTimers.forEach(clearTimeout);
+    hadithTimers = [];
+    if (hadithEl) hadithEl.classList.remove('show', 'fade');
+  }
+
+  // After closing without sending, the lamp peeks up from the bottom edge
+  // with one line, then slips away. It never blocks the page.
+  function buildPeek() {
+    if (peekEl) return;
+    peekEl = document.createElement('div');
+    peekEl.className = 'invite-peek';
+    peekEl.setAttribute('aria-live', 'polite');
+    const lampHtml = lamp ? lamp.innerHTML.replace(/invite-lamp-gold/g, 'invite-peek-gold').replace(/invite-lamp-flame/g, 'invite-peek-flame') : '';
+    peekEl.innerHTML = '<p class="invite-peek-bubble"></p><div class="invite-peek-lamp">' + lampHtml + '</div>';
+    document.body.appendChild(peekEl);
+    peekBubble = $('.invite-peek-bubble', peekEl);
+  }
+
+  function peekTease(text) {
+    buildPeek();
+    if (!peekEl) return;
+    peekBubble.textContent = text;
+    peekEl.classList.add('show');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => peekEl.classList.remove('show'), 4600);
   }
 
   function resetCardButton() {
@@ -246,11 +341,17 @@
   function open(which) {
     if (opened) { if (which === 'qr') openQrFull(); return; }
     opened = true;
+    openAt = Date.now();
+    copyCount = 0;
+    themeTeased = false;
+    Object.keys(seenThemes).forEach(key => { delete seenThemes[key]; });
+    clearTimeout(teaseTimer);
     lastFocus = document.activeElement;
     layer.hidden = false;
     document.body.classList.add('dialog-open');
     setMode('card');
     hideCompanion();
+    resetHadith();
     resetCardButton();
     requestAnimationFrame(() => {
       layer.classList.add('open');
@@ -263,12 +364,16 @@
 
   function close() {
     if (!opened) return;
+    const teaseOnClose = mode !== 'success' && (Date.now() - openAt) > 2200;
     clearTimeout(reminderTimer);
+    clearTimeout(teaseTimer);
     closeShare(true);
     closeQrFull(true);
     opened = false;
     layer.classList.add('closing');
     layer.classList.remove('open');
+    resetHadith();
+    if (teaseOnClose) peekTease(T.closeTease);
     closeTimer = setTimeout(() => {
       layer.classList.remove('closing');
       layer.hidden = true;
@@ -293,9 +398,14 @@
 
   async function handleCopy() {
     const ok = await copyText(SHARE_TEXT);
-    if (ok) { onCopied(); return; }
-    say(T.copyFailed);
-    toast(T.copyFailed);
+    if (!ok) {
+      say(T.copyFailed);
+      toast(T.copyFailed);
+      return;
+    }
+    copyCount++;
+    onCopied();
+    if (copyCount === 2 || copyCount === 3) showTease(T.copyTease);
   }
 
   function openQrFull() {
@@ -386,6 +496,11 @@
     $$('.invite-swatch').forEach(btn => btn.addEventListener('click', () => {
       applyTheme(btn.dataset.theme);
       saveTheme(btn.dataset.theme);
+      seenThemes[btn.dataset.theme] = true;
+      if (!themeTeased && Object.keys(seenThemes).length >= THEMES.length) {
+        themeTeased = true;
+        showTease(T.themeTease);
+      }
     }));
     document.addEventListener('keydown', event => {
       if (!opened) return;
@@ -433,6 +548,10 @@
     $('.invite-qr-full-foot span:first-child').textContent = location.host;
     $('.invite-qr-full-foot span:last-child').textContent = T.cardCode;
     $('.invite-themes').setAttribute('aria-label', T.themeLabel);
+    if (hadithEl) {
+      $('.invite-hadith-text', hadithEl).textContent = T.hadith;
+      $('.invite-hadith-src', hadithEl).textContent = T.hadithSrc;
+    }
     $$('[data-invite-open]').forEach(btn => {
       btn.setAttribute('aria-label', T.openLabel);
       const span = btn.querySelector('span');
@@ -462,6 +581,7 @@
     lamp = $('.invite-lamp', layer);
     live = $('#invite-live');
     copyBtn = $('#invite-copy');
+    hadithEl = $('.invite-hadith', layer);
     headTitle = $('.invite-head h2');
     headSub = $('.invite-head p');
 
