@@ -293,8 +293,9 @@
 
   function renderWeek() {
     const today = dateKey();
+    // Two past days to look back on, then today and the days ahead: one row, no gaps.
     const days = [];
-    for (let i = 13; i >= 0; i--) days.push(shift(today, -i));
+    for (let i = 2; i >= -4; i--) days.push(shift(today, -i));
     els.week.innerHTML = '';
     days.forEach((key) => {
       const d = fromKey(key);
