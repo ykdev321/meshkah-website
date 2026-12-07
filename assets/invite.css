@@ -364,7 +364,7 @@ body.light-theme .invite-btn-ghost { border-color: rgba(23, 26, 24, .14); backgr
 .invite-reminder { display: grid; gap: 10px; }
 .invite-reminder-actions { display: grid; grid-template-columns: 1fr 1.18fr; gap: 9px; }
 
-.invite-success { display: grid; justify-items: center; gap: 8px; padding-top: 2px; }
+.invite-success { display: grid; justify-items: center; gap: 11px; padding-top: 2px; }
 .invite-success h3 { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--ink); }
 .invite-success p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.7; text-align: center; }
 .invite-success .invite-btn { width: 100%; }

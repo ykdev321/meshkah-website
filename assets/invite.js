@@ -51,8 +51,8 @@
       copyTease: 'نسخت تاني؟ اللينك مش هيهرب.',
       themeTease: 'الثمانية كلهم؟ اختار واحدة بقى.',
       closeTease: 'قفلت المشاركة… والأجر لسه مستني.',
-      hadith: 'مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ',
-      hadithSrc: 'رواه مسلم'
+      hadith: 'إِنَّ الدَّالَّ عَلَى الْخَيْرِ كَفَاعِلِهِ',
+      hadithSrc: 'رواه الترمذي'
     },
     en: {
       title: 'Invite a friend to Mishkat',
@@ -91,8 +91,8 @@
       copyTease: 'Copied again? The link is not going anywhere.',
       themeTease: 'All eight of them? Pick one already.',
       closeTease: 'You closed the invite… the reward is still waiting.',
-      hadith: 'Whoever guides someone to good has a reward like that of the one who does it.',
-      hadithSrc: 'Sahih Muslim'
+      hadith: 'The one who guides to good is like the one who does it.',
+      hadithSrc: 'Tirmidhi'
     }
   };
   const T = STRINGS[LANG];
