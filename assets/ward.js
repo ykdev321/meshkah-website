@@ -269,13 +269,13 @@
     els.todayTarget.textContent = customDay ? T('اختيارك', 'Your choice') : (target > 0 ? countText(target, state.unit) : T('راحة', 'Rest'));
     els.todayDone.textContent = customDay ? T('خارج الختمة', 'Outside the khatma') : (done > 0 ? T('خلّصت ' + num(done), num(done) + ' logged') : T('ما اتسجلش', 'Not logged'));
     const khatmaLeft = Math.max(0, (state.unit === 'verses' ? AYAHS : PAGES) - totalDone());
-    const left = customDay ? khatmaLeft : Math.max(0, target - done);
+    const left = khatmaLeft;
     const hasPlan = state.plan.days > 0;
     if (els.stats) els.stats.classList.toggle('is-basic', !hasPlan);
     if (els.remainingCard) els.remainingCard.hidden = !hasPlan;
     if (els.khatmaCard) els.khatmaCard.hidden = !hasPlan;
     if (els.planInvite) els.planInvite.hidden = hasPlan;
-    els.remaining.textContent = target === 0 ? '—' : (left === 0 ? T('خلصت', 'Done') : countText(left, state.unit));
+    els.remaining.textContent = left === 0 ? T('خلصت', 'Done') : countText(left, state.unit);
     els.planName.innerHTML = state.plan.days > 0
       ? T('خطة ' + mark(state.plan.days) + ' يوم', mark(state.plan.days) + '-day plan')
       : T('بدون خطة', 'No plan');
@@ -772,7 +772,10 @@
         if (!input) return;
         input.addEventListener('input', () => {
           const digits = toLatin(input.value).replace(/[^0-9]/g, '');
-          input.value = EN ? digits : num(digits);
+          const max = input === els.ayah ? parseInt(input.dataset.max || '286', 10) : PAGES;
+          let v = parseInt(digits, 10) || 0;
+          if (v > max) v = max;
+          input.value = EN ? String(v || '') : (v ? num(v) : '');
         });
         input.addEventListener('blur', () => {
           const max = input === els.ayah ? parseInt(input.dataset.max || '286', 10) : PAGES;

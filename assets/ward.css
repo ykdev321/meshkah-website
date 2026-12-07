@@ -490,3 +490,8 @@ body.light-theme .ward-sheet-panel { background: linear-gradient(180deg, #fdfaf3
 }
 html.lite .ward-hero, html.lite .ward-stat, html.lite .ward-card { animation: none; }
 html.lite .ward-ring-fill { transition-duration: .2s; }
+
+/* the sticky header must never let the page show through */
+.topbar { transition: background-color .25s ease, border-color .25s ease; }
+.topbar.scrolled { background: rgba(8, 9, 10, .97); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom-color: rgba(255, 255, 255, .08); }
+body.light-theme .topbar.scrolled { background: rgba(247, 244, 236, .97); border-bottom-color: rgba(23, 26, 24, .1); }
