@@ -19,6 +19,8 @@
   const DAY_MS = 86400000;
   const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  // 114 surahs with their ayah counts, read from data/quran.json (id, name, ayahs).
+  const SURAHS = [[1,"الفاتحة",7],[2,"البقرة",286],[3,"آل عمران",200],[4,"النساء",176],[5,"المائدة",120],[6,"الأنعام",165],[7,"الأعراف",206],[8,"الأنفال",75],[9,"التوبة",129],[10,"يونس",109],[11,"هود",123],[12,"يوسف",111],[13,"الرعد",43],[14,"إبراهيم",52],[15,"الحجر",99],[16,"النحل",128],[17,"الإسراء",111],[18,"الكهف",110],[19,"مريم",98],[20,"طه",135],[21,"الأنبياء",112],[22,"الحج",78],[23,"المؤمنون",118],[24,"النور",64],[25,"الفرقان",77],[26,"الشعراء",227],[27,"النمل",93],[28,"القصص",88],[29,"العنكبوت",69],[30,"الروم",60],[31,"لقمان",34],[32,"السجدة",30],[33,"الأحزاب",73],[34,"سبأ",54],[35,"فاطر",45],[36,"يس",83],[37,"الصافات",182],[38,"ص",88],[39,"الزمر",75],[40,"غافر",85],[41,"فصلت",54],[42,"الشورى",53],[43,"الزخرف",89],[44,"الدخان",59],[45,"الجاثية",37],[46,"الأحقاف",35],[47,"محمد",38],[48,"الفتح",29],[49,"الحجرات",18],[50,"ق",45],[51,"الذاريات",60],[52,"الطور",49],[53,"النجم",62],[54,"القمر",55],[55,"الرحمن",78],[56,"الواقعة",96],[57,"الحديد",29],[58,"المجادلة",22],[59,"الحشر",24],[60,"الممتحنة",13],[61,"الصف",14],[62,"الجمعة",11],[63,"المنافقون",11],[64,"التغابن",18],[65,"الطلاق",12],[66,"التحريم",12],[67,"الملك",30],[68,"القلم",52],[69,"الحاقة",52],[70,"المعارج",44],[71,"نوح",28],[72,"الجن",28],[73,"المزمل",20],[74,"المدثر",56],[75,"القيامة",40],[76,"الإنسان",31],[77,"المرسلات",50],[78,"النبأ",40],[79,"النازعات",46],[80,"عبس",42],[81,"التكوير",29],[82,"الانفطار",19],[83,"المطففين",36],[84,"الانشقاق",25],[85,"البروج",22],[86,"الطارق",17],[87,"الأعلى",19],[88,"الغاشية",26],[89,"الفجر",30],[90,"البلد",20],[91,"الشمس",15],[92,"الليل",21],[93,"الضحى",11],[94,"الشرح",8],[95,"التين",8],[96,"العلق",19],[97,"القدر",5],[98,"البينة",8],[99,"الزلزلة",8],[100,"العاديات",11],[101,"القارعة",11],[102,"التكاثر",8],[103,"العصر",3],[104,"الهمزة",9],[105,"الفيل",5],[106,"قريش",4],[107,"الماعون",7],[108,"الكوثر",3],[109,"الكافرون",6],[110,"النصر",3],[111,"المسد",5],[112,"الإخلاص",4],[113,"الفلق",5],[114,"الناس",6]];
   const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // The day boundary is Cairo's, not the device's: a visitor abroad at 1am
@@ -115,13 +117,16 @@
     return state.plan.days > 0 ? Math.ceil(total / state.plan.days) : state.goal;
   }
   function entry(date) { return state.days[date] || null; }
+  function customFor(date) { const e = entry(date); return e && e.custom ? e.custom : null; }
   function targetFor(date) {
+    if (customFor(date)) return 1;
     const e = entry(date);
     if (e && e.rest) return 0;
     if (e && typeof e.target === 'number') return e.target;
     return planDaily();
   }
   function doneFor(date) {
+    if (customFor(date)) return 1;
     const e = entry(date);
     return e && typeof e.done === 'number' ? Math.max(0, e.done) : 0;
   }
@@ -143,8 +148,10 @@
     return count;
   }
 
+  // A portion the reader chose for himself is his, but it is not part of the
+  // khatma: only plan days move the khatma numbers.
   function totalDone() {
-    return Object.keys(state.days).reduce((sum, key) => sum + doneFor(key), 0);
+    return Object.keys(state.days).reduce((sum, key) => (customFor(key) ? sum : sum + doneFor(key)), 0);
   }
 
   // ---------- storage helpers ----------
@@ -154,6 +161,7 @@
     if (!next.done) delete next.done;
     if (!next.target && next.target !== 0) delete next.target;
     if (!next.rest) delete next.rest;
+    if (!next.custom) delete next.custom;
     if (Object.keys(next).length) state.days[date] = next;
     else delete state.days[date];
   }
@@ -224,6 +232,21 @@
         'Today: ' + num(target) + ' ' + unitLabel(state.unit, target) + '. Start with one small step.');
     }
 
+    const customToday = customFor(today);
+    const titleEl = document.getElementById('ward-today-title');
+    if (customToday) {
+      if (titleEl) titleEl.textContent = T('وردك اليوم اختيارك', 'Your portion today is your choice');
+      els.ringValue.textContent = T('تم', 'Done');
+      els.ringValue.classList.add('is-word');
+      els.ringOf.textContent = T('وردك اختيارك', 'Your own portion');
+      els.todayLine.textContent = customToday.kind === 'ayah'
+        ? T('آية اخترتها من المصحف. لا تُحسب في الختمة، لكنها لك وحدك.', 'A verse you chose from the mushaf. It does not count toward the khatma, but it is yours alone.')
+        : T('صفحة اخترتها من المصحف. لا تُحسب في الختمة، لكنها لك وحدك.', 'A page you chose from the mushaf. It does not count toward the khatma, but it is yours alone.');
+      els.addBtn.disabled = true;
+      els.finishBtn.disabled = true;
+    } else if (titleEl) {
+      titleEl.textContent = T('ورد اليوم', "Today's portion");
+    }
     els.finishBtn.classList.toggle('is-done', target > 0 && done >= target);
     els.finishBtn.disabled = target === 0;
     els.addBtn.disabled = target === 0;
@@ -239,9 +262,11 @@
     els.streakSub.textContent = s === 0
       ? T('ابدأ النهارده', 'Start today')
       : (s === 1 ? T('يوم واحد ورا بعض', '1 day in a row') : T(num(s) + ' أيام ورا بعض', num(s) + ' days in a row'));
-    els.todayTarget.textContent = target > 0 ? countText(target, state.unit) : T('راحة', 'Rest');
-    els.todayDone.textContent = done > 0 ? T('خلّصت ' + num(done), num(done) + ' logged') : T('ما اتسجلش', 'Not logged');
-    const left = Math.max(0, target - done);
+    const customDay = customFor(today);
+    els.todayTarget.textContent = customDay ? T('اختيارك', 'Your choice') : (target > 0 ? countText(target, state.unit) : T('راحة', 'Rest'));
+    els.todayDone.textContent = customDay ? T('خارج الختمة', 'Outside the khatma') : (done > 0 ? T('خلّصت ' + num(done), num(done) + ' logged') : T('ما اتسجلش', 'Not logged'));
+    const khatmaLeft = Math.max(0, (state.unit === 'verses' ? AYAHS : PAGES) - totalDone());
+    const left = customDay ? khatmaLeft : Math.max(0, target - done);
     const hasPlan = state.plan.days > 0;
     if (els.stats) els.stats.classList.toggle('is-basic', !hasPlan);
     if (els.remainingCard) els.remainingCard.hidden = !hasPlan;
@@ -374,6 +399,20 @@
 
   // ---------- day sheet ----------
   let sheetDate = null;
+  let dayKind = 'plan';
+
+  function paintKind() {
+    $$('.ward-kind-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.kind === dayKind)));
+    if (els.ayahField) els.ayahField.hidden = dayKind !== 'ayah';
+    if (els.pageField) els.pageField.hidden = dayKind !== 'page';
+    if (els.kindField) els.kindField.hidden = !sheetDate || sheetDate > dateKey();
+    if (dayKind === 'ayah' && els.surah && els.ayah) {
+      const max = SURAHS[Math.min(114, Math.max(1, +els.surah.value || 1)) - 1][2];
+      els.ayah.max = String(max);
+      if ((+els.ayah.value || 0) > max) els.ayah.value = String(max);
+      if ((+els.ayah.value || 0) < 1) els.ayah.value = '1';
+    }
+  }
 
   function openDay(key) {
     sheetDate = key;
@@ -383,6 +422,12 @@
     if (key < dateKey()) { openPast(key); return; }
     const futureDay = key > dateKey();
     if (els.dayFuture) els.dayFuture.hidden = !futureDay;
+    const custom = customFor(key);
+    dayKind = custom ? custom.kind : 'plan';
+    if (els.surah && custom && custom.kind === 'ayah') els.surah.value = String(custom.surah);
+    if (els.ayah && custom && custom.kind === 'ayah') els.ayah.value = String(custom.ayah);
+    if (els.page && custom && custom.kind === 'page') els.page.value = String(custom.page);
+    paintKind();
     const locked = false;
     els.sheet.hidden = false;
     els.sheetEyebrow.textContent = wd(d.getDay()) + ' ' + num(d.getDate()) + ' / ' + num(d.getMonth() + 1);
@@ -412,8 +457,19 @@
     if (!sheetDate || sheetDate < dateKey()) return;
     const rest = els.dayRest.checked;
     const value = Math.max(0, Math.min(1000, parseInt(els.dayTarget.value, 10) || 0));
-    if (rest) setDay(sheetDate, { rest: true, target: 0 });
-    else setDay(sheetDate, { rest: false, target: value || planDaily() });
+    if (rest) {
+      setDay(sheetDate, { rest: true, target: 0, custom: null });
+    } else if (dayKind === 'ayah' && els.surah && els.ayah) {
+      const surah = Math.min(114, Math.max(1, parseInt(els.surah.value, 10) || 1));
+      const max = SURAHS[surah - 1][2];
+      const ayah = Math.min(max, Math.max(1, parseInt(els.ayah.value, 10) || 1));
+      setDay(sheetDate, { rest: false, custom: { kind: 'ayah', surah, ayah } });
+    } else if (dayKind === 'page' && els.page) {
+      const page = Math.min(PAGES, Math.max(1, parseInt(els.page.value, 10) || 1));
+      setDay(sheetDate, { rest: false, custom: { kind: 'page', page } });
+    } else {
+      setDay(sheetDate, { rest: false, target: value || planDaily(), custom: null });
+    }
     save();
     renderAll();
     closeDay();
@@ -576,6 +632,12 @@
       khatmaSub: $('#ward-khatma-sub'),
       dayFuture: $('#ward-day-future'),
       week: $('#ward-week'),
+    kindField: $('#ward-kind-field'),
+    ayahField: $('#ward-ayah-field'),
+    pageField: $('#ward-page-field'),
+    surah: $('#ward-surah'),
+    ayah: $('#ward-ayah'),
+    page: $('#ward-page'),
     cal: $('#ward-cal'),
     past: $('#ward-past'),
     pastDate: $('#ward-past-date'),
@@ -697,6 +759,12 @@
     if (pastGo) pastGo.addEventListener('click', () => { closePast(); setTimeout(() => openDay(dateKey()), 120); });
     const pastScrim = $('#ward-past-scrim');
     if (pastScrim) pastScrim.addEventListener('click', closePast);
+
+    if (els.surah) {
+      els.surah.innerHTML = SURAHS.map((s) => '<option value="' + s[0] + '">' + num(s[0]) + ' — ' + s[1] + '</option>').join('');
+      els.surah.addEventListener('change', paintKind);
+    }
+    $$('.ward-kind-btn').forEach((b) => b.addEventListener('click', () => { dayKind = b.dataset.kind; paintKind(); }));
 
     const calOpen = $('#ward-cal-open');
     if (calOpen) calOpen.addEventListener('click', openCal);

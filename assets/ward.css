@@ -216,6 +216,14 @@ body.light-theme .ward-card-head h2 { color: #211f19; }
 .ward-cal-day.is-future { opacity: .5; border-style: dotted; }
 .ward-cal-day.is-past { position: relative; }
 .ward-cal-lock { position: absolute; top: 3px; inset-inline-start: 3px; width: 9px; height: 9px; color: var(--muted-2); opacity: .8; }
+.ward-kind { display: grid; gap: 8px; margin-top: 4px; }
+.ward-kind[hidden], .ward-kind-fields[hidden] { display: none; }
+.ward-kind-seg { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--faint); border-radius: 999px; background: rgba(255, 255, 255, .03); width: fit-content; }
+.ward-kind-btn { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; cursor: pointer; }
+.ward-kind-btn[aria-checked="true"] { background: rgba(var(--accent-rgb), .16); color: var(--accent-strong); }
+.ward-kind-fields { display: grid; gap: 6px; margin-top: 2px; }
+.ward-select, .ward-input { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--faint); border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--ink); font-family: inherit; font-size: 13px; }
+body.light-theme .ward-select, body.light-theme .ward-input { background: #fff; color: #211f19; }
 .ward-day-future { border-color: rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .03); }
 .ward-cal-pad { display: block; }
 .ward-day.is-past { border-color: var(--faint); background: rgba(255, 255, 255, .02); }

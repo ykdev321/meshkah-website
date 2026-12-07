@@ -250,6 +250,24 @@
 <span class="ward-switch-track" aria-hidden="true"><i></i></span>
 <span class="ward-switch-label" data-en="Rest day (no portion)">يوم راحة (من غير ورد)</span>
 </label>
+<div class="ward-kind" hidden="" id="ward-kind-field">
+<span class="ward-label" data-en="Type of today&#39;s portion">نوع ورد النهارده</span>
+<div class="ward-kind-seg" role="radiogroup">
+<button aria-checked="true" class="ward-kind-btn" data-kind="plan" role="radio" type="button" data-en="By plan">حسب الخطة</button>
+<button aria-checked="false" class="ward-kind-btn" data-kind="ayah" role="radio" type="button" data-en="A verse">آية</button>
+<button aria-checked="false" class="ward-kind-btn" data-kind="page" role="radio" type="button" data-en="A page">صفحة</button>
+</div>
+</div>
+<div class="ward-kind-fields" hidden="" id="ward-ayah-field">
+<label class="ward-label" for="ward-surah" data-en="Surah">السورة</label>
+<select class="ward-select" id="ward-surah"></select>
+<label class="ward-label" for="ward-ayah" data-en="Verse number">رقم الآية</label>
+<input class="ward-input" id="ward-ayah" inputmode="numeric" min="1" type="number" value="1"/>
+</div>
+<div class="ward-kind-fields" hidden="" id="ward-page-field">
+<label class="ward-label" for="ward-page" data-en="Page number">رقم الصفحة</label>
+<input class="ward-input" id="ward-page" inputmode="numeric" max="604" min="1" type="number" value="1"/>
+</div>
 <p class="ward-day-lock ward-day-future" hidden="" id="ward-day-future"><svg><use href="#i-clock"></use></svg><span data-en="This day has not come yet. You can plan its portion; logging opens on the day.">اليوم ده لسه مجاش — تقدر تخطط ورده، والتسجيل يفتح يومه.</span></p>
 <div class="ward-sheet-actions">
 <button class="ward-btn ward-btn-ghost" data-en="Reset to plan" id="ward-day-reset" type="button">رجّع للخطة</button>
