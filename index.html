@@ -32,6 +32,7 @@
 <script>(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get('lite'),K='mishkat.lite.v1';if(q==='1'||q==='0')localStorage.setItem(K,q);else if(q==='auto')localStorage.removeItem(K);var o=localStorage.getItem(K),c=navigator.connection||{},m=navigator.deviceMemory,h=navigator.hardwareConcurrency,r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,lite=o==='1'?true:o==='0'?false:!!((m&&m<4)||(h&&h<=2)||((m&&m<=4)&&(h&&h<=4))||c.saveData||r);if(lite)d.classList.add('lite')}catch(e){}})();</script><script defer src="assets/lite-detect.js"></script>
 <link href="assets/styles.css" rel="stylesheet"/>
 <link href="assets/i18n.css" rel="stylesheet"/>
+<link href="assets/invite.css" rel="stylesheet"/>
 </head>
 <body>
 <svg aria-hidden="true" class="svg-sprite" xmlns="http://www.w3.org/2000/svg">
@@ -60,6 +61,14 @@
 <symbol id="i-list" viewbox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3.5 5h.1M3.5 12h.1M3.5 19h.1"></path></symbol>
 <symbol id="i-arrow" viewbox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"></path></symbol>
 <symbol id="i-spark" viewbox="0 0 24 24"><path d="M12 2.8c.6 5.1 3.1 7.6 8.2 8.2-5.1.6-7.6 3.1-8.2 8.2-.6-5.1-3.1-7.6-8.2-8.2 5.1-.6 7.6-3.1 8.2-8.2Z"></path></symbol>
+<symbol id="i-qr" viewbox="0 0 24 24"><rect height="6" rx="1.6" width="6" x="3.5" y="3.5"></rect><rect height="6" rx="1.6" width="6" x="14.5" y="3.5"></rect><rect height="6" rx="1.6" width="6" x="3.5" y="14.5"></rect><path d="M14.5 14.5h2.6v2.6h-2.6zM18.9 18.9h1.6v1.6h-1.6zM14.5 18.9h2.6v1.6h-2.6zM18.9 14.5h1.6v2.6h-1.6z"></path></symbol>
+<symbol id="i-copy" viewbox="0 0 24 24"><rect height="13" rx="2.4" width="11" x="8" y="8"></rect><path d="M15.5 5.5v-.3A2.2 2.2 0 0 0 13.3 3H5.2A2.2 2.2 0 0 0 3 5.2v8.1a2.2 2.2 0 0 0 2.2 2.2h.3"></path></symbol>
+<symbol id="i-send" viewbox="0 0 24 24"><path d="M20.5 3.5 3.7 10.1c-.8.3-.8 1.4 0 1.7l5.6 2 2 5.6c.3.8 1.4.8 1.7 0z"></path><path d="m9.3 13.8 11.2-10.3"></path></symbol>
+<symbol id="i-whatsapp" viewbox="0 0 24 24"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6Z"></path><path d="M9.2 8.2c.2 2.4 2.2 4.4 4.6 4.6l1-1.4 1.9.8c-.2 1.3-1.4 2.2-2.7 2.1-3.2-.3-6-3.1-6.3-6.3-.1-1.3.8-2.5 2.1-2.7l.8 1.9z"></path></symbol>
+<symbol id="i-telegram" viewbox="0 0 24 24"><path d="m21 3.8-8.7 16.4-2.6-6.7L3 10.9z"></path><path d="m9.7 13.5 11.3-9.7"></path></symbol>
+<symbol id="i-sms" viewbox="0 0 24 24"><path d="M20.5 12.4c0 3.9-3.8 7-8.5 7a10 10 0 0 1-2.6-.3l-4.4 2 1.2-3.4a6.5 6.5 0 0 1-2.7-5.3c0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7Z"></path><path d="M8.4 10.4h7.2M8.4 14h4.6"></path></symbol>
+<symbol id="i-link" viewbox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1-1"></path></symbol>
+<symbol id="i-more" viewbox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="18.5" cy="12" r="1.4"></circle></symbol>
 </svg>
 <div class="app">
 <header class="topbar" id="topbar">
@@ -81,6 +90,7 @@
 <a class="nav-link nav-about" href="about.html">عن الموقع</a>
 </nav>
 <div class="topbar-actions">
+<button aria-label="ادعُ صديقًا" class="glass-action invite-open-btn" data-invite-open="card" type="button"><svg><use href="#i-share"></use></svg><span>ادعُ صديقًا</span></button>
 <button aria-label="بحث في القرآن" class="glass-action search-action" id="search-open">
 <svg><use href="#i-search"></use></svg><span>بحث</span><kbd aria-hidden="true">⌘K</kbd>
 </button>
@@ -131,7 +141,7 @@
 <article class="progress-detail"><span class="eyebrow">آخر سورة استمعت إليها</span><strong id="last-listened-surah">لم تبدأ الاستماع بعد</strong><small id="last-listened-ayah">—</small></article>
 <article class="progress-detail"><span class="eyebrow">القارئ المختار</span><strong id="progress-reciter">—</strong><small>رواية حفص عن عاصم</small></article>
 </div>
-<div class="progress-page-actions"><p class="dashboard-note">يُحتسب التقدم من الصفحات التي تؤكد قراءتها بنفسك، وليس من مجرد التنقل بينها.</p><button class="btn btn-ghost" id="share-progress-open"><svg><use href="#i-share"></use></svg><span>مشاركة تقدّمي</span></button></div>
+<div class="progress-page-actions"><p class="dashboard-note">يُحتسب التقدم من الصفحات التي تؤكد قراءتها بنفسك، وليس من مجرد التنقل بينها.</p><button class="btn btn-ghost" id="share-progress-open"><svg><use href="#i-share"></use></svg><span>مشاركة تقدّمي</span></button><button class="btn btn-ghost invite-open-btn" data-invite-open="card" type="button"><svg><use href="#i-share"></use></svg><span>ادعُ صديقًا</span></button></div>
 <div class="progress-page-actions"><button class="btn btn-ghost" id="offline-download-toggle"><span>حفظ المصحف كاملًا دون اتصال</span></button><small class="dashboard-note" id="offline-download-status"></small></div>
 </section>
 <section aria-label="بيانات السور" class="dashboard-view" data-view-panel="surah" hidden="">
@@ -343,6 +353,75 @@
 <script defer="" src="assets/i18n-dict-ui.js"></script>
 <script defer="" src="assets/i18n-dict-dyn.js"></script>
 <script defer="" src="assets/i18n.js"></script>
+<div aria-live="polite" class="invite-live" id="invite-live"></div>
+<div class="invite-layer" hidden="" id="invite-layer">
+<button aria-label="إغلاق نافذة الدعوة" class="invite-scrim" tabindex="-1" type="button"></button>
+<section aria-labelledby="invite-title" aria-modal="true" class="invite-sheet" data-mode="card" role="dialog">
+<div class="invite-grabber"></div>
+<button aria-label="إغلاق نافذة الدعوة" class="invite-close" type="button"><svg><use href="#i-close"></use></svg></button>
+<header class="invite-head">
+<h2 id="invite-title">ادعُ صديقًا إلى مشكاة</h2>
+<p>شارك الخير… ولك أجر من قرأ</p>
+<span aria-hidden="true" class="invite-ornament"><i></i><b></b><i></i></span>
+</header>
+<div class="invite-stage">
+<div class="invite-card">
+<svg aria-hidden="true" class="invite-card-pattern"><defs><pattern height="34" id="invite-star-tile" patternunits="userSpaceOnUse" width="34"><g fill="none" stroke="currentColor" stroke-width=".6"><rect height="15" width="15" x="9.5" y="9.5"></rect><rect height="15" transform="rotate(45 17 17)" width="15" x="9.5" y="9.5"></rect><circle cx="17" cy="17" r="1.4"></circle></g></pattern></defs><rect fill="url(#invite-star-tile)" height="100%" width="100%"></rect></svg>
+<svg aria-hidden="true" class="invite-card-arch" preserveAspectRatio="none" viewBox="0 0 320 345"><path d="M36 345V176c0-28 20-56 58-74l66-26 66 26c38 18 58 46 58 74v169" fill="none" stroke="currentColor" stroke-width="1.1"></path><path d="M50 345V182c0-24 17-48 52-65l58-22 58 22c35 17 52 41 52 65v163" fill="none" opacity=".5" stroke="currentColor" stroke-width=".7"></path></svg>
+<h3 class="invite-card-title">مشكاة</h3>
+<p class="invite-card-sub">القرآن الكريم</p>
+<div class="invite-qr-panel"><svg aria-label="رمز QR للدعوة" role="img" viewBox="0 0 29 29"></svg></div>
+<div class="invite-card-foot"><span>MShK 1448</span><span>امسح للانضمام</span></div>
+</div>
+<div class="invite-companion">
+<p class="invite-bubble"></p>
+<div aria-hidden="true" class="invite-lamp"><svg viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="invite-lamp-gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f8dfa8"></stop><stop offset=".55" stop-color="#e0b96f"></stop><stop offset="1" stop-color="#b8863d"></stop></linearGradient><radialGradient id="invite-lamp-flame" cx=".5" cy=".72" r=".62"><stop offset="0" stop-color="#fff3cc"></stop><stop offset=".6" stop-color="#f6c667"></stop><stop offset="1" stop-color="#e79a34"></stop></radialGradient></defs><path d="M24 3.5c3.3 4.6 5.5 7.3 5.5 10.4a5.5 5.5 0 0 1-11 0C18.5 10.8 20.7 8.1 24 3.5z" style="fill:url(#invite-lamp-flame);stroke:none"></path><path d="M10.5 26.5h27c0 10.6-6.6 18.5-13.5 18.5s-13.5-7.9-13.5-18.5z" style="fill:url(#invite-lamp-gold);stroke:none"></path><path d="M37.4 28.4c5.9.9 8.2 5 6.2 9.1-1.6 3.2-5.2 4.3-8.3 3.3" fill="none" stroke="#c99a53" stroke-linecap="round" stroke-width="1.7"></path><path d="M18.7 33.4c1.2 1.4 2.6 1.4 3.8 0M25.6 33.4c1.2 1.4 2.6 1.4 3.8 0" fill="none" stroke="#6d4c19" stroke-linecap="round" stroke-width="1.3"></path><path d="M21 37.6c1.9 1.9 4 1.9 5.9 0" fill="none" stroke="#6d4c19" stroke-linecap="round" stroke-width="1.3"></path></svg></div>
+</div>
+<span aria-hidden="true" class="invite-seal"><svg><use href="#i-check"></use></svg></span>
+</div>
+<p class="invite-hint">امسح الكود أو ابعت الرابط اللي بيريحك</p>
+<div class="invite-actions">
+<button class="invite-btn invite-btn-primary" id="invite-copy" type="button"><span class="invite-btn-icon"><svg class="invite-icon-copy"><use href="#i-copy"></use></svg><svg class="invite-icon-check"><use href="#i-check"></use></svg></span><span>نسخ رابط الدعوة</span></button>
+<button class="invite-btn invite-btn-ghost" id="invite-qr-open" type="button"><svg><use href="#i-qr"></use></svg><span>رمز QR</span></button>
+</div>
+<div aria-label="ثيم الكارت" class="invite-themes" role="radiogroup">
+<button aria-checked="true" aria-label="زمردي" class="invite-swatch" data-theme="emerald" role="radio" style="--sw:#17654b" title="زمردي" type="button"><svg aria-hidden="true"><use href="#i-check"></use></svg></button>
+<button aria-checked="false" aria-label="ذهبي" class="invite-swatch" data-theme="gold" role="radio" style="--sw:#7a5a26" title="ذهبي" type="button"><svg aria-hidden="true"><use href="#i-check"></use></svg></button>
+<button aria-checked="false" aria-label="لازوردي" class="invite-swatch" data-theme="lapis" role="radio" style="--sw:#243f77" title="لازوردي" type="button"><svg aria-hidden="true"><use href="#i-check"></use></svg></button>
+<button aria-checked="false" aria-label="عاجي" class="invite-swatch" data-theme="ivory" role="radio" style="--sw:#e7dcc4" title="عاجي" type="button"><svg aria-hidden="true"><use href="#i-check"></use></svg></button>
+<button aria-checked="false" aria-label="نحاسي" class="invite-swatch" data-theme="bronze" role="radio" style="--sw:#8a5327" title="نحاسي" type="button"><svg aria-hidden="true"><use href="#i-check"></use></svg></button>
+<button aria-checked="false" aria-label="طيني" class="invite-swatch" data-theme="terracotta" role="radio" style="--sw:#9a4a32" title="طيني" type="button"><svg aria-hidden="true"><use href="#i-check"></use></svg></button>
+<button aria-checked="false" aria-label="حجري" class="invite-swatch" data-theme="slate" role="radio" style="--sw:#39414a" title="حجري" type="button"><svg aria-hidden="true"><use href="#i-check"></use></svg></button>
+<button aria-checked="false" aria-label="فيروزي" class="invite-swatch" data-theme="teal" role="radio" style="--sw:#12574f" title="فيروزي" type="button"><svg aria-hidden="true"><use href="#i-check"></use></svg></button>
+</div>
+<div class="invite-reminder">
+<div class="invite-reminder-actions">
+<button class="invite-btn invite-btn-ghost" id="invite-later" type="button">بعدين</button>
+<button class="invite-btn invite-btn-primary" id="invite-send-now" type="button"><svg><use href="#i-send"></use></svg><span>هبعته دلوقتي</span></button>
+</div>
+</div>
+<div class="invite-success">
+<button class="invite-btn invite-btn-primary" id="invite-done" type="button">تم</button>
+</div>
+</section>
+<div class="invite-share" hidden="" id="invite-share">
+<div class="invite-share-head"><h3>مشاركة الدعوة</h3><p>اختار فين تبعتها</p></div>
+<button class="invite-share-row" data-share="whatsapp" type="button"><span class="invite-share-ico"><svg><use href="#i-whatsapp"></use></svg></span><strong>واتساب</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
+<button class="invite-share-row" data-share="telegram" type="button"><span class="invite-share-ico"><svg><use href="#i-telegram"></use></svg></span><strong>تلجرام</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
+<button class="invite-share-row" data-share="messages" type="button"><span class="invite-share-ico"><svg><use href="#i-sms"></use></svg></span><strong>رسائل</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
+<button class="invite-share-row" data-share="copy" type="button"><span class="invite-share-ico"><svg><use href="#i-link"></use></svg></span><strong>نسخ الرابط</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
+<button class="invite-share-row" data-share="more" type="button"><span class="invite-share-ico"><svg><use href="#i-more"></use></svg></span><strong>المزيد</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
+</div>
+<div class="invite-qr-full" hidden="" id="invite-qr-full">
+<div class="invite-qr-full-head"><h3>رمز QR</h3><button aria-label="إغلاق رمز QR" class="invite-close" type="button"><svg><use href="#i-close"></use></svg></button></div>
+<div class="invite-qr-panel"><svg aria-label="رمز QR للدعوة" role="img" viewBox="0 0 29 29"></svg></div>
+<p class="invite-qr-full-hint">ارفع سطوع الشاشة عشان يمسح بسرعة</p>
+<button class="invite-btn invite-btn-primary" id="invite-qr-full-copy" type="button"><svg><use href="#i-copy"></use></svg><span>نسخ رابط الدعوة</span></button>
+<div class="invite-qr-full-foot"><span>quran-meshkah.pages.dev</span><span>MShK 1448</span></div>
+</div>
+</div>
+<script defer="" src="assets/qr.js"></script>
+<script defer="" src="assets/invite.js"></script>
 <script defer="" src="assets/app.js"></script>
 <div class="modal-layer" hidden="" id="progress-share-dialog">
 <div class="modal-scrim" data-close-progress-share=""></div>
