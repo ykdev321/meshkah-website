@@ -211,10 +211,12 @@ body.light-theme .ward-card-head h2 { color: #211f19; }
 .ward-cal-day:hover { border-color: rgba(var(--accent-rgb), .45); }
 .ward-cal-day:active { transform: scale(.95); }
 .ward-cal-day.is-done { background: rgba(23, 101, 75, .22); border-color: rgba(23, 101, 75, .5); }
-.ward-cal-day.is-partial { border-color: rgba(var(--accent-rgb), .35); }
 .ward-cal-day.is-rest { border-style: dashed; color: var(--muted); }
 .ward-cal-day.is-today { border-color: rgba(var(--accent-rgb), .9); background: rgba(var(--accent-rgb), .16); color: var(--accent-strong); box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .3) inset; }
-.ward-cal-day.is-future { opacity: .34; cursor: default; }
+.ward-cal-day.is-future { opacity: .5; border-style: dotted; }
+.ward-cal-day.is-past { position: relative; }
+.ward-cal-lock { position: absolute; top: 3px; inset-inline-start: 3px; width: 9px; height: 9px; color: var(--muted-2); opacity: .8; }
+.ward-day-future { border-color: rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .03); }
 .ward-cal-pad { display: block; }
 .ward-day.is-past { border-color: var(--faint); background: rgba(255, 255, 255, .02); }
 .ward-day.is-past:hover { border-color: var(--faint); }

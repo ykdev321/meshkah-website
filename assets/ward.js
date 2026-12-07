@@ -248,14 +248,14 @@
     if (els.khatmaCard) els.khatmaCard.hidden = !hasPlan;
     if (els.planInvite) els.planInvite.hidden = hasPlan;
     els.remaining.textContent = target === 0 ? '—' : (left === 0 ? T('خلصت', 'Done') : countText(left, state.unit));
-    els.planName.textContent = state.plan.days > 0
-      ? T('خطة ' + num(state.plan.days) + ' يوم', num(state.plan.days) + '-day plan')
+    els.planName.innerHTML = state.plan.days > 0
+      ? T('خطة ' + mark(state.plan.days) + ' يوم', mark(state.plan.days) + '-day plan')
       : T('بدون خطة', 'No plan');
     const total = state.unit === 'verses' ? AYAHS : PAGES;
     if (state.plan.days > 0) {
       const doneTotal = Math.min(total, totalDone());
       els.khatma.textContent = num(doneTotal) + ' / ' + num(total);
-      els.khatmaSub.textContent = T('من الختمة ' + num(Math.round((doneTotal / total) * 100)) + '٪',
+      els.khatmaSub.innerHTML = T('من الختمة ' + mark(Math.round((doneTotal / total) * 100)) + '٪',
         Math.round((doneTotal / total) * 100) + '% of the khatma');
     } else {
       els.khatma.textContent = '—';
@@ -381,6 +381,8 @@
     const target = targetFor(key);
     const rest = isRest(key);
     if (key < dateKey()) { openPast(key); return; }
+    const futureDay = key > dateKey();
+    if (els.dayFuture) els.dayFuture.hidden = !futureDay;
     const locked = false;
     els.sheet.hidden = false;
     els.sheetEyebrow.textContent = wd(d.getDay()) + ' ' + num(d.getDate()) + ' / ' + num(d.getMonth() + 1);
@@ -485,12 +487,12 @@
       html += '<button type="button" class="ward-cal-day' +
         (key === today ? ' is-today' : '') +
         (complete ? ' is-done' : '') +
-        (done > 0 && !complete ? ' is-partial' : '') +
         (rest ? ' is-rest' : '') +
         (future ? ' is-future' : '') +
         (past ? ' is-past' : '') +
-        '" data-date="' + key + '"' + (future ? ' disabled' : '') +
-        ' aria-label="' + num(day) + '">' + num(day) + '</button>';
+        '" data-date="' + key + '"' +
+        ' aria-label="' + num(day) + (future ? T(' — لسه مجاش', ' — upcoming') : past ? T(' — مقفول', ' — closed') : '') + '">' + num(day) +
+        (past ? '<svg aria-hidden="true" class="ward-cal-lock"><use href="#i-lock"></use></svg>' : '') + '</button>';
     }
     els.calGrid.innerHTML = html;
     const now = fromKey(today);
@@ -572,6 +574,7 @@
       planName: $('#ward-plan-name'),
       khatma: $('#ward-khatma'),
       khatmaSub: $('#ward-khatma-sub'),
+      dayFuture: $('#ward-day-future'),
       week: $('#ward-week'),
     cal: $('#ward-cal'),
     past: $('#ward-past'),
