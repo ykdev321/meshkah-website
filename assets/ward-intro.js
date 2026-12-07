@@ -33,14 +33,18 @@
   function place() {
     // On phones the ward button can sit far above the reader, so the card docks
     // above the player bar instead of chasing an off-screen anchor.
-    if (window.innerWidth <= 700) {
-      card.style.width = (window.innerWidth - 24) + 'px';
+    if (window.innerWidth <= 900) {
+      const dock = document.querySelector('.player-dock');
+      const lift = dock ? Math.round(window.innerHeight - dock.getBoundingClientRect().top) + 14 : 96;
       card.style.left = '12px';
+      card.style.right = '12px';
+      card.style.width = 'auto';
       card.style.top = 'auto';
-      card.style.bottom = '96px';
+      card.style.bottom = lift + 'px';
       return;
     }
     card.style.bottom = 'auto';
+    card.style.right = 'auto';
     const r = target.getBoundingClientRect();
     const width = Math.min(292, window.innerWidth - 24);
     let left = r.left + r.width / 2 - width / 2;

@@ -19,6 +19,13 @@
   const DAY_MS = 86400000;
   const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // The day boundary is Cairo's, not the device's: a visitor abroad at 1am
+  // Cairo time must still see yesterday closed and today open.
+  const TZ = 'Africa/Cairo';
+  let cairoFmt = null;
+  try { cairoFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (_) {}
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -49,6 +56,11 @@
   };
 
   function dateKey(d) {
+    if (!d && cairoFmt) {
+      const parts = cairoFmt.formatToParts(new Date());
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value;
+      return get('year') + '-' + get('month') + '-' + get('day');
+    }
     const x = d || new Date();
     return [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'), String(x.getDate()).padStart(2, '0')].join('-');
   }
@@ -263,7 +275,7 @@
       const complete = target > 0 && done >= target;
       const rest = isRest(key);
       const future = key > today;
-      const before = !!state.started && key < state.started && !entry(key);
+      const past = key < today;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ward-day' +
@@ -271,14 +283,15 @@
         (complete ? ' is-done' : '') +
         (!complete && done > 0 ? ' is-partial' : '') +
         (rest ? ' is-rest' : '') +
-        (!complete && !rest && !before && target > 0 && key < today ? ' is-missed' : '') +
+        (!complete && !rest && target > 0 && past ? ' is-missed' : '') +
         (future ? ' is-future' : '') +
-        (before ? ' is-before' : '');
+        (past ? ' is-past' : '');
       btn.dataset.date = key;
-      btn.setAttribute('aria-label', wd(d.getDay()) + ' ' + num(d.getDate()) + (complete ? T(' — مكتمل', ' — complete') : rest ? T(' — راحة', ' — rest') : ''));
+      btn.setAttribute('aria-label', wd(d.getDay()) + ' ' + num(d.getDate()) + (complete ? T(' — مكتمل', ' — complete') : rest ? T(' — راحة', ' — rest') : '') + (past ? T(' — أرشيف، مقفول', ' — archive, closed') : ''));
       btn.innerHTML = '<span class="ward-day-label">' + (EN ? WEEKDAYS_EN[d.getDay()].slice(0, 3) : WEEKDAYS[d.getDay()].replace('ال', '')) + '</span>' +
         '<span class="ward-day-num">' + num(d.getDate()) + '</span>' +
-        '<span class="ward-day-mark"></span>';
+        '<span class="ward-day-mark"></span>' +
+        (past ? '<svg aria-hidden="true" class="ward-day-stamp"><use href="#i-lock"></use></svg>' : '');
       btn.addEventListener('click', () => openDay(key));
       els.week.appendChild(btn);
     });
@@ -367,13 +380,21 @@
     const d = fromKey(key);
     const target = targetFor(key);
     const rest = isRest(key);
+    if (key < dateKey()) { openPast(key); return; }
+    const locked = false;
     els.sheet.hidden = false;
     els.sheetEyebrow.textContent = wd(d.getDay()) + ' ' + num(d.getDate()) + ' / ' + num(d.getMonth() + 1);
-    els.sheetTitle.textContent = key === dateKey() ? T('ورد النهارده', 'Today') : T('ورد ' + WEEKDAYS[d.getDay()], WEEKDAYS_EN[d.getDay()]);
+    els.sheetTitle.textContent = key === dateKey()
+      ? T('ورد النهارده', 'Today')
+      : T('ورد ' + num(d.getDate()) + ' ' + MONTHS[d.getMonth()], 'Portion — ' + num(d.getDate()) + ' ' + MONTHS_EN[d.getMonth()]);
     els.dayTarget.value = String(target);
     els.dayValue.textContent = num(target);
     els.dayRest.checked = rest;
-    els.dayTarget.disabled = rest;
+    els.dayTarget.disabled = rest || locked;
+    els.dayRest.disabled = locked;
+    if (els.daySave) { els.daySave.disabled = false; els.daySave.textContent = T('حفظ', 'Save'); }
+    if (els.dayReset) els.dayReset.hidden = false;
+    $$('.ward-step[data-dstep]').forEach((b) => { b.disabled = rest; });
     requestAnimationFrame(() => {
       els.sheet.classList.add('open');
       setTimeout(() => { try { els.sheet.focus({ preventScroll: true }); } catch (_) {} }, 260);
@@ -386,7 +407,7 @@
   }
 
   function saveDay() {
-    if (!sheetDate) return;
+    if (!sheetDate || sheetDate < dateKey()) return;
     const rest = els.dayRest.checked;
     const value = Math.max(0, Math.min(1000, parseInt(els.dayTarget.value, 10) || 0));
     if (rest) setDay(sheetDate, { rest: true, target: 0 });
@@ -397,11 +418,83 @@
   }
 
   function resetDay() {
-    if (!sheetDate) return;
+    if (!sheetDate || sheetDate < dateKey()) return;
     delete state.days[sheetDate];
     save();
     renderAll();
     closeDay();
+  }
+
+  // ---------- a past day ----------
+  let pastTimer = 0;
+
+  function openPast(key) {
+    const d = fromKey(key);
+    if (els.pastDate) els.pastDate.textContent = wd(d.getDay()) + ' ' + num(d.getDate()) + ' ' + (EN ? MONTHS_EN[d.getMonth()] : MONTHS[d.getMonth()]);
+    els.past.hidden = false;
+    requestAnimationFrame(() => {
+      els.past.classList.add('open');
+      setTimeout(() => { try { els.past.focus({ preventScroll: true }); } catch (_) {} }, 240);
+    });
+  }
+
+  function closePast() {
+    els.past.classList.remove('open');
+    clearTimeout(pastTimer);
+    pastTimer = setTimeout(() => { els.past.hidden = true; }, 340);
+  }
+
+  // ---------- calendar (archive + today) ----------
+  let calMonth = null;
+
+  function openCal() {
+    const today = fromKey(dateKey());
+    calMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    els.cal.hidden = false;
+    renderCal();
+    requestAnimationFrame(() => {
+      els.cal.classList.add('open');
+      setTimeout(() => { try { els.cal.focus({ preventScroll: true }); } catch (_) {} }, 260);
+    });
+  }
+
+  function closeCal() {
+    els.cal.classList.remove('open');
+    setTimeout(() => { els.cal.hidden = true; }, 320);
+  }
+
+  function renderCal() {
+    if (!calMonth) return;
+    const today = dateKey();
+    const y = calMonth.getFullYear();
+    const m = calMonth.getMonth();
+    els.calMonth.textContent = (EN ? MONTHS_EN[m] : MONTHS[m]) + ' ' + num(y);
+    els.calWeekdays.innerHTML = WEEKDAYS.map((w, i) => '<span>' + (EN ? WEEKDAYS_EN[i].slice(0, 3) : w.replace('ال', '')) + '</span>').join('');
+    const pad = new Date(y, m, 1).getDay();
+    const total = new Date(y, m + 1, 0).getDate();
+    let html = '';
+    for (let i = 0; i < pad; i++) html += '<span class="ward-cal-pad"></span>';
+    for (let day = 1; day <= total; day++) {
+      const key = dateKey(new Date(y, m, day));
+      const target = targetFor(key);
+      const done = doneFor(key);
+      const complete = target > 0 && done >= target;
+      const rest = isRest(key);
+      const future = key > today;
+      const past = key < today;
+      html += '<button type="button" class="ward-cal-day' +
+        (key === today ? ' is-today' : '') +
+        (complete ? ' is-done' : '') +
+        (done > 0 && !complete ? ' is-partial' : '') +
+        (rest ? ' is-rest' : '') +
+        (future ? ' is-future' : '') +
+        (past ? ' is-past' : '') +
+        '" data-date="' + key + '"' + (future ? ' disabled' : '') +
+        ' aria-label="' + num(day) + '">' + num(day) + '</button>';
+    }
+    els.calGrid.innerHTML = html;
+    const now = fromKey(today);
+    els.calNext.disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
   }
 
   // ---------- reminder ----------
@@ -480,6 +573,16 @@
       khatma: $('#ward-khatma'),
       khatmaSub: $('#ward-khatma-sub'),
       week: $('#ward-week'),
+    cal: $('#ward-cal'),
+    past: $('#ward-past'),
+    pastDate: $('#ward-past-date'),
+    calGrid: $('#ward-cal-grid'),
+    calMonth: $('#ward-cal-month'),
+    calWeekdays: $('#ward-cal-weekdays'),
+    calNext: $('#ward-cal-next'),
+    dayLock: $('#ward-day-lock'),
+    daySave: $('#ward-day-save'),
+    dayReset: $('#ward-day-reset'),
       stats: $('.ward-stats'),
       remainingCard: $('#ward-remaining-card'),
       khatmaCard: $('#ward-khatma-card'),
@@ -577,14 +680,39 @@
     $('#ward-day-scrim').addEventListener('click', closeDay);
     $('#ward-day-save').addEventListener('click', saveDay);
     $('#ward-day-reset').addEventListener('click', resetDay);
-    els.dayRest.addEventListener('change', () => { els.dayTarget.disabled = els.dayRest.checked; });
+    els.dayRest.addEventListener('change', () => {
+      els.dayTarget.disabled = els.dayRest.checked;
+      $$('.ward-step[data-dstep]').forEach((b) => { b.disabled = els.dayRest.checked; });
+    });
     $$('.ward-step[data-dstep]').forEach((btn) => btn.addEventListener('click', () => {
       const next = Math.max(0, Math.min(1000, (parseInt(els.dayTarget.value, 10) || 0) + Number(btn.dataset.dstep)));
       els.dayTarget.value = String(next);
       els.dayValue.textContent = num(next);
     }));
 
+    const pastGo = $('#ward-past-go');
+    if (pastGo) pastGo.addEventListener('click', () => { closePast(); setTimeout(() => openDay(dateKey()), 120); });
+    const pastScrim = $('#ward-past-scrim');
+    if (pastScrim) pastScrim.addEventListener('click', closePast);
+
+    const calOpen = $('#ward-cal-open');
+    if (calOpen) calOpen.addEventListener('click', openCal);
+    const calClose = $('#ward-cal-close');
+    if (calClose) calClose.addEventListener('click', closeCal);
+    const calScrim = $('#ward-cal-scrim');
+    if (calScrim) calScrim.addEventListener('click', closeCal);
+    const calPrev = $('#ward-cal-prev');
+    if (calPrev) calPrev.addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); renderCal(); });
+    if (els.calNext) els.calNext.addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderCal(); });
+    if (els.calGrid) els.calGrid.addEventListener('click', (event) => {
+      const btn = event.target.closest('.ward-cal-day');
+      if (!btn || btn.disabled) return;
+      closeCal();
+      openDay(btn.dataset.date);
+    });
+
     document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && els.past && !els.past.hidden) { closePast(); return; }
       if (event.key === 'Escape' && !els.sheet.hidden) closeDay();
     });
 

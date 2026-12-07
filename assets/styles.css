@@ -1560,16 +1560,29 @@ body.light-theme .nav-link-ward { color: var(--ward-green-deep, #17654b); border
 @media (prefers-reduced-motion: reduce) { .nav-link-ward, .ward-cta { animation: none; } }
 html.lite .nav-link-ward, html.lite .ward-cta { animation: none; }
 
+.ward-top-btn { display: none; }
+@media (max-width: 900px) {
+  .ward-top-btn {
+    display: inline-flex;
+    color: var(--accent-strong);
+    border: 1px solid rgba(var(--accent-rgb), .38);
+    background: rgba(var(--accent-rgb), .1);
+    animation: ward-glow 3.4s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .ward-top-btn { animation: none; } }
+html.lite .ward-top-btn { animation: none; }
+
 .ward-intro {
   position: fixed;
-  z-index: 130;
+  z-index: 200;
   display: grid;
   gap: 6px;
   padding: 14px 16px 12px;
   border-radius: 18px;
   border: 1px solid rgba(var(--accent-rgb), .3);
-  background: linear-gradient(180deg, rgba(20, 24, 26, .98), rgba(10, 12, 14, .99));
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+  background: #0f1214;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .62), 0 0 0 1px rgba(var(--accent-rgb), .16);
   color: var(--ink);
   opacity: 0;
   transform: translateY(-6px);
@@ -1596,7 +1609,7 @@ html.lite .nav-link-ward, html.lite .ward-cta { animation: none; }
 .ward-intro-actions { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
 .ward-intro-actions a { color: var(--accent-strong); font-size: 11.5px; border-bottom: 1px solid rgba(var(--accent-rgb), .5); padding-bottom: 2px; }
 .ward-intro-actions button { border: 0; background: none; color: var(--muted-2); font: inherit; font-size: 11px; cursor: pointer; padding: 0; }
-body.light-theme .ward-intro { background: linear-gradient(180deg, #fdfaf3, #f2ece0); border-color: rgba(23, 26, 24, .14); }
+body.light-theme .ward-intro { background: #fdfaf3; border-color: rgba(23, 26, 24, .16); box-shadow: 0 18px 44px rgba(40, 34, 20, .18); }
 body.light-theme .ward-intro p { color: #5c594f; }
 body.light-theme .ward-intro-close { background: rgba(23, 26, 24, .06); color: #5c594f; }
 body.light-theme .ward-intro-actions a { color: #17654b; }
