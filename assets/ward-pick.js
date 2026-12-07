@@ -88,7 +88,19 @@
 
   function commit(surah, ayah) {
     var state = readState();
-    state.days[today()] = { custom: { kind: 'ayah', surah: surah, ayah: ayah } };
+    // Merge into today's entry: a page the reader already logged today must survive,
+    // and a first-time visitor needs the same state shape the ward page loads.
+    if (state.v !== 1) {
+      state.v = 1;
+      if (!state.unit) state.unit = 'pages';
+      if (!state.goal) state.goal = 4;
+      if (!state.plan || typeof state.plan !== 'object') state.plan = { days: 0 };
+      if (!state.reminder || typeof state.reminder !== 'object') state.reminder = { on: true, time: '20:00' };
+    }
+    var key = today();
+    var day = state.days[key] && typeof state.days[key] === 'object' ? state.days[key] : {};
+    day.custom = { kind: 'ayah', surah: surah, ayah: ayah };
+    state.days[key] = day;
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch (_) {

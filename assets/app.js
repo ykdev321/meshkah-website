@@ -432,6 +432,13 @@
       if (document.body.classList.contains('player-standalone')) showDashboardView('player');
       await restoreAudioSession();
       registerServiceWorker();
+      paintOfflineNotice();
+      window.addEventListener('offline', paintOfflineNotice);
+      window.addEventListener('online', () => {
+        paintOfflineNotice();
+        // Nothing was loaded when the visitor arrived offline, so fetch it now.
+        if (!state.flatVerses.length) location.reload();
+      });
       startOnboardingTour();
       // Use the canonical Madinah Mushaf page starts when available. The reader remains usable if it is offline.
       loadOfficialPageMap().then(loaded => {
@@ -443,8 +450,14 @@
       });
     } catch (error) {
       console.error(error);
-      $('#quran-content').innerHTML = `<div class="empty-state">تعذّر تجهيز المصحف. تأكد من تشغيل الموقع عبر خادم محلي، ثم أعد تحميل الصفحة.<br><small>${escapeHTML(error.message)}</small></div>`;
-      $('#surah-list').innerHTML = '<div class="empty-state">تعذّر تحميل فهرس السور.</div>';
+      const offlineNow = !navigator.onLine;
+      $('#quran-content').innerHTML = offlineNow
+        ? '<div class="empty-state">مفيش اتصال بالنت، والمصحف مش محفوظ على الجهاز لسه. افتح الموقع مرة والنت شغال وهو هيتحفظ للاستخدام دون اتصال.</div>'
+        : `<div class="empty-state">تعذّر تجهيز المصحف. تأكد من تشغيل الموقع عبر خادم محلي، ثم أعد تحميل الصفحة.<br><small>${escapeHTML(error.message)}</small></div>`;
+      $('#surah-list').innerHTML = offlineNow
+        ? '<div class="empty-state">فهرس السور محتاج اتصال بالنت أول مرة.</div>'
+        : '<div class="empty-state">تعذّر تحميل فهرس السور.</div>';
+      paintOfflineNotice();
     }
   }
 
@@ -2679,6 +2692,31 @@
     document.documentElement.style.setProperty('--quran-zoom', String(zoom));
     writeStorage(STORAGE.font, state.fontSize);
     if (notify) showToast(`حجم خط المصحف: ${toArabicDigits(Math.round(zoom * 100))}٪`);
+  }
+
+  // A quiet offline notice: the site keeps working from whatever the browser
+  // saved, so the visitor should know why some things are missing.
+  function paintOfflineNotice() {
+    const offline = !navigator.onLine;
+    document.body.classList.toggle('is-offline', offline);
+    let bar = document.getElementById('offline-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'offline-bar';
+      bar.className = 'offline-bar';
+      bar.setAttribute('role', 'status');
+      // Inside the header, so the strip sits under the navigation and never
+      // floats over a card or the mushaf page.
+      (document.getElementById('topbar') || document.body).appendChild(bar);
+    }
+    bar.textContent = 'أنت أوفلاين — بتشوف المحتوى المحفوظ على جهازك.';
+    if (!offline) return;
+    if (!state.flatVerses.length) {
+      const verse = document.getElementById('daily-verse-text');
+      if (verse) verse.textContent = 'آية اليوم محتاجة اتصال بالنت — هتظهر أول ما الاتصال يرجع.';
+      const reference = document.getElementById('daily-verse-reference');
+      if (reference) reference.textContent = 'بلا اتصال';
+    }
   }
 
   function registerServiceWorker() {
