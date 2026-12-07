@@ -1619,3 +1619,17 @@ body.light-theme .ward-intro-actions a { color: #17654b; }
 .reader-position { display: flex; align-items: center; gap: 8px; }
 .ward-ayah-btn.is-ready { color: var(--accent-strong); border-color: rgba(var(--accent-rgb), .38); background: rgba(var(--accent-rgb), .08); }
 .ward-ayah-btn:disabled { opacity: .42; cursor: default; }
+
+/* audit fixes: light-theme page-number fields + mobile player dock legibility */
+body.light-theme .page-jump input,
+body.light-theme .focus-page-jump input {
+  background: #fff;
+  border-color: rgba(23, 26, 24, .18);
+  color: #4a3a12;
+}
+body.light-theme .page-jump,
+body.light-theme .focus-page-jump { color: #62675f; }
+@media (max-width: 620px) {
+  .player-dock { background: linear-gradient(120deg, rgba(11, 13, 16, .985), rgba(16, 18, 22, .98)); }
+  body.light-theme .player-dock { background: linear-gradient(120deg, #faf7f0, #fffdf7); }
+}
