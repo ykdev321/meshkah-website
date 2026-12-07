@@ -12,8 +12,10 @@
 
   const KEY = 'mishkat.ward.v1';
   const THEME_KEY = 'mishkat.theme.v2';
-  const PAGES = 604;
-  const AYAHS = 6236;
+  // These are the documented fallbacks. The real numbers are read from the
+  // project's own data files on load (see loadRealCounts) and replace them.
+  let PAGES = 604;
+  let AYAHS = 6236;
   const DAY_MS = 86400000;
   const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -28,6 +30,8 @@
   const wd = (i) => (EN ? WEEKDAYS_EN[i] : WEEKDAYS[i]);
   // Arabic shows the dual without a numeral: «صفحتان», not «٢ صفحتان».
   const countText = (n, unit) => (!EN && n === 2 ? unitLabel(unit, n) : num(n) + ' ' + unitLabel(unit, n));
+  // Numbers in the settings note carry the serif face so ٤ and ٦ never blur together.
+  const mark = (n) => '<span class="ward-num">' + num(n) + '</span>';
 
   const num = (n) => (EN ? String(n) : String(n).replace(/[0-9]/g, (d) => AR_DIGITS[+d]));
   const unitLabel = (unit, n) => {
@@ -77,6 +81,20 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  // ---------- the real numbers ----------
+  // data/verse-to-page.json lists the first ayah of every mushaf page, so its
+  // length is the page count; data/manifest.json carries the ayah count.
+  function loadRealCounts() {
+    const read = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([read('data/verse-to-page.json'), read('data/manifest.json')]).then(([pages, manifest]) => {
+      let changed = false;
+      if (Array.isArray(pages) && pages.length > 0 && pages.length !== PAGES) { PAGES = pages.length; changed = true; }
+      const ayahs = manifest ? Number(manifest.quran_ayahs) : 0;
+      if (ayahs > 0 && ayahs !== AYAHS) { AYAHS = ayahs; changed = true; }
+      if (changed) renderAll();
+    });
   }
 
   // ---------- the numbers ----------
@@ -267,17 +285,16 @@
   }
 
   function renderSettings() {
-    $$('.ward-seg-btn').forEach((btn) => btn.setAttribute('aria-checked', String(btn.dataset.unit === state.unit)));
-    els.goal.value = String(state.goal);
+    $$('.ward-seg-btn').forEach((btn) => btn.setAttribute('aria-checked', String(btn.dataset.unit === state.unit)));    els.goal.value = String(state.goal);
     els.goalValue.textContent = num(state.goal);
     els.goalField.hidden = state.plan.days > 0;
     els.plan.value = state.plan.days > 0 ? String(state.plan.days) : 'none';
     const total = state.unit === 'verses' ? AYAHS : PAGES;
-    els.planNote.textContent = state.plan.days > 0
-      ? T('خطة ' + num(state.plan.days) + ' يوم تعني ' + num(planDaily()) + ' ' + unitLabel(state.unit, planDaily()) + ' كل يوم (المصحف ' + num(total) + ' ' + unitLabel(state.unit, total) + ').',
-        'A ' + num(state.plan.days) + '-day plan means ' + num(planDaily()) + ' ' + unitLabel(state.unit, planDaily()) + ' a day (the mushaf is ' + num(total) + ' ' + unitLabel(state.unit, total) + ').')
-      : T('اختار خطة وأنا أحسب لك الورد اليومي من ' + num(total) + ' ' + unitLabel(state.unit, total) + '.',
-        'Pick a plan and I will work out your daily portion from the ' + num(total) + ' ' + unitLabel(state.unit, total) + ' of the mushaf.');
+    els.planNote.innerHTML = state.plan.days > 0
+      ? T('خطة ' + mark(state.plan.days) + ' يوم تعني ' + mark(planDaily()) + ' ' + unitLabel(state.unit, planDaily()) + ' كل يوم (المصحف ' + mark(total) + ' ' + unitLabel(state.unit, total) + ').',
+        'A ' + mark(state.plan.days) + '-day plan means ' + mark(planDaily()) + ' ' + unitLabel(state.unit, planDaily()) + ' a day (the mushaf is ' + mark(total) + ' ' + unitLabel(state.unit, total) + ').')
+      : T('اختار خطة وأنا أحسب لك الورد اليومي من ' + mark(total) + ' ' + unitLabel(state.unit, total) + '.',
+        'Pick a plan and I will work out your daily portion from the ' + mark(total) + ' ' + unitLabel(state.unit, total) + ' of the mushaf.');
   }
 
   function renderReminder() {
@@ -492,6 +509,7 @@
     if (EN) applyStaticEnglish();
     buildTimeOptions();
     renderAll();
+    loadRealCounts();
     checkReminder();
     clearInterval(reminderTimer);
     reminderTimer = setInterval(checkReminder, 60000);
@@ -588,6 +606,8 @@
 
     window.MishkatWard = {
       get state() { return state; },
+      get counts() { return { pages: PAGES, ayahs: AYAHS }; },
+      get counts() { return { pages: PAGES, ayahs: AYAHS }; },
       reload() { state = load(); renderAll(); }
     };
   }

@@ -204,7 +204,9 @@ body.light-theme .ward-day-num { color: #211f19; }
 .ward-settings { display: grid; gap: 14px; }
 .ward-field { display: grid; gap: 7px; }
 .ward-label { font-size: 11px; color: var(--muted); }
-.ward-field-note { margin: 0; color: var(--muted-2); font-size: 10px; line-height: 1.7; }
+.ward-field-note { margin: 0; color: var(--muted-2); font-size: 11px; line-height: 1.8; }
+.ward-field-note .ward-num { font-family: var(--serif); font-size: 13.5px; color: var(--ink-soft); }
+body.light-theme .ward-field-note .ward-num { color: #2c2b26; }
 .ward-seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; border: 1px solid var(--faint); background: rgba(255, 255, 255, .03); width: fit-content; }
 .ward-seg-btn {
   min-height: 34px;
