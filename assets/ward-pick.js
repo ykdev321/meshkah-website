@@ -96,10 +96,18 @@
     pill.hidden = false;
     var w = pill.offsetWidth || 168;
     var h = pill.offsetHeight || 34;
-    var left = r.left + r.width / 2 - w / 2;
+    // The mushaf's own frame must stay untouched: the pill sits just above the
+    // player dock (or the bottom edge), never on top of the text.
+    var dock = document.querySelector('.player-dock');
+    var floor = window.innerHeight - 12;
+    if (dock) {
+      var d = dock.getBoundingClientRect();
+      if (d.height > 0) floor = Math.min(floor, d.top - 8);
+    }
+    var top = floor - h;
+    if (top < 72) top = 72;
+    var left = window.innerWidth / 2 - w / 2;
     left = Math.max(10, Math.min(window.innerWidth - w - 10, left));
-    var top = r.top - h - 8;
-    if (top < 64) top = Math.min(window.innerHeight - h - 10, r.bottom + 8);
     pill.style.left = Math.round(left) + 'px';
     pill.style.top = Math.round(top) + 'px';
   }
