@@ -120,6 +120,7 @@
   let hadithEl, peekEl, peekBubble;
   let hadithTimers = [];
   let peekTimer = 0;
+  let peekUsed = false;
   let teaseTimer = 0;
   let openAt = 0;
   let copyCount = 0;
@@ -321,6 +322,8 @@
   }
 
   function peekTease(text) {
+    if (peekUsed) return;
+    peekUsed = true;
     buildPeek();
     if (!peekEl) return;
     // Float above whatever sits at the bottom of the screen (the player dock),
@@ -336,7 +339,18 @@
     peekBubble.textContent = text;
     peekEl.classList.add('show');
     clearTimeout(peekTimer);
-    peekTimer = setTimeout(() => peekEl.classList.remove('show'), 4600);
+    peekTimer = setTimeout(() => {
+      if (!peekEl) return;
+      peekEl.classList.remove('show');
+      // once the toast has slipped away it leaves nothing behind: no lamp,
+      // no bubble, no element on the page at all
+      setTimeout(() => {
+        if (!peekEl) return;
+        peekEl.remove();
+        peekEl = null;
+        peekBubble = null;
+      }, 540);
+    }, 4600);
   }
 
   function resetCardButton() {
