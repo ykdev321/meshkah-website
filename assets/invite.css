@@ -107,8 +107,8 @@ body.light-theme .invite-grabber { background: rgba(23, 26, 24, .2); }
 .invite-ornament b { width: 4px; height: 4px; border-radius: 50%; background: rgba(var(--accent-rgb), .8); box-shadow: 0 0 8px rgba(var(--accent-rgb), .7); }
 .invite-close {
   position: absolute;
-  top: 14px;
-  inset-inline-end: 14px;
+  top: 18px;
+  inset-inline-end: 18px;
   width: 34px;
   height: 34px;
   display: grid;
@@ -121,6 +121,8 @@ body.light-theme .invite-grabber { background: rgba(23, 26, 24, .2); }
   transition: background-color .2s, color .2s, transform .2s;
 }
 .invite-close:hover { background: var(--wash); color: var(--accent-strong); transform: rotate(90deg); }
+.invite-close:focus { outline: none; }
+.invite-close:focus-visible { outline: 1px solid rgba(var(--accent-rgb), .6); outline-offset: 2px; }
 .invite-close svg { width: 15px; height: 15px; }
 
 /* ---------- stage: card + lamp + bubble ---------- */
@@ -404,11 +406,12 @@ body.light-theme .invite-btn-ghost { border-color: rgba(23, 26, 24, .14); backgr
 }
 .invite-qr-full[hidden] { display: none; }
 .invite-qr-full.open { opacity: 1; }
-.invite-qr-full-head { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+.invite-qr-full-head { width: 100%; display: flex; align-items: center; justify-content: space-between; padding-inline-start: 44px; }
 .invite-qr-full { color: #f3f1eb; }
 .invite-qr-full-head h3 { margin: 0; color: #f3f1eb; font-family: var(--serif); font-size: 17px; font-weight: 400; }
+.invite-qr-full-body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
 .invite-qr-full .invite-qr-panel {
-  margin-top: 26px;
+  margin-top: 0;
   padding: 28px;
   border-radius: 26px;
   transform: perspective(900px) rotateY(-14deg) scale(.92);
@@ -418,10 +421,10 @@ body.light-theme .invite-btn-ghost { border-color: rgba(23, 26, 24, .14); backgr
 .invite-qr-full.open .invite-qr-panel { transform: perspective(900px) rotateY(0) scale(1); opacity: 1; }
 .invite-qr-full .invite-qr-panel svg { width: min(74vw, 300px); height: min(74vw, 300px); }
 .invite-qr-full-hint { margin: 22px 0 0; color: #9b9d99; font-size: 10.5px; text-align: center; line-height: 1.8; max-width: 300px; }
-.invite-qr-full .invite-btn { width: min(320px, 100%); margin-top: 20px; }
+.invite-qr-full .invite-btn { width: min(320px, 100%); margin-top: 22px; }
 .invite-qr-full-foot {
   width: min(360px, 100%);
-  margin-top: auto;
+  margin-top: 0;
   padding-top: 18px;
   display: flex;
   align-items: center;
@@ -492,7 +495,7 @@ body.light-theme .invite-share-row:hover { background: rgba(23, 26, 24, .04); }
 }
 .invite-share-row svg { width: 17px; height: 17px; }
 .invite-share-row .invite-share-chev { margin-inline-start: auto; color: var(--muted-2); }
-.invite-share-row .invite-share-chev svg { width: 14px; height: 14px; }
+.invite-share-row .invite-share-chev svg { width: 14px; height: 14px; transform: scaleX(-1); }
 .invite-share-row strong { font-weight: 400; }
 
 /* ---------- small screens ---------- */
@@ -527,4 +530,5 @@ html.lite .invite-card::after { display: none; }
 .invite-lamp svg { fill: none; stroke: none; }
 .invite-card-arch { stroke-width: 1.2; }
 .invite-card-pattern { stroke-width: .55; }
+.invite-sheet:focus, .invite-qr-full:focus, .invite-share:focus { outline: none; }
 .invite-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

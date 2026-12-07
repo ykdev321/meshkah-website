@@ -356,7 +356,7 @@
 <div aria-live="polite" class="invite-live" id="invite-live"></div>
 <div class="invite-layer" hidden="" id="invite-layer">
 <button aria-label="إغلاق نافذة الدعوة" class="invite-scrim" tabindex="-1" type="button"></button>
-<section aria-labelledby="invite-title" aria-modal="true" class="invite-sheet" data-mode="card" role="dialog">
+<section aria-labelledby="invite-title" aria-modal="true" class="invite-sheet" data-mode="card" role="dialog" tabindex="-1">
 <div class="invite-grabber"></div>
 <button aria-label="إغلاق نافذة الدعوة" class="invite-close" type="button"><svg><use href="#i-close"></use></svg></button>
 <header class="invite-head">
@@ -404,7 +404,7 @@
 <button class="invite-btn invite-btn-primary" id="invite-done" type="button">تم</button>
 </div>
 </section>
-<div class="invite-share" hidden="" id="invite-share">
+<div class="invite-share" hidden="" id="invite-share" tabindex="-1">
 <div class="invite-share-head"><h3>مشاركة الدعوة</h3><p>اختار فين تبعتها</p></div>
 <button class="invite-share-row" data-share="whatsapp" type="button"><span class="invite-share-ico"><svg><use href="#i-whatsapp"></use></svg></span><strong>واتساب</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
 <button class="invite-share-row" data-share="telegram" type="button"><span class="invite-share-ico"><svg><use href="#i-telegram"></use></svg></span><strong>تلجرام</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
@@ -412,11 +412,13 @@
 <button class="invite-share-row" data-share="copy" type="button"><span class="invite-share-ico"><svg><use href="#i-link"></use></svg></span><strong>نسخ الرابط</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
 <button class="invite-share-row" data-share="more" type="button"><span class="invite-share-ico"><svg><use href="#i-more"></use></svg></span><strong>المزيد</strong><span class="invite-share-chev"><svg><use href="#i-chevron"></use></svg></span></button>
 </div>
-<div class="invite-qr-full" hidden="" id="invite-qr-full">
+<div class="invite-qr-full" hidden="" id="invite-qr-full" tabindex="-1">
 <div class="invite-qr-full-head"><h3>رمز QR</h3><button aria-label="إغلاق رمز QR" class="invite-close" type="button"><svg><use href="#i-close"></use></svg></button></div>
+<div class="invite-qr-full-body">
 <div class="invite-qr-panel"><svg aria-label="رمز QR للدعوة" role="img" viewBox="0 0 29 29"></svg></div>
 <p class="invite-qr-full-hint">ارفع سطوع الشاشة عشان يمسح بسرعة</p>
 <button class="invite-btn invite-btn-primary" id="invite-qr-full-copy" type="button"><svg><use href="#i-copy"></use></svg><span>نسخ رابط الدعوة</span></button>
+</div>
 <div class="invite-qr-full-foot"><span>quran-meshkah.pages.dev</span><span>MShK 1448</span></div>
 </div>
 </div>

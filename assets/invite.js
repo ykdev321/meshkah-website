@@ -254,8 +254,9 @@
     resetCardButton();
     requestAnimationFrame(() => {
       layer.classList.add('open');
-      const target = $('.invite-close', sheet);
-      if (target) setTimeout(() => target.focus({ preventScroll: true }), 320);
+      // Focus the dialog itself, not a control: no ring flashes on the close
+      // button, and a screen reader still lands inside the sheet.
+      setTimeout(() => { try { sheet.focus({ preventScroll: true }); } catch (_) {} }, 320);
     });
     if (which === 'qr') setTimeout(openQrFull, 260);
   }
@@ -301,8 +302,7 @@
     if (!qrFull) return;
     qrFull.hidden = false;
     requestAnimationFrame(() => qrFull.classList.add('open'));
-    const btn = $('.invite-close', qrFull);
-    if (btn) setTimeout(() => btn.focus({ preventScroll: true }), 240);
+    setTimeout(() => { try { qrFull.focus({ preventScroll: true }); } catch (_) {} }, 240);
   }
 
   function closeQrFull(immediate) {
@@ -316,8 +316,7 @@
     if (!share) return;
     share.hidden = false;
     requestAnimationFrame(() => share.classList.add('open'));
-    const first = $('.invite-share-row', share);
-    if (first) setTimeout(() => first.focus({ preventScroll: true }), 220);
+    setTimeout(() => { try { share.focus({ preventScroll: true }); } catch (_) {} }, 220);
   }
 
   function closeShare(immediate) {
