@@ -626,13 +626,13 @@ body.light-theme .invite-hadith-text { color: #2c2b26; }
 .invite-peek {
   position: fixed;
   inset-inline: 0;
-  bottom: 0;
+  bottom: 18px;
   z-index: 121;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: 8px;
-  padding: 0 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 0 16px;
   pointer-events: none;
   opacity: 0;
   transform: translateY(110%);
@@ -649,7 +649,7 @@ body.light-theme .invite-hadith-text { color: #2c2b26; }
   font-size: 11px;
   line-height: 1.6;
   text-align: center;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .42);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .5), 0 8px 16px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .5);
 }
 .invite-peek-lamp { width: 44px; height: 48px; flex: 0 0 44px; }
 .invite-peek-lamp svg { width: 100%; height: 100%; display: block; }

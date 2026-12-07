@@ -323,6 +323,16 @@
   function peekTease(text) {
     buildPeek();
     if (!peekEl) return;
+    // Float above whatever sits at the bottom of the screen (the player dock),
+    // so the toast never covers a control that is in use.
+    let lift = 0;
+    $$('.player-dock, .recitation-bar, .focus-bar, .page-actions').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.height || rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+      const visible = window.innerHeight - Math.max(rect.top, 0);
+      if (visible > lift) lift = visible;
+    });
+    peekEl.style.bottom = Math.round(lift + 18) + 'px';
     peekBubble.textContent = text;
     peekEl.classList.add('show');
     clearTimeout(peekTimer);
