@@ -1,7 +1,7 @@
 /* ============================================================
    Mishkat — «اجعله ورد اليوم»
-   A quiet pill that appears beside the ayah the reader is on, and
-   saves that ayah as today's own portion. It only writes the same
+   A quiet toolbar button in the reader: it saves the ayah the reader
+   is on as today's own portion. It only writes the same
    local key the ward page uses; it never touches the Quran data.
    ============================================================ */
 (function () {
@@ -53,63 +53,28 @@
     return SURAH_NAMES[id] || String(id);
   }
 
-  var pill = null;
-  var activeKey = '';
+  var active = null;
 
-  function build() {
-    var old = document.querySelector('.ward-pick');
-    if (old) old.remove();
-    pill = document.createElement('button');
-    pill.type = 'button';
-    pill.className = 'ward-pick';
-    pill.hidden = true;
-    pill.innerHTML = '<svg aria-hidden="true"><use href="#i-book"></use></svg><span>' +
-      T('اجعله ورد اليوم', 'Make it today&#39;s portion') + '</span>';
-    pill.addEventListener('click', save);
-    var host = document.querySelector('.app') || document.body;
-    host.appendChild(pill);
-  }
+  function toolbarButton() { return document.getElementById('ward-ayah-btn'); }
 
-  function hide() { if (pill) { pill.hidden = true; activeKey = ''; } }
-
-  function scan() {
-    // the reader rebuilds its view on every surah change: re-create the pill when it is gone
-    if (!pill || !document.body.contains(pill)) build();
+  function sync() {
+    var btn = toolbarButton();
     var unit = document.querySelector('.ayah-unit.active-ayah');
-    if (!unit) { hide(); return; }
-    var surah = Number(unit.dataset.surah);
-    var ayah = Number(unit.dataset.ayah);
-    if (!surah || !ayah) { hide(); return; }
-    var key = surah + ':' + ayah;
-    if (key !== activeKey) {
-      activeKey = key;
-      pill.dataset.surah = String(surah);
-      pill.dataset.ayah = String(ayah);
-      pill.hidden = false;
+    var ok = false;
+    if (unit) {
+      var surah = Number(unit.dataset.surah);
+      var ayah = Number(unit.dataset.ayah);
+      if (surah && ayah) {
+        active = { surah: surah, ayah: ayah };
+        ok = true;
+      }
     }
-    place(unit);
-  }
-
-  function place(unit) {
-    var r = unit.getBoundingClientRect();
-    if (!r.width && !r.height) { pill.hidden = true; return; }
-    pill.hidden = false;
-    var w = pill.offsetWidth || 168;
-    var h = pill.offsetHeight || 34;
-    // The mushaf's own frame must stay untouched: the pill sits just above the
-    // player dock (or the bottom edge), never on top of the text.
-    var dock = document.querySelector('.player-dock');
-    var floor = window.innerHeight - 12;
-    if (dock) {
-      var d = dock.getBoundingClientRect();
-      if (d.height > 0) floor = Math.min(floor, d.top - 8);
-    }
-    var top = floor - h;
-    if (top < 72) top = 72;
-    var left = window.innerWidth / 2 - w / 2;
-    left = Math.max(10, Math.min(window.innerWidth - w - 10, left));
-    pill.style.left = Math.round(left) + 'px';
-    pill.style.top = Math.round(top) + 'px';
+    if (!btn) return;
+    btn.disabled = !ok;
+    btn.classList.toggle('is-ready', ok);
+    btn.title = ok && active
+      ? T('اجعله ورد اليوم — ' + surahName(active.surah) + ' ' + num(active.ayah), 'Make it today&#39;s portion')
+      : T('اجعله ورد اليوم — اختار آية الأول', 'Make it today&#39;s portion — pick an ayah first');
   }
 
   function toast(message) {
@@ -119,13 +84,6 @@
     el.classList.add('show');
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { el.classList.remove('show'); }, 4200);
-  }
-
-  function save() {
-    var surah = Number(pill.dataset.surah);
-    var ayah = Number(pill.dataset.ayah);
-    if (!surah || !ayah) return;
-    commit(surah, ayah);
   }
 
   function commit(surah, ayah) {
@@ -156,12 +114,11 @@
   }
 
   function init() {
-    build();
     wireMenu();
-    scan();
-    setInterval(scan, 400);
-    window.addEventListener('scroll', scan, { passive: true });
-    window.addEventListener('resize', scan);
+    var btn = toolbarButton();
+    if (btn) btn.addEventListener('click', function () { if (active) commit(active.surah, active.ayah); });
+    sync();
+    setInterval(sync, 500);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -1614,32 +1614,8 @@ body.light-theme .ward-intro p { color: #5c594f; }
 body.light-theme .ward-intro-close { background: rgba(23, 26, 24, .06); color: #5c594f; }
 body.light-theme .ward-intro-actions a { color: #17654b; }
 
-/* the reader's quiet «اجعله ورد اليوم» pill */
-.ward-pick {
-  position: fixed;
-  z-index: 96;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 34px;
-  padding: 0 13px;
-  border: 1px solid rgba(var(--accent-rgb), .4);
-  border-radius: 999px;
-  background: rgba(14, 17, 19, .96);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .5);
-  color: var(--accent-strong);
-  font-family: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  transition: border-color .2s ease, transform .16s ease, opacity .2s ease;
-  animation: ward-pick-in .24s ease both;
-}
-.ward-pick[hidden] { display: none; }
-.ward-pick:hover { border-color: rgba(var(--accent-rgb), .7); }
-.ward-pick:active { transform: scale(.96); }
-.ward-pick svg { width: 14px; height: 14px; }
-body.light-theme .ward-pick { background: rgba(253, 250, 243, .97); border-color: rgba(23, 26, 24, .18); color: #6b5316; box-shadow: 0 12px 26px rgba(40, 34, 20, .2); }
-@keyframes ward-pick-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .ward-pick { animation: none; } }
+/* the reader's quiet «اجعله ورد اليوم» toolbar button */
+.ward-ayah-btn { color: var(--muted); margin-inline-start: 6px; }
+.reader-position { display: flex; align-items: center; gap: 8px; }
+.ward-ayah-btn.is-ready { color: var(--accent-strong); border-color: rgba(var(--accent-rgb), .38); background: rgba(var(--accent-rgb), .08); }
+.ward-ayah-btn:disabled { opacity: .42; cursor: default; }
