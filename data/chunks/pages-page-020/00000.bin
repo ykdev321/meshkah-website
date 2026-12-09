@@ -1,0 +1,488 @@
+{
+  "page": 20,
+  "verses": [
+    {
+      "surah_number": 2,
+      "ayah_number": 127,
+      "words": [
+        {
+          "word_index": 0,
+          "text": "وَإِذْ"
+        },
+        {
+          "word_index": 1,
+          "text": "يَرْفَعُ"
+        },
+        {
+          "word_index": 2,
+          "text": "إِبْرَٰهِـۧمُ"
+        },
+        {
+          "word_index": 3,
+          "text": "ٱلْقَوَاعِدَ"
+        },
+        {
+          "word_index": 4,
+          "text": "مِنَ"
+        },
+        {
+          "word_index": 5,
+          "text": "ٱلْبَيْتِ"
+        },
+        {
+          "word_index": 6,
+          "text": "وَإِسْمَـٰعِيلُ"
+        },
+        {
+          "word_index": 7,
+          "text": "رَبَّنَا"
+        },
+        {
+          "word_index": 8,
+          "text": "تَقَبَّلْ"
+        },
+        {
+          "word_index": 9,
+          "text": "مِنَّآ ۖ"
+        },
+        {
+          "word_index": 10,
+          "text": "إِنَّكَ"
+        },
+        {
+          "word_index": 11,
+          "text": "أَنتَ"
+        },
+        {
+          "word_index": 12,
+          "text": "ٱلسَّمِيعُ"
+        },
+        {
+          "word_index": 13,
+          "text": "ٱلْعَلِيمُ"
+        }
+      ]
+    },
+    {
+      "surah_number": 2,
+      "ayah_number": 128,
+      "words": [
+        {
+          "word_index": 0,
+          "text": "رَبَّنَا"
+        },
+        {
+          "word_index": 1,
+          "text": "وَٱجْعَلْنَا"
+        },
+        {
+          "word_index": 2,
+          "text": "مُسْلِمَيْنِ"
+        },
+        {
+          "word_index": 3,
+          "text": "لَكَ"
+        },
+        {
+          "word_index": 4,
+          "text": "وَمِن"
+        },
+        {
+          "word_index": 5,
+          "text": "ذُرِّيَّتِنَآ"
+        },
+        {
+          "word_index": 6,
+          "text": "أُمَّةًۭ"
+        },
+        {
+          "word_index": 7,
+          "text": "مُّسْلِمَةًۭ"
+        },
+        {
+          "word_index": 8,
+          "text": "لَّكَ"
+        },
+        {
+          "word_index": 9,
+          "text": "وَأَرِنَا"
+        },
+        {
+          "word_index": 10,
+          "text": "مَنَاسِكَنَا"
+        },
+        {
+          "word_index": 11,
+          "text": "وَتُبْ"
+        },
+        {
+          "word_index": 12,
+          "text": "عَلَيْنَآ ۖ"
+        },
+        {
+          "word_index": 13,
+          "text": "إِنَّكَ"
+        },
+        {
+          "word_index": 14,
+          "text": "أَنتَ"
+        },
+        {
+          "word_index": 15,
+          "text": "ٱلتَّوَّابُ"
+        },
+        {
+          "word_index": 16,
+          "text": "ٱلرَّحِيمُ"
+        }
+      ]
+    },
+    {
+      "surah_number": 2,
+      "ayah_number": 129,
+      "words": [
+        {
+          "word_index": 0,
+          "text": "رَبَّنَا"
+        },
+        {
+          "word_index": 1,
+          "text": "وَٱبْعَثْ"
+        },
+        {
+          "word_index": 2,
+          "text": "فِيهِمْ"
+        },
+        {
+          "word_index": 3,
+          "text": "رَسُولًۭا"
+        },
+        {
+          "word_index": 4,
+          "text": "مِّنْهُمْ"
+        },
+        {
+          "word_index": 5,
+          "text": "يَتْلُوا۟"
+        },
+        {
+          "word_index": 6,
+          "text": "عَلَيْهِمْ"
+        },
+        {
+          "word_index": 7,
+          "text": "ءَايَـٰتِكَ"
+        },
+        {
+          "word_index": 8,
+          "text": "وَيُعَلِّمُهُمُ"
+        },
+        {
+          "word_index": 9,
+          "text": "ٱلْكِتَـٰبَ"
+        },
+        {
+          "word_index": 10,
+          "text": "وَٱلْحِكْمَةَ"
+        },
+        {
+          "word_index": 11,
+          "text": "وَيُزَكِّيهِمْ ۚ"
+        },
+        {
+          "word_index": 12,
+          "text": "إِنَّكَ"
+        },
+        {
+          "word_index": 13,
+          "text": "أَنتَ"
+        },
+        {
+          "word_index": 14,
+          "text": "ٱلْعَزِيزُ"
+        },
+        {
+          "word_index": 15,
+          "text": "ٱلْحَكِيمُ"
+        }
+      ]
+    },
+    {
+      "surah_number": 2,
+      "ayah_number": 130,
+      "words": [
+        {
+          "word_index": 0,
+          "text": "وَمَن"
+        },
+        {
+          "word_index": 1,
+          "text": "يَرْغَبُ"
+        },
+        {
+          "word_index": 2,
+          "text": "عَن"
+        },
+        {
+          "word_index": 3,
+          "text": "مِّلَّةِ"
+        },
+        {
+          "word_index": 4,
+          "text": "إِبْرَٰهِـۧمَ"
+        },
+        {
+          "word_index": 5,
+          "text": "إِلَّا"
+        },
+        {
+          "word_index": 6,
+          "text": "مَن"
+        },
+        {
+          "word_index": 7,
+          "text": "سَفِهَ"
+        },
+        {
+          "word_index": 8,
+          "text": "نَفْسَهُۥ ۚ"
+        },
+        {
+          "word_index": 9,
+          "text": "وَلَقَدِ"
+        },
+        {
+          "word_index": 10,
+          "text": "ٱصْطَفَيْنَـٰهُ"
+        },
+        {
+          "word_index": 11,
+          "text": "فِى"
+        },
+        {
+          "word_index": 12,
+          "text": "ٱلدُّنْيَا ۖ"
+        },
+        {
+          "word_index": 13,
+          "text": "وَإِنَّهُۥ"
+        },
+        {
+          "word_index": 14,
+          "text": "فِى"
+        },
+        {
+          "word_index": 15,
+          "text": "ٱلْـَٔاخِرَةِ"
+        },
+        {
+          "word_index": 16,
+          "text": "لَمِنَ"
+        },
+        {
+          "word_index": 17,
+          "text": "ٱلصَّـٰلِحِينَ"
+        }
+      ]
+    },
+    {
+      "surah_number": 2,
+      "ayah_number": 131,
+      "words": [
+        {
+          "word_index": 0,
+          "text": "إِذْ"
+        },
+        {
+          "word_index": 1,
+          "text": "قَالَ"
+        },
+        {
+          "word_index": 2,
+          "text": "لَهُۥ"
+        },
+        {
+          "word_index": 3,
+          "text": "رَبُّهُۥٓ"
+        },
+        {
+          "word_index": 4,
+          "text": "أَسْلِمْ ۖ"
+        },
+        {
+          "word_index": 5,
+          "text": "قَالَ"
+        },
+        {
+          "word_index": 6,
+          "text": "أَسْلَمْتُ"
+        },
+        {
+          "word_index": 7,
+          "text": "لِرَبِّ"
+        },
+        {
+          "word_index": 8,
+          "text": "ٱلْعَـٰلَمِينَ"
+        }
+      ]
+    },
+    {
+      "surah_number": 2,
+      "ayah_number": 132,
+      "words": [
+        {
+          "word_index": 0,
+          "text": "وَوَصَّىٰ"
+        },
+        {
+          "word_index": 1,
+          "text": "بِهَآ"
+        },
+        {
+          "word_index": 2,
+          "text": "إِبْرَٰهِـۧمُ"
+        },
+        {
+          "word_index": 3,
+          "text": "بَنِيهِ"
+        },
+        {
+          "word_index": 4,
+          "text": "وَيَعْقُوبُ"
+        },
+        {
+          "word_index": 5,
+          "text": "يَـٰبَنِىَّ"
+        },
+        {
+          "word_index": 6,
+          "text": "إِنَّ"
+        },
+        {
+          "word_index": 7,
+          "text": "ٱللَّهَ"
+        },
+        {
+          "word_index": 8,
+          "text": "ٱصْطَفَىٰ"
+        },
+        {
+          "word_index": 9,
+          "text": "لَكُمُ"
+        },
+        {
+          "word_index": 10,
+          "text": "ٱلدِّينَ"
+        },
+        {
+          "word_index": 11,
+          "text": "فَلَا"
+        },
+        {
+          "word_index": 12,
+          "text": "تَمُوتُنَّ"
+        },
+        {
+          "word_index": 13,
+          "text": "إِلَّا"
+        },
+        {
+          "word_index": 14,
+          "text": "وَأَنتُم"
+        },
+        {
+          "word_index": 15,
+          "text": "مُّسْلِمُونَ"
+        }
+      ]
+    },
+    {
+      "surah_number": 2,
+      "ayah_number": 133,
+      "words": [
+        {
+          "word_index": 0,
+          "text": "أَمْ"
+        },
+        {
+          "word_index": 1,
+          "text": "كُنتُمْ"
+        },
+        {
+          "word_index": 2,
+          "text": "شُهَدَآءَ"
+        },
+        {
+          "word_index": 3,
+          "text": "إِذْ"
+        },
+        {
+          "word_index": 4,
+          "text": "حَضَرَ"
+        },
+        {
+          "word_index": 5,
+          "text": "يَعْقُوبَ"
+        },
+        {
+          "word_index": 6,
+          "text": "ٱلْمَوْتُ"
+        },
+        {
+          "word_index": 7,
+          "text": "إِذْ"
+        },
+        {
+          "word_index": 8,
+          "text": "قَالَ"
+        },
+        {
+          "word_index": 9,
+          "text": "لِبَنِيهِ"
+        },
+        {
+          "word_index": 10,
+          "text": "مَا"
+        },
+        {
+          "word_index": 11,
+          "text": "تَعْبُدُونَ"
+        },
+        {
+          "word_index": 12,
+          "text": "مِنۢ"
+        },
+        {
+          "word_index": 13,
+          "text": "بَعْدِى"
+        },
+        {
+          "word_index": 14,
+          "text": "قَالُوا۟"
+        },
+        {
+          "word_index": 15,
+          "text": "نَعْبُدُ"
+        },
+        {
+          "word_index": 16,
+          "text": "إِلَـٰهَكَ"
+        },
+        {
+          "word_index": 17,
+          "text": "وَإِلَـٰهَ"
+        },
+        {
+          "word_index": 18,
+          "text": "ءَابَآئِكَ"
+        },
+        {
+          "word_index": 19,
+          "text": "إِبْرَٰهِـۧمَ"
+        },
+        {
+          "word_index": 20,
+          "text": "وَإِسْمَـٰعِيلَ"
+        },
+        {

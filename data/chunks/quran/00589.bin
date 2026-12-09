@@ -1,0 +1,229 @@
+                "en": "And you see the people entering into the religion of Allah in multitudes",
+                "filename": "110.mp3",
+                "path": "/audio/110/002.mp3",
+                "dir": "/audio/110",
+                "size": 38789
+            },
+            {
+                "id": 3,
+                "ar": "فَسَبِّحۡ بِحَمۡدِ رَبِّكَ وَٱسۡتَغۡفِرۡهُۚ إِنَّهُۥ كَانَ تَوَّابَۢا",
+                "en": "Then exalt [Him] with praise of your Lord and ask forgiveness of Him. Indeed, He is ever Accepting of repentance",
+                "filename": "110.mp3",
+                "path": "/audio/110/003.mp3",
+                "dir": "/audio/110",
+                "size": 39834
+            }
+        ]
+    },
+    {
+        "id": 111,
+        "name": "المسد",
+        "name_en": "The Palm Fibre",
+        "name_translation": "Al-Masad",
+        "words": 29,
+        "letters": 81,
+        "type": "مكية",
+        "type_en": "meccan",
+        "ar": "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ (1) مَا أَغْنَى عَنْهُ مَالُهُ وَمَا كَسَبَ (2) سَيَصْلَى نَارًا ذَاتَ لَهَبٍ (3) وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ (4) فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ (5)",
+        "en": "May the hands of Abu Lahab be ruined, and ruined is he (1) His wealth will not avail him or that which he gained (2) He will [enter to] burn in a Fire of [blazing] flame (3) And his wife [as well] - the carrier of firewood (4) Around her neck is a rope of [twisted] fiber (5)",
+        "array": [
+            {
+                "id": 1,
+                "ar": "تَبَّتۡ يَدَآ أَبِي لَهَبٖ وَتَبَّ",
+                "en": "May the hands of Abu Lahab be ruined, and ruined is he",
+                "filename": "111.mp3",
+                "path": "/audio/111/001.mp3",
+                "dir": "/audio/111",
+                "size": 30169
+            },
+            {
+                "id": 2,
+                "ar": "مَآ أَغۡنَىٰ عَنۡهُ مَالُهُۥ وَمَا كَسَبَ",
+                "en": "His wealth will not avail him or that which he gained",
+                "filename": "111.mp3",
+                "path": "/audio/111/002.mp3",
+                "dir": "/audio/111",
+                "size": 27687
+            },
+            {
+                "id": 3,
+                "ar": "سَيَصۡلَىٰ نَارٗا ذَاتَ لَهَبٖ",
+                "en": "He will [enter to] burn in a Fire of [blazing] flame",
+                "filename": "111.mp3",
+                "path": "/audio/111/003.mp3",
+                "dir": "/audio/111",
+                "size": 20504
+            },
+            {
+                "id": 4,
+                "ar": "وَٱمۡرَأَتُهُۥ حَمَّالَةَ ٱلۡحَطَبِ",
+                "en": "And his wife [as well] - the carrier of firewood",
+                "filename": "111.mp3",
+                "path": "/audio/111/004.mp3",
+                "dir": "/audio/111",
+                "size": 24030
+            },
+            {
+                "id": 5,
+                "ar": "فِي جِيدِهَا حَبۡلٞ مِّن مَّسَدِۭ",
+                "en": "Around her neck is a rope of [twisted] fiber",
+                "filename": "111.mp3",
+                "path": "/audio/111/005.mp3",
+                "dir": "/audio/111",
+                "size": 24160
+            }
+        ]
+    },
+    {
+        "id": 112,
+        "name": "الإخلاص",
+        "name_en": "Sincerity",
+        "name_translation": "Al-Ikhlas",
+        "words": 15,
+        "letters": 47,
+        "type": "مكية",
+        "type_en": "meccan",
+        "ar": "قُلْ هُوَ اللَّهُ أَحَدٌ (1) اللَّهُ الصَّمَدُ (2) لَمْ يَلِدْ وَلَمْ يُولَدْ (3) وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ (4)",
+        "en": "Say, \"He is Allah, [who is] One (1) Allah, the Eternal Refuge (2) He neither begets nor is born (3) Nor is there to Him any equivalent (4)",
+        "array": [
+            {
+                "id": 1,
+                "ar": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ",
+                "en": "Say, \"He is Allah, [who is] One",
+                "filename": "112.mp3",
+                "path": "/audio/112/001.mp3",
+                "dir": "/audio/112",
+                "size": 14887
+            },
+            {
+                "id": 2,
+                "ar": "ٱللَّهُ ٱلصَّمَدُ",
+                "en": "Allah, the Eternal Refuge",
+                "filename": "112.mp3",
+                "path": "/audio/112/002.mp3",
+                "dir": "/audio/112",
+                "size": 10577
+            },
+            {
+                "id": 3,
+                "ar": "لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ",
+                "en": "He neither begets nor is born",
+                "filename": "112.mp3",
+                "path": "/audio/112/003.mp3",
+                "dir": "/audio/112",
+                "size": 12536
+            },
+            {
+                "id": 4,
+                "ar": "وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+                "en": "Nor is there to Him any equivalent",
+                "filename": "112.mp3",
+                "path": "/audio/112/004.mp3",
+                "dir": "/audio/112",
+                "size": 17108
+            }
+        ]
+    },
+    {
+        "id": 113,
+        "name": "الفلق",
+        "name_en": "The Dawn",
+        "name_translation": "Al-Falaq",
+        "words": 23,
+        "letters": 71,
+        "type": "مكية",
+        "type_en": "meccan",
+        "ar": "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ (1) مِنْ شَرِّ مَا خَلَقَ (2) وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ (3) وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ (4) وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ (5)",
+        "en": "Say, \"I seek refuge in the Lord of daybreak (1) From the evil of that which He created (2) And from the evil of darkness when it settles (3) And from the evil of the blowers in knots (4) And from the evil of an envier when he envies (5)",
+        "array": [
+            {
+                "id": 1,
+                "ar": "قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ",
+                "en": "Say, \"I seek refuge in the Lord of daybreak",
+                "filename": "113.mp3",
+                "path": "/audio/113/001.mp3",
+                "dir": "/audio/113",
+                "size": 16063
+            },
+            {
+                "id": 2,
+                "ar": "مِن شَرِّ مَا خَلَقَ",
+                "en": "From the evil of that which He created",
+                "filename": "113.mp3",
+                "path": "/audio/113/002.mp3",
+                "dir": "/audio/113",
+                "size": 16846
+            },
+            {
+                "id": 3,
+                "ar": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",
+                "en": "And from the evil of darkness when it settles",
+                "filename": "113.mp3",
+                "path": "/audio/113/003.mp3",
+                "dir": "/audio/113",
+                "size": 24552
+            },
+            {
+                "id": 4,
+                "ar": "وَمِن شَرِّ ٱلنَّفَّـٰثَٰتِ فِي ٱلۡعُقَدِ",
+                "en": "And from the evil of the blowers in knots",
+                "filename": "113.mp3",
+                "path": "/audio/113/004.mp3",
+                "dir": "/audio/113",
+                "size": 27557
+            },
+            {
+                "id": 5,
+                "ar": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+                "en": "And from the evil of an envier when he envies",
+                "filename": "113.mp3",
+                "path": "/audio/113/005.mp3",
+                "dir": "/audio/113",
+                "size": 25206
+            }
+        ]
+    },
+    {
+        "id": 114,
+        "name": "الناس",
+        "name_en": "Mankind",
+        "name_translation": "An-Nas",
+        "words": 20,
+        "letters": 80,
+        "type": "مكية",
+        "type_en": "meccan",
+        "ar": "قُلْ أَعُوذُ بِرَبِّ النَّاسِ (1) مَلِكِ النَّاسِ (2) إِلَهِ النَّاسِ (3) مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ (4) الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ (5) مِنَ الْجِنَّةِ وَالنَّاسِ (6)",
+        "en": "Say, \"I seek refuge in the Lord of mankind (1) The Sovereign of mankind (2) The God of mankind (3) From the evil of the retreating whisperer (4) Who whispers [evil] into the breasts of mankind (5) From among the jinn and mankind (6)",
+        "array": [
+            {
+                "id": 1,
+                "ar": "قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+                "en": "Say, \"I seek refuge in the Lord of mankind",
+                "filename": "114.mp3",
+                "path": "/audio/114/001.mp3",
+                "dir": "/audio/114",
+                "size": 19067
+            },
+            {
+                "id": 2,
+                "ar": "مَلِكِ ٱلنَّاسِ",
+                "en": "The Sovereign of mankind",
+                "filename": "114.mp3",
+                "path": "/audio/114/002.mp3",
+                "dir": "/audio/114",
+                "size": 10577
+            },
+            {
+                "id": 3,
+                "ar": "إِلَٰهِ ٱلنَّاسِ",
+                "en": "The God of mankind",
+                "filename": "114.mp3",
+                "path": "/audio/114/003.mp3",
+                "dir": "/audio/114",
+                "size": 17630
+            },
+            {
+                "id": 4,
+                "ar": "مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ",
+                "en": "From the evil of the retreating whisperer",
+ 

@@ -1,0 +1,222 @@
+/audio/093/005.mp3",
+                "dir": "/audio/093",
+                "size": 23116
+            },
+            {
+                "id": 6,
+                "ar": "أَلَمۡ يَجِدۡكَ يَتِيمٗا فَـَٔاوَىٰ",
+                "en": "Did He not find you an orphan and give [you] refuge",
+                "filename": "093.mp3",
+                "path": "/audio/093/006.mp3",
+                "dir": "/audio/093",
+                "size": 23115
+            },
+            {
+                "id": 7,
+                "ar": "وَوَجَدَكَ ضَآلّٗا فَهَدَىٰ",
+                "en": "And He found you lost and guided [you]",
+                "filename": "093.mp3",
+                "path": "/audio/093/007.mp3",
+                "dir": "/audio/093",
+                "size": 30300
+            },
+            {
+                "id": 8,
+                "ar": "وَوَجَدَكَ عَآئِلٗا فَأَغۡنَىٰ",
+                "en": "And He found you poor and made [you] self-sufficient",
+                "filename": "093.mp3",
+                "path": "/audio/093/008.mp3",
+                "dir": "/audio/093",
+                "size": 26903
+            },
+            {
+                "id": 9,
+                "ar": "فَأَمَّا ٱلۡيَتِيمَ فَلَا تَقۡهَرۡ",
+                "en": "So as for the orphan, do not oppress [him]",
+                "filename": "093.mp3",
+                "path": "/audio/093/009.mp3",
+                "dir": "/audio/093",
+                "size": 21026
+            },
+            {
+                "id": 10,
+                "ar": "وَأَمَّا ٱلسَّآئِلَ فَلَا تَنۡهَرۡ",
+                "en": "And as for the petitioner, do not repel [him]",
+                "filename": "093.mp3",
+                "path": "/audio/093/010.mp3",
+                "dir": "/audio/093",
+                "size": 24553
+            },
+            {
+                "id": 11,
+                "ar": "وَأَمَّا بِنِعۡمَةِ رَبِّكَ فَحَدِّثۡ",
+                "en": "But as for the favor of your Lord, report [it]",
+                "filename": "093.mp3",
+                "path": "/audio/093/011.mp3",
+                "dir": "/audio/093",
+                "size": 24683
+            }
+        ]
+    },
+    {
+        "id": 94,
+        "name": "الشرح",
+        "name_en": "The Consolation",
+        "name_translation": "Ash-Sharh",
+        "words": 27,
+        "letters": 102,
+        "type": "مكية",
+        "type_en": "meccan",
+        "ar": "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ (1) وَوَضَعْنَا عَنْكَ وِزْرَكَ (2) الَّذِي أَنْقَضَ ظَهْرَكَ (3) وَرَفَعْنَا لَكَ ذِكْرَكَ (4) فَإِنَّ مَعَ الْعُسْرِ يُسْرًا (5) إِنَّ مَعَ الْعُسْرِ يُسْرًا (6) فَإِذَا فَرَغْتَ فَانْصَبْ (7) وَإِلَى رَبِّكَ فَارْغَبْ (8)",
+        "en": "Did We not expand for you, [O Muhammad], your breast (1) And We removed from you your burden (2) Which had weighed upon your back (3) And raised high for you your repute (4) For indeed, with hardship [will be] ease (5) Indeed, with hardship [will be] ease (6) So when you have finished [your duties], then stand up [for worship] (7) And to your Lord direct [your] longing (8)",
+        "array": [
+            {
+                "id": 1,
+                "ar": "أَلَمۡ نَشۡرَحۡ لَكَ صَدۡرَكَ",
+                "en": "Did We not expand for you, [O Muhammad], your breast",
+                "filename": "094.mp3",
+                "path": "/audio/094/001.mp3",
+                "dir": "/audio/094",
+                "size": 12928
+            },
+            {
+                "id": 2,
+                "ar": "وَوَضَعۡنَا عَنكَ وِزۡرَكَ",
+                "en": "And We removed from you your burden",
+                "filename": "094.mp3",
+                "path": "/audio/094/002.mp3",
+                "dir": "/audio/094",
+                "size": 14887
+            },
+            {
+                "id": 3,
+                "ar": "ٱلَّذِيٓ أَنقَضَ ظَهۡرَكَ",
+                "en": "Which had weighed upon your back",
+                "filename": "094.mp3",
+                "path": "/audio/094/003.mp3",
+                "dir": "/audio/094",
+                "size": 21941
+            },
+            {
+                "id": 4,
+                "ar": "وَرَفَعۡنَا لَكَ ذِكۡرَكَ",
+                "en": "And raised high for you your repute",
+                "filename": "094.mp3",
+                "path": "/audio/094/004.mp3",
+                "dir": "/audio/094",
+                "size": 14103
+            },
+            {
+                "id": 5,
+                "ar": "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا",
+                "en": "For indeed, with hardship [will be] ease",
+                "filename": "094.mp3",
+                "path": "/audio/094/005.mp3",
+                "dir": "/audio/094",
+                "size": 19197
+            },
+            {
+                "id": 6,
+                "ar": "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا",
+                "en": "Indeed, with hardship [will be] ease",
+                "filename": "094.mp3",
+                "path": "/audio/094/006.mp3",
+                "dir": "/audio/094",
+                "size": 19459
+            },
+            {
+                "id": 7,
+                "ar": "فَإِذَا فَرَغۡتَ فَٱنصَبۡ",
+                "en": "So when you have finished [your duties], then stand up [for worship]",
+                "filename": "094.mp3",
+                "path": "/audio/094/007.mp3",
+                "dir": "/audio/094",
+                "size": 14887
+            },
+            {
+                "id": 8,
+                "ar": "وَإِلَىٰ رَبِّكَ فَٱرۡغَب",
+                "en": "And to your Lord direct [your] longing",
+                "filename": "094.mp3",
+                "path": "/audio/094/008.mp3",
+                "dir": "/audio/094",
+                "size": 12275
+            }
+        ]
+    },
+    {
+        "id": 95,
+        "name": "التين",
+        "name_en": "The Fig",
+        "name_translation": "At-Tin",
+        "words": 34,
+        "letters": 156,
+        "type": "مكية",
+        "type_en": "meccan",
+        "ar": "وَالتِّينِ وَالزَّيْتُونِ (1) وَطُورِ سِينِينَ (2) وَهَذَا الْبَلَدِ الْأَمِينِ (3) لَقَدْ خَلَقْنَا الْإِنْسَانَ فِي أَحْسَنِ تَقْوِيمٍ (4) ثُمَّ رَدَدْنَاهُ أَسْفَلَ سَافِلِينَ (5) إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ (6) فَمَا يُكَذِّبُكَ بَعْدُ بِالدِّينِ (7) أَلَيْسَ اللَّهُ بِأَحْكَمِ الْحَاكِمِينَ (8)",
+        "en": "By the fig and the olive (1) And [by] Mount Sinai (2) And [by] this secure city [Makkah] (3) We have certainly created man in the best of stature (4) Then We return him to the lowest of the low (5) Except for those who believe and do righteous deeds, for they will have a reward uninterrupted (6) So what yet causes you to deny the Recompense (7) Is not Allah the most just of judges (8)",
+        "array": [
+            {
+                "id": 1,
+                "ar": "وَٱلتِّينِ وَٱلزَّيۡتُونِ",
+                "en": "By the fig and the olive",
+                "filename": "095.mp3",
+                "path": "/audio/095/001.mp3",
+                "dir": "/audio/095",
+                "size": 11753
+            },
+            {
+                "id": 2,
+                "ar": "وَطُورِ سِينِينَ",
+                "en": "And [by] Mount Sinai",
+                "filename": "095.mp3",
+                "path": "/audio/095/002.mp3",
+                "dir": "/audio/095",
+                "size": 9140
+            },
+            {
+                "id": 3,
+                "ar": "وَهَٰذَا ٱلۡبَلَدِ ٱلۡأَمِينِ",
+                "en": "And [by] this secure city [Makkah]",
+                "filename": "095.mp3",
+                "path": "/audio/095/003.mp3",
+                "dir": "/audio/095",
+                "size": 21679
+            },
+            {
+                "id": 4,
+                "ar": "لَقَدۡ خَلَقۡنَا ٱلۡإِنسَٰنَ فِيٓ أَحۡسَنِ تَقۡوِيمٖ",
+                "en": "We have certainly created man in the best of stature",
+                "filename": "095.mp3",
+                "path": "/audio/095/004.mp3",
+                "dir": "/audio/095",
+                "size": 38397
+            },
+            {
+                "id": 5,
+                "ar": "ثُمَّ رَدَدۡنَٰهُ أَسۡفَلَ سَٰفِلِينَ",
+                "en": "Then We return him to the lowest of the low",
+                "filename": "095.mp3",
+                "path": "/audio/095/005.mp3",
+                "dir": "/audio/095",
+                "size": 33826
+            },
+            {
+                "id": 6,
+                "ar": "إِلَّا ٱلَّذِينَ ءَامَنُواْ وَعَمِلُواْ ٱلصَّـٰلِحَٰتِ فَلَهُمۡ أَجۡرٌ غَيۡرُ مَمۡنُونٖ",
+                "en": "Except for those who believe and do righteous deeds, for they will have a reward uninterrupted",
+                "filename": "095.mp3",
+                "path": "/audio/095/006.mp3",
+                "dir": "/audio/095",
+                "size": 48063
+            },
+            {
+                "id": 7,
+                "ar": "فَمَا يُكَذِّبُكَ بَعۡدُ بِٱلدِّينِ",
+                "en": "So what yet causes you to deny the Recompense",
+                "filename": "095.mp3",
+                "path": "/audio/095/007.mp3",
+                "dir": "/audio/095",
+                "size": 24422
+            },
+        

@@ -71,11 +71,7 @@
     $('#hadith-list').innerHTML = '<p class="dashboard-note">يتم تحميل نصوص المجموعة…</p>';
     $('#hadith-text').textContent = 'جارٍ تجهيز نصوص الكتاب المختار.';
     const localPath = `data/hadith/${config.file}`;
-    const remoteUrls = [
-      `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${config.edition}.min.json`,
-      `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${config.edition}.json`,
-      `https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/${config.edition}.min.json`
-    ];
+    const remoteUrls = []; // hadith texts are hosted with the site (data/hadith) and pinned by SHA-256
     let data = null;
     try {
       const localResponse = await fetch(localPath, { cache: 'default' });
