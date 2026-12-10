@@ -570,9 +570,7 @@
   async function loadOfficialPageMap() {
     const cacheKey = 'mishkat.madinah-pages.v2';
     const urls = [
-      './data/verse-to-page.json',
-      'https://cdn.jsdelivr.net/gh/ouryhamdalaye/madinah-mushaf-json@main/pages/verse-to-page.json',
-      'https://raw.githubusercontent.com/ouryhamdalaye/madinah-mushaf-json/main/pages/verse-to-page.json'
+      './data/verse-to-page.json'
     ];
     try {
       let data = readStorage(cacheKey, null);
@@ -606,9 +604,7 @@
     if (state.pageLayouts.has(page)) return state.pageLayouts.get(page);
     const pad = String(page).padStart(3, '0');
     const urls = [
-      `./data/pages/page-${pad}.json`,
-      `https://cdn.jsdelivr.net/gh/ouryhamdalaye/madinah-mushaf-json@main/pages/page-${pad}.json`,
-      `https://raw.githubusercontent.com/ouryhamdalaye/madinah-mushaf-json/main/pages/page-${pad}.json`
+      `./data/pages/page-${pad}.json`
     ];
     const request = (async () => {
       const cacheKey = `mishkat-mushaf-layout-v3`;
@@ -695,7 +691,6 @@
   // are skipped, so a resumed download never fetches them twice.
   async function cacheOfflineMushafPage(cache, page) {
     const key = `./data/pages/page-${String(page).padStart(3, '0')}.json`;
-    const fallback = `https://raw.githubusercontent.com/ouryhamdalaye/madinah-mushaf-json/main/pages/page-${String(page).padStart(3, '0')}.json`;
     try {
       const cached = await cache.match(key);
       if (cached) {
@@ -703,7 +698,7 @@
         if (saved?.page === page && Array.isArray(saved.lines) && Array.isArray(saved.verses)) return true;
       }
       let lastError = null;
-      for (const url of [key, fallback]) {
+      for (const url of [key]) {
         try {
           const response = await fetch(url, { mode: 'cors', cache: 'no-cache' });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -2462,11 +2457,7 @@
     $('#hadith-list').innerHTML = '<p class="dashboard-note">يتم تحميل نصوص المجموعة…</p>';
     $('#hadith-text').textContent = 'جارٍ تجهيز نصوص الكتاب المختار.';
     const localPath = `data/hadith/${config.file}`;
-    const remoteUrls = [
-      `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${config.edition}.min.json`,
-      `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${config.edition}.json`,
-      `https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/${config.edition}.min.json`
-    ];
+    const remoteUrls = []; // hadith texts are hosted with the site (data/hadith) and pinned by SHA-256
     let data = null;
     try {
       const localResponse = await fetch(localPath, { cache: 'default' });

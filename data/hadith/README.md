@@ -20,4 +20,9 @@ bash tools/download-hadith-collections.sh bukhari muslim
 bash tools/download-hadith-collections.sh --all
 ```
 
-The files are minified JSON, loaded one collection at a time, and are kept in Cache Storage where supported. On this build host the external DNS lookup failed, so the JSON corpus itself could not be pre-bundled here; the website has a remote fallback and the downloader is included so the complete texts can be added before deployment.
+The files are minified JSON, loaded one collection at a time, and are kept in Cache Storage where supported. The downloader above is what puts them here.
+
+
+## Update (v8.7)
+
+All seven Arabic editions are now bundled in this folder as byte-exact copies of the `fawazahmed0/hadith-api@1` files (see `data/integrity/manifest.json` for each SHA-256). The site no longer fetches them from external mirrors.

@@ -7,6 +7,8 @@ node --check assets/about.js
 node --check assets/hadith.js
 node --check assets/tafsir.js
 node --check assets/audio-continuity.js
+node --check assets/pinned-data.js
+python3 tools/build-integrity.py --check
 node --check service-worker.js
 bash -n tools/download-hadith-collections.sh
 bash -n tools/download-nawawi40.sh
@@ -79,7 +81,8 @@ assert 'ward.html' in (root/'index.html').read_text(encoding='utf-8')
 assert 'hadith.html' in (root/'index.html').read_text(encoding='utf-8') and 'tafsir.html' in (root/'index.html').read_text(encoding='utf-8')
 assert 'privacy.html' in (root/'service-worker.js').read_text(encoding='utf-8')
 sw = (root/'service-worker.js').read_text(encoding='utf-8')
-assert 'mishkat-app-v8-6-17-ward' in sw
+assert 'mishkat-app-v8-7-0-pinned' in sw
+assert "'./assets/pinned-data.js'" in sw
 # The invite sheet ships its own module, QR encoder and stylesheet; the shell
 # cache must list all three or returning visitors would get a broken sheet.
 for asset in ('./assets/qr.js', './assets/invite.js', './assets/invite.css'):
@@ -145,7 +148,7 @@ sw = (root/'service-worker.js').read_text(encoding='utf-8')
 assert "'./player.html'" in sw and "'./privacy.html'" in sw
 assert "'./hadith.html'" in sw and "'./tafsir.html'" in sw and "'./assets/hadith.js'" in sw and "'./assets/tafsir.js'" in sw
 assert "'./data/hadith/ara-nawawi.min.json'" in sw
-assert 'data/pages/' in sw and 'TAFSIR_CACHE' in sw and 'HADITH_CACHE' in sw
+assert 'PINNED_CACHE' in sw and 'MANIFEST_SHA256' in sw and 'pages' in sw
 css = (root/'assets/styles.css').read_text(encoding='utf-8')
 assert '.home-dashboard{display:grid;grid-template-columns:minmax(270px,.82fr) minmax(0,1.55fr)' in css
 assert 'body.player-standalone .player-studio-grid' in css

@@ -72,9 +72,7 @@
     const pad = String(page).padStart(3, '0');
     const localUrl = `./data/pages/page-${pad}.json`;
     const urls = [
-      localUrl,
-      `https://cdn.jsdelivr.net/gh/ouryhamdalaye/madinah-mushaf-json@main/pages/page-${pad}.json`,
-      `https://raw.githubusercontent.com/ouryhamdalaye/madinah-mushaf-json/main/pages/page-${pad}.json`
+      localUrl
     ];
     const request = (async () => {
       let cache = null;
