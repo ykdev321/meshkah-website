@@ -25,6 +25,7 @@ def protected_files():
     out += sorted((DATA / 'tafsir').glob('*.json'))
     out += sorted((DATA / 'hadith').glob('ara-*.min.json'))
     out += [DATA / 'hadith' / 'nawawi40.json']
+    out += sorted((DATA / 'translations').glob('*/*.json'))
     return [p for p in out if p.exists()]
 
 def file_id(rel):
