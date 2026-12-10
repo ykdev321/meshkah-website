@@ -5,12 +5,12 @@ Protected text = Quran text, mushaf page layouts (Quran words), tafsir, hadith.
 This script only READS those files. It writes:
   data/integrity/manifest.json   file -> {size, sha256}   (its own sha256 is pinned in service-worker.js)
   data/integrity/chunks.json     file -> chunk list with a sha256 per chunk
-  data/chunks/<id>/<n>.bin       exact byte slices of each protected file (default 10240 bytes)
+  data/chunks/<id>/<n>.bin       exact byte slices of each protected file (default 1 MB)
 
-Why chunk files: Cloudflare Pages ignores HTTP Range requests, so a ~10 KB slice
+Why chunk files: Cloudflare Pages ignores HTTP Range requests, so a ~1 MB slice
 can only be fetched if it exists as its own static file.
 
-Usage: python3 tools/build-integrity.py [--chunk-bytes 10240] [--check]
+Usage: python3 tools/build-integrity.py [--chunk-bytes 1048576] [--check]
   --check  rebuild in memory and fail if the committed outputs differ (no writes).
 """
 import argparse, hashlib, json, math, re, shutil, sys
@@ -40,7 +40,7 @@ def canon(obj):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--chunk-bytes', type=int, default=10240)
+    ap.add_argument('--chunk-bytes', type=int, default=1048576)
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     cb = a.chunk_bytes

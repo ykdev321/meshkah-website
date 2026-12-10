@@ -3,7 +3,7 @@
 // The manifest itself is pinned by MANIFEST_SHA256 below (written by tools/build-integrity.py).
 const CACHE_NAME = 'mishkat-app-v8-7-0-pinned';
 const PINNED_CACHE = 'mishkat-pinned-v1';
-const MANIFEST_SHA256 = '41f2c19670105c2db881f422e68026debbced667a76d10c88709c26e8a29fba8';
+const MANIFEST_SHA256 = '4a7583d9efd8f649dd7b07e7140d4e382487cac4210dab050aac82b095ea597e';
 const MANIFEST_PATH = 'data/integrity/manifest.json';
 const APP_FILES = [
   './','./index.html','./player.html','./about.html','./privacy.html','./hadith.html','./tafsir.html','./assets/styles.css','./assets/app.js','./assets/i18n.js','./assets/i18n.css','./assets/i18n-names.js','./assets/i18n-dict-ui.js','./assets/i18n-dict-dyn.js','./assets/i18n-dict-surah.js','./assets/audio-continuity.js','./assets/about.js','./assets/hadith.js','./assets/tafsir.js','./assets/pinned-data.js','./assets/lite-detect.js','./assets/qr.js','./assets/invite.js','./assets/invite.css','./assets/ward.js','./assets/ward-intro.js','./assets/ward-pick.js','./assets/ward.css','./ward.html',

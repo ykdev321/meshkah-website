@@ -20,7 +20,7 @@ bash tools/download-hadith-collections.sh bukhari muslim
 bash tools/download-hadith-collections.sh --all
 ```
 
-The files are minified JSON, loaded one collection at a time, and are kept in Cache Storage where supported. On this build host the external DNS lookup failed, so the JSON corpus itself could not be pre-bundled here; the website has a remote fallback and the downloader is included so the complete texts can be added before deployment.
+The files are minified JSON, loaded one collection at a time, and are kept in Cache Storage where supported. The downloader above is what puts them here.
 
 
 ## Update (v8.7)

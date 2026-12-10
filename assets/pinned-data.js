@@ -3,7 +3,7 @@
  * The Quran text, mushaf page layouts, tafsir and hadith are static files that never change.
  * The service worker already pins any of them the first time it is read (after a SHA-256 check).
  * This module also fills the rest of the permanent cache in the background, in very small
- * pieces: ONE chunk (about 10 KB, see data/chunks/) every 30 minutes while the site is open.
+ * pieces: about 1 MB every 10 minutes while the site is open (data/chunks/ holds 1 MB slices).
  *
  * Progress is saved in IndexedDB after every chunk, in the same transaction as the chunk itself.
  * If the page is closed in the middle of a download, nothing half-written is kept and the next
@@ -16,8 +16,9 @@
   'use strict';
 
   const CONFIG = Object.freeze({
-    intervalMinutes: 30,     // wait between two chunks
-    chunksPerTick: 1,        // chunks fetched each time (chunk size = data/chunks, built by tools/build-integrity.py)
+    intervalMinutes: 10,     // wait between two ticks (user's choice: 1 MB every 10 minutes)
+    bytesPerTick: 1048576,   // how much text one tick may download (1 MB); small files share a tick
+    maxChunksPerTick: 200,   // safety cap on how many chunk requests one tick may make
     startDelayMs: 8000,      // wait after page load before the first check
     checkEveryMs: 60000,     // how often an open page checks whether the next chunk is due
     // Fill order: first the Quran text, then the page layouts, then hadith, then tafsir.
@@ -171,34 +172,39 @@
         const now = Date.now();
         const due = force || !last || last > now + 3600000 || now - last >= CONFIG.intervalMinutes * 60000;
         if (!due) return { skipped: 'not-due', nextDueAt: last + CONFIG.intervalMinutes * 60000 };
-        // 3) Pick the first file that is not pinned yet.
-        let target = null;
+        // 3) Fill this tick's byte budget, moving on to the next file whenever one is finished.
+        const pending = [];
         for (const path of orderedPaths(chunks)) {
           const entry = chunks.files[path];
           if (manifest.files[path]?.sha256 !== entry.sha256) continue;
           if (await isPinned(cache, path, entry)) continue;
-          target = path; break;
+          pending.push(path);
         }
-        if (!target) return { done: true };
-        const entry = chunks.files[target];
-        let row = await dbGet('progress', target);
-        if (!row || row.sha256 !== entry.sha256 || row.next > entry.chunks.length) row = { path: target, sha256: entry.sha256, next: 0 };
-        let fetched = 0;
-        for (let n = 0; n < CONFIG.chunksPerTick && row.next < entry.chunks.length; n++) {
-          const index = row.next;
-          const buf = await fetchChunk(target, entry, index, chunkBytes);
-          const savedAt = Date.now();
-          const nextRow = { path: target, sha256: entry.sha256, next: index + 1 };
-          // One transaction: the chunk and the progress pointer are saved together or not at all.
-          await dbTx(['progress', 'chunks', 'meta'], (progress, store, meta) => {
-            store.put(buf, `${target}#${index}`);
-            progress.put(nextRow);
-            meta.put(savedAt, 'lastChunkAt');
-          });
-          row = nextRow; fetched += buf.byteLength;
+        if (!pending.length) return { done: true };
+        const budget = CONFIG.bytesPerTick;
+        let fetched = 0, filesDone = 0, requests = 0, lastTarget = null, lastRow = null, lastOf = 0;
+        for (const target of pending) {
+          if (fetched >= budget || requests >= CONFIG.maxChunksPerTick) break;
+          const entry = chunks.files[target];
+          let row = await dbGet('progress', target);
+          if (!row || row.sha256 !== entry.sha256 || row.next > entry.chunks.length) row = { path: target, sha256: entry.sha256, next: 0 };
+          while (row.next < entry.chunks.length && fetched < budget && requests < CONFIG.maxChunksPerTick) {
+            const index = row.next;
+            const buf = await fetchChunk(target, entry, index, chunkBytes);
+            const savedAt = Date.now();
+            const nextRow = { path: target, sha256: entry.sha256, next: index + 1 };
+            // One transaction: the chunk and the progress pointer are saved together or not at all.
+            await dbTx(['progress', 'chunks', 'meta'], (progress, store, meta) => {
+              store.put(buf, `${target}#${index}`);
+              progress.put(nextRow);
+              meta.put(savedAt, 'lastChunkAt');
+            });
+            row = nextRow; fetched += buf.byteLength; requests++; lastTarget = target;
+          }
+          lastTarget = target; lastRow = row; lastOf = entry.chunks.length;
+          if (row.next >= entry.chunks.length && await finalize(cache, target, entry)) filesDone++;
         }
-        if (row.next >= entry.chunks.length) await finalize(cache, target, entry);
-        return { path: target, chunk: row.next, of: entry.chunks.length, bytes: fetched };
+        return { bytes: fetched, filesDone, pendingBefore: pending.length, path: lastTarget, chunk: lastRow ? lastRow.next : 0, of: lastOf };
       };
       if (navigator.locks?.request) {
         const out = await navigator.locks.request('mishkat-pinned-tick', { ifAvailable: true }, lock => lock ? work() : { skipped: 'other-tab' });
@@ -211,29 +217,41 @@
     } finally { running = false; }
   }
 
+  async function persistenceState() {
+    try { return Boolean(await navigator.storage?.persisted?.()); } catch (_) { return false; }
+  }
+
   async function status() {
     const { manifest, chunks } = await loadDocs();
     const cache = await caches.open(PINNED_CACHE);
-    let pinnedFiles = 0, pinnedBytes = 0, totalBytes = 0, remainingChunks = 0;
+    let pinnedFiles = 0, pinnedBytes = 0, totalBytes = 0, remainingChunks = 0, remainingBytes = 0;
     const progress = new Map((await dbAll('progress')).map(r => [r.path, r]));
     for (const path of Object.keys(chunks.files)) {
       const entry = chunks.files[path];
       totalBytes += entry.size;
       if (await isPinned(cache, path, entry)) { pinnedFiles++; pinnedBytes += entry.size; }
-      else remainingChunks += entry.chunks.length - Math.min(entry.chunks.length, progress.get(path)?.next || 0);
+      else {
+        remainingChunks += entry.chunks.length - Math.min(entry.chunks.length, progress.get(path)?.next || 0);
+        const saved = Math.min(entry.chunks.length, progress.get(path)?.next || 0) * chunks.chunkBytes;
+        remainingBytes += Math.max(0, entry.size - saved);
+      }
     }
     const last = Number(await dbGet('meta', 'lastChunkAt')) || 0;
     return {
       files: Object.keys(chunks.files).length, pinnedFiles, pinnedBytes, totalBytes,
-      remainingChunks, intervalMinutes: CONFIG.intervalMinutes, chunksPerTick: CONFIG.chunksPerTick,
-      etaDays: Math.round(remainingChunks / CONFIG.chunksPerTick * CONFIG.intervalMinutes / 1440 * 10) / 10,
-      lastChunkAt: last, nextDueAt: last ? last + CONFIG.intervalMinutes * 60000 : 0
+      remainingChunks, remainingBytes, intervalMinutes: CONFIG.intervalMinutes, bytesPerTick: CONFIG.bytesPerTick,
+      etaDays: Math.round(remainingBytes / CONFIG.bytesPerTick * CONFIG.intervalMinutes / 1440 * 10) / 10,
+      lastChunkAt: last, nextDueAt: last ? last + CONFIG.intervalMinutes * 60000 : 0,
+      persisted: await persistenceState()
     };
   }
 
   window.MishkatPinned = Object.freeze({ tick, status, config: CONFIG });
 
   function start() {
+    // Ask the browser to keep this cache and not evict it. Best effort: the browser may refuse,
+    // and the visitor can still clear site data at any time.
+    navigator.storage?.persist?.().then(ok => log('persistent storage', ok ? 'granted' : 'not granted')).catch(() => {});
     const run = () => { if (navigator.serviceWorker.controller) tick(); };
     setTimeout(() => {
       navigator.serviceWorker.ready.then(run).catch(() => {});
