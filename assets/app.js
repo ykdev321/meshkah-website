@@ -1327,7 +1327,15 @@
     if (state.translationTexts.has(key) || state.translationPending.has(key) || state.translationFailed.has(key)) return;
     state.translationPending.add(key);
     try {
-      const response = await fetch(`${TRANSLATION_TEXT_API}/${Number(surahId)}/${lang.text}`);
+      // The translation texts are stored with the site (data/translations) and pinned by SHA-256.
+      // The public API is only the fallback when a local file is missing.
+      const localUrl = `data/translations/${lang.text}/${String(Number(surahId)).padStart(3, '0')}.json`;
+      let response = null;
+      try {
+        const local = await fetch(localUrl, { cache: 'default' });
+        if (local.ok) response = local;
+      } catch (_) { /* not cached yet and offline: fall through to the API */ }
+      if (!response) response = await fetch(`${TRANSLATION_TEXT_API}/${Number(surahId)}/${lang.text}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       const ayahs = payload?.data?.ayahs;

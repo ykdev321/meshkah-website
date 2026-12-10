@@ -22,7 +22,7 @@
     startDelayMs: 8000,      // wait after page load before the first check
     checkEveryMs: 60000,     // how often an open page checks whether the next chunk is due
     // Fill order: first the Quran text, then the page layouts, then hadith, then tafsir.
-    order: [/^data\/quran\.json$/, /^data\/verse-to-page\.json$/, /^data\/pages\//, /^data\/hadith\//, /^data\/tafsir\//]
+    order: [/^data\/quran\.json$/, /^data\/verse-to-page\.json$/, /^data\/pages\//, /^data\/hadith\//, /^data\/translations\//, /^data\/tafsir\//]
   });
 
   const PINNED_CACHE = 'mishkat-pinned-v1';
