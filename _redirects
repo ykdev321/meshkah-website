@@ -1,0 +1,12 @@
+# Files that belong to development, not to visitors. Cloudflare Pages applies
+# these redirects before serving static assets, so the published site keeps only
+# what the app actually uses. The repository itself stays public and unchanged.
+/verify.sh /404.html 302
+/start.sh /404.html 302
+/README.md /404.html 302
+/README-tafser.md /404.html 302
+/_headers /404.html 302
+/tools/* /404.html 302
+/docs/* /404.html 302
+/data/audio-catalog.source.json /404.html 302
+/data/hadith/README.* /404.html 302

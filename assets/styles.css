@@ -1665,3 +1665,8 @@ body.light-theme .offline-bar {
 @media (max-width: 620px) {
   .offline-bar { height: 22px; font-size: 10px; padding: 0 10px; }
 }
+
+/* Browsers without aspect-ratio (Chrome < 88, Safari < 15): keep the glow roughly square. */
+@supports not (aspect-ratio: 1) {
+  .hero-aura { height: min(360px, 82vw); }
+}

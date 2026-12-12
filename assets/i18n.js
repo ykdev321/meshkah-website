@@ -192,6 +192,19 @@
     }
   }
 
+  // Browsers without :has() (Chrome < 105, Safari < 15.4, Firefox < 121) get the
+  // same arrow flip through this class; the CSS rule is gated on .lang-en.
+  function markArrows(root) {
+    if (!root || !root.querySelectorAll) return;
+    const uses = root.querySelectorAll('svg > use');
+    for (const use of uses) {
+      const href = use.getAttribute('href') || use.getAttribute('xlink:href') || '';
+      if (href !== '#i-arrow') continue;
+      const svg = use.parentElement;
+      if (svg && svg.tagName.toLowerCase() === 'svg' && !svg.classList.contains('mirror-icon')) svg.classList.add('flip-arrow');
+    }
+  }
+
   function setup() {
     const html = document.documentElement;
     html.setAttribute('lang', 'en');
@@ -201,11 +214,12 @@
     addToggle();
     walk(document.body);
     walk(document.head);
+    markArrows(document.body);
     const mo = new MutationObserver(list => {
       mo.disconnect();
       try {
         for (const m of list) {
-          if (m.type === 'childList') m.addedNodes.forEach(walk);
+          if (m.type === 'childList') m.addedNodes.forEach(node => { walk(node); markArrows(node); });
           else if (m.type === 'characterData') doText(m.target);
           else if (m.type === 'attributes') doAttrs(m.target);
         }

@@ -36,11 +36,17 @@
 /data/translated-reciters/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-# Safe security headers. No Content-Security-Policy on purpose: the pages use
-# inline bootstrap scripts (Lite Mode detection, structured data), so a CSP
-# would need unsafe-inline or a full refactor and is left out deliberately.
+# Safe security headers. The Content-Security-Policy lists the three inline
+# scripts of the site by hash (Lite Mode bootstrap, the surah-page read/listen
+# handler, and the update page). Editing any of them needs a fresh hash:
+#   python3 tools/csp-hashes.py
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-8osWUY+kAWSdhDdZo8k0Iuszrs0Y6h+ykUqIXc94R50=' 'sha256-LuFYbrTzP5DPtBGg+uaHD0jOYjJgNCKLIZiKeaXaxx4=' 'sha256-twz3IpXkNzDBK4ih9IEcaSiGvpxbMpdQf8iJG/JJlWI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://cdn.islamic.network https://*.mp3quran.net https://audio-cdn.tarteel.ai; connect-src 'self' https://cdn.islamic.network https://*.mp3quran.net https://audio-cdn.tarteel.ai; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'

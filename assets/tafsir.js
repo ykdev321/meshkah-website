@@ -39,7 +39,7 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* private mode */ }
   }
   function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    return String(((v1) => v1 != null ? v1 : '')(value)).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
   function toArabicDigits(value) {
     return String(value).replace(/[0-9]/g, digit => ARABIC_DIGITS[Number(digit)]);
@@ -47,7 +47,7 @@
   function getSurah(id) { return state.quran.find(surah => Number(surah.id) === Number(id)); }
   function getVerse(surahId, ayahId) {
     const surah = getSurah(surahId);
-    return surah?.array?.find(verse => Number(verse.id) === Number(ayahId));
+    return ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.find(verse => Number(verse.id) === Number(ayahId)))(v1.array))(surah);
   }
   function showToast(message) {
     const toast = $('#toast');
@@ -82,7 +82,7 @@
           const cached = await cache.match(localUrl);
           if (cached) {
             const data = await cached.json();
-            if (data?.page === page && Array.isArray(data.lines) && Array.isArray(data.verses)) return data;
+            if (((v1) => v1 == null ? undefined : v1.page)(data) === page && Array.isArray(data.lines) && Array.isArray(data.verses)) return data;
           }
         } catch (_) { /* fall through to the network */ }
       }
@@ -92,7 +92,7 @@
           const response = await fetch(url, { mode: 'cors', cache: 'force-cache' });
           if (!response.ok) throw new Error(`تعذر تحميل صفحة المصحف ${page} (${response.status}).`);
           const data = await response.clone().json();
-          if (data?.page !== page || !Array.isArray(data.lines) || !Array.isArray(data.verses)) throw new Error('بنية بيانات الصفحة غير صحيحة.');
+          if (((v1) => v1 == null ? undefined : v1.page)(data) !== page || !Array.isArray(data.lines) || !Array.isArray(data.verses)) throw new Error('بنية بيانات الصفحة غير صحيحة.');
           // Keep viewed pages in the shared offline bucket, like the main reader does.
           try { if (cache) await cache.put(url, response.clone()); } catch (_) { /* Cache storage is optional. */ }
           return data;
@@ -117,9 +117,9 @@
   }
 
   function firstPageToken(pageData) {
-    if (!pageData?.lines) return null;
+    if (!((v1) => v1 == null ? undefined : v1.lines)(pageData)) return null;
     for (const line of pageData.lines) {
-      if (line.type === 'ayah-line' && line.tokens?.length) return line.tokens[0];
+      if (line.type === 'ayah-line' && ((v1) => v1 == null ? undefined : v1.length)(line.tokens)) return line.tokens[0];
     }
     return null;
   }
@@ -132,14 +132,14 @@
       (verse.words || []).forEach(word => wordLookup.set(`${key}:${word.word_index}`, word.text));
     });
     const flatLines = (pageData.lines || []).map(line => line.type === 'ayah-line' ? (line.tokens || []) : []);
-    const lastPageToken = [...flatLines].reverse().find(tokens => tokens.length)?.slice(-1)[0] || null;
+    const lastPageToken = ((v1) => v1 == null ? undefined : v1.slice(-1)[0])([...flatLines].reverse().find(tokens => tokens.length)) || null;
     const nextPageFirst = firstPageToken(nextPageData);
     const lastCanClose = Number(pageData.page) === 604 || Boolean(nextPageFirst);
     const html = (pageData.lines || []).map((line, lineIndex) => {
       if (line.type === 'surah-header') {
         const nextTokens = flatLines.slice(lineIndex + 1).find(tokens => tokens.length);
-        const firstToken = nextTokens?.[0];
-        const sid = firstToken?.s;
+        const firstToken = ((v1) => v1 == null ? undefined : v1[0])(nextTokens);
+        const sid = ((v1) => v1 == null ? undefined : v1.s)(firstToken);
         const basmala = firstToken && Number(firstToken.a) === 1 && Number(sid) !== 1 && Number(sid) !== 9
           ? '<div class="mushaf-basmala-line">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' : '';
         return `<div class="mushaf-surah-title-row"><span>${escapeHTML(line.text || '')}</span></div>${basmala}`;
@@ -152,7 +152,7 @@
         if (typeof text !== 'string' || !text) {
           if (!localWordFallback.has(key)) {
             const localVerse = getVerse(token.s, token.a);
-            localWordFallback.set(key, String(localVerse?.ar || '').trim().split(/\s+/).filter(Boolean));
+            localWordFallback.set(key, String(((v1) => v1 == null ? undefined : v1.ar)(localVerse) || '').trim().split(/\s+/).filter(Boolean));
           }
           text = localWordFallback.get(key)[Number(token.w)] || '';
         }
@@ -160,7 +160,7 @@
         let nextToken = tokens[tokenIndex + 1] || null;
         if (!nextToken) {
           const later = flatLines.slice(lineIndex + 1).find(items => items.length);
-          nextToken = later?.[0] || (lastCanClose && token === lastPageToken ? (nextPageFirst || null) : null);
+          nextToken = ((v1) => v1 == null ? undefined : v1[0])(later) || (lastCanClose && token === lastPageToken ? (nextPageFirst || null) : null);
         }
         const closesAyah = Boolean(nextToken && `${nextToken.s}:${nextToken.a}` !== key) || (!nextToken && Number(pageData.page) === 604 && token === lastPageToken);
         const word = `<span class="ayah-unit" data-surah="${token.s}" data-ayah="${token.a}"><span class="quran-word" data-surah="${token.s}" data-ayah="${token.a}">${escapeHTML(text)}</span></span>`;
@@ -175,7 +175,7 @@
   function pageVerses(pageData) {
     const seen = new Set();
     const list = [];
-    for (const verse of pageData?.verses || []) {
+    for (const verse of ((v1) => v1 == null ? undefined : v1.verses)(pageData) || []) {
       const key = `${verse.surah_number}:${verse.ayah_number}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -186,8 +186,8 @@
 
   function tafsirForVerse(surahId, ayahId) {
     const surahTafsir = state.tafsirCache.get(Number(surahId));
-    const entry = surahTafsir?.ayahs?.find(item => Number(item.ayah_number) === Number(ayahId));
-    const text = entry?.tafsir?.find(item => item.type === state.source)?.text || '';
+    const entry = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.find(item => Number(item.ayah_number) === Number(ayahId)))(v1.ayahs))(surahTafsir);
+    const text = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : ((v3) => v3 == null ? undefined : v3.text)(v2.find(item => item.type === state.source)))(v1.tafsir))(entry) || '';
     return text.trim();
   }
 
@@ -205,8 +205,8 @@
       const verse = getVerse(s, a);
       const tafsir = tafsirForVerse(s, a) || 'لا يتوفر نص مستقل لهذا الموضع في ملف المصدر؛ قد يكون الشرح متصلاً بالآية السابقة.';
       return `<article class="tafsir-entry" data-surah="${s}" data-ayah="${a}" id="tafsir-entry-${s}-${a}">
-        <header><span class="tafsir-entry-ref">سورة ${escapeHTML(surah?.name || '')} · الآية ${toArabicDigits(a)}</span><span class="tafsir-entry-source">${escapeHTML(state.source)}</span></header>
-        <p class="entry-verse" lang="ar" dir="rtl">${escapeHTML(verse?.ar || '')}</p>
+        <header><span class="tafsir-entry-ref">سورة ${escapeHTML(((v1) => v1 == null ? undefined : v1.name)(surah) || '')} · الآية ${toArabicDigits(a)}</span><span class="tafsir-entry-source">${escapeHTML(state.source)}</span></header>
+        <p class="entry-verse" lang="ar" dir="rtl">${escapeHTML(((v1) => v1 == null ? undefined : v1.ar)(verse) || '')}</p>
         <p class="entry-tafsir">${escapeHTML(tafsir)}</p>
       </article>`;
     }).join('');
@@ -341,7 +341,7 @@
     state.fontSize = Number(readStorage(FONT_KEY, DEFAULT_QURAN_FONT_SIZE)) || DEFAULT_QURAN_FONT_SIZE;
     applyFontSize(state.fontSize, false);
     const topbar = $('#topbar');
-    const onScroll = () => topbar?.classList.toggle('scrolled', window.scrollY > 12);
+    const onScroll = () => ((v1) => v1 == null ? undefined : v1.classList.toggle('scrolled', window.scrollY > 12))(topbar);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 

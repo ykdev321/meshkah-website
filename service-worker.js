@@ -187,12 +187,20 @@ self.addEventListener('fetch', event => {
   if(rel&&PROTECTED_RE.test(rel)){event.respondWith(handleProtected(request,rel));return}
   if(rel&&rel.startsWith('data/chunks/'))return;
   if(url.pathname.includes('/data/')){
+    // Quran, reciter and page-index data are corrected rarely but must not stay
+    // stale: serve the saved copy at once, then refresh it in the background so
+    // a correction reaches returning visitors without a cache-name bump.
     event.respondWith((async()=>{
       const cache=await caches.open(CACHE_NAME),cached=await cache.match(request);
-      if(cached)return cached;
-      const response=await fetch(request);
-      if(response.ok){try{await cache.put(request,response.clone())}catch(_){}}
-      return response;
+      const refresh=(async()=>{
+        try{
+          const response=await fetch(request);
+          if(response.ok){try{await cache.put(request,response.clone())}catch(_){}}
+          return response;
+        }catch(error){ if(cached)return cached; throw error; }
+      })();
+      if(cached){event.waitUntil(refresh);return cached;}
+      return refresh;
     })());
     return;
   }

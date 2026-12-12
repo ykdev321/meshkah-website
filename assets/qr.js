@@ -431,4 +431,4 @@
   }
 
   root.MishkatQR = { encode: encode, toPath: toPath };
-})(typeof window !== 'undefined' ? window : globalThis);
+})(typeof window !== 'undefined' ? window : this);

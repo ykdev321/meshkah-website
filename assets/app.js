@@ -83,7 +83,7 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* private browsing or storage disabled */ }
   }
   function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    return String(((v1) => v1 != null ? v1 : '')(value)).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
   function toArabicDigits(value) {
     return String(value).replace(/[0-9]/g, digit => ARABIC_DIGITS[Number(digit)]);
@@ -104,7 +104,7 @@
   function getReciter() { return state.reciters.find(reciter => reciter.id === state.reciterId) || state.reciters[0]; }
   function getVerse(surahId, ayahId) {
     const surah = getSurah(surahId);
-    return surah?.array?.find(verse => Number(verse.id) === Number(ayahId));
+    return ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.find(verse => Number(verse.id) === Number(ayahId)))(v1.array))(surah);
   }
   function isBookmarked(surahId, ayahId) {
     return state.bookmarks.some(item => Number(item.s) === Number(surahId) && Number(item.a) === Number(ayahId));
@@ -125,11 +125,11 @@
 
   const RECITER_HUES = [42, 158, 196, 28, 286, 104, 340, 218, 62, 178, 250, 12];
   function reciterHue(reciter) {
-    const index = state.reciters.findIndex(item => item.id === reciter?.id);
+    const index = state.reciters.findIndex(item => item.id === ((v1) => v1 == null ? undefined : v1.id)(reciter));
     return RECITER_HUES[(index < 0 ? 0 : index) % RECITER_HUES.length];
   }
   function reciterInitial(reciter) {
-    const name = String(reciter?.name_ar || 'ق').trim();
+    const name = String(((v1) => v1 == null ? undefined : v1.name_ar)(reciter) || 'ق').trim();
     return name.charAt(0) || 'ق';
   }
   function toWesternDigits(value) {
@@ -139,7 +139,7 @@
 
   function reciterCardMarkup(reciter) {
     const active = reciter.id === state.reciterId;
-    const timed = Boolean(reciter.timing?.word_file);
+    const timed = Boolean(((v1) => v1 == null ? undefined : v1.word_file)(reciter.timing));
     const badge = reciter.translation ? (reciter.translation.language_label || 'ترجمة') : (timed ? 'تزامن الكلمات' : 'صوت فقط');
     return `<button class="reciter-chip ${active ? 'active' : ''}" data-reciter="${escapeHTML(reciter.id)}" aria-pressed="${active}">
       <span class="avatar" style="--hue:${reciterHue(reciter)}">${escapeHTML(reciterInitial(reciter))}</span>
@@ -153,8 +153,8 @@
     const container = $('#reciter-grid');
     if (!container) return;
     const translated = state.reciters.filter(reciter => reciter.translation);
-    const timed = state.reciters.filter(reciter => !reciter.translation && reciter.timing?.word_file);
-    const plain = state.reciters.filter(reciter => !reciter.translation && !reciter.timing?.word_file);
+    const timed = state.reciters.filter(reciter => !reciter.translation && ((v1) => v1 == null ? undefined : v1.word_file)(reciter.timing));
+    const plain = state.reciters.filter(reciter => !reciter.translation && !((v1) => v1 == null ? undefined : v1.word_file)(reciter.timing));
     const group = (title, note, items) => items.length ? `<div class="reciter-group">
       <div class="reciter-group-head"><span>${title}</span><small>${note}</small></div>
       <div class="reciter-grid-inner">${items.map(reciterCardMarkup).join('')}</div>
@@ -168,12 +168,12 @@
     renderReciterPicker();
     $('#reciter-dialog').hidden = false;
     document.body.classList.add('dialog-open');
-    setTimeout(() => $('#reciter-dialog-close')?.focus(), 30);
+    setTimeout(() => ((v1) => v1 == null ? undefined : v1.focus())($('#reciter-dialog-close')), 30);
   }
   function closeReciterDialog() {
     $('#reciter-dialog').hidden = true;
     document.body.classList.toggle('dialog-open', !$('#page-index-dialog').hidden || !$('#search-overlay').hidden);
-    $('#reciter-picker-open')?.focus();
+    ((v1) => v1 == null ? undefined : v1.focus())($('#reciter-picker-open'));
   }
   function chooseReciter(id) {
     const select = $('#reciter-select');
@@ -229,12 +229,12 @@
     if (search) search.value = '';
     $('#page-index-dialog').hidden = false;
     document.body.classList.add('dialog-open');
-    setTimeout(() => search?.focus(), 40);
+    setTimeout(() => ((v1) => v1 == null ? undefined : v1.focus())(search), 40);
   }
   function closePageIndex() {
     $('#page-index-dialog').hidden = true;
     document.body.classList.toggle('dialog-open', !$('#reciter-dialog').hidden || !$('#search-overlay').hidden);
-    $('#page-index-btn')?.focus();
+    ((v1) => v1 == null ? undefined : v1.focus())($('#page-index-btn'));
   }
   async function choosePage(page) {
     closePageIndex();
@@ -269,18 +269,18 @@
       updateFocusBar();
       const stage = $('#mushaf-stage');
       if (stage) stage.scrollTop = 0;
-      setTimeout(() => $('#focus-exit')?.focus(), 40);
+      setTimeout(() => ((v1) => v1 == null ? undefined : v1.focus())($('#focus-exit')), 40);
     } else {
       document.body.classList.toggle('dialog-open', !$('#reciter-dialog').hidden || !$('#page-index-dialog').hidden || !$('#search-overlay').hidden);
       window.scrollTo({ top: state.focusReturnScroll || 0, behavior: 'auto' });
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      if (document.fullscreenElement) ((v1) => v1 == null ? undefined : v1().catch(() => {}))(document.exitFullscreen);
     }
   }
 
   async function toggleBrowserFullscreen() {
     try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
-      else await document.exitFullscreen?.();
+      if (!document.fullscreenElement) await ((v1) => v1 == null ? undefined : v1())(document.documentElement.requestFullscreen);
+      else await ((v1) => v1 == null ? undefined : v1())(document.exitFullscreen);
     } catch (_) {
       showToast('تعذّر تفعيل ملء الشاشة في هذا المتصفح؛ يمكنك الاستمرار في وضع العرض الكامل.');
     }
@@ -290,7 +290,7 @@
   async function openMushafFullScreen() {
     if (!state.focusMode) setFocusMode(true);
     try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+      if (!document.fullscreenElement) await ((v1) => v1 == null ? undefined : v1())(document.documentElement.requestFullscreen);
     } catch (_) {
       // Focus mode still fills the viewport when the browser blocks the Fullscreen API.
     }
@@ -299,7 +299,7 @@
 
   function setLibraryOpen(open) {
     document.body.classList.toggle('library-open', Boolean(open));
-    $('#mobile-menu')?.setAttribute('aria-expanded', String(Boolean(open)));
+    ((v1) => v1 == null ? undefined : v1.setAttribute('aria-expanded', String(Boolean(open))))($('#mobile-menu'));
     const scrim = $('#library-scrim');
     if (scrim) scrim.hidden = !open;
   }
@@ -317,12 +317,12 @@
   async function loadTranslatedReciters() {
     try {
       const manifest = await fetchJSON('data/translated-reciters/index.json');
-      const files = Array.isArray(manifest?.editions) ? manifest.editions : [];
+      const files = Array.isArray(((v1) => v1 == null ? undefined : v1.editions)(manifest)) ? manifest.editions : [];
       const loaded = await Promise.all(files.map(async item => {
         try { return await fetchJSON(`data/translated-reciters/${item.file}`); }
         catch (error) { console.info('Translated recitation unavailable:', item.file, error); return null; }
       }));
-      return loaded.filter(entry => entry && entry.audio?.surah_urls && Object.keys(entry.audio.surah_urls).length === 114);
+      return loaded.filter(entry => entry && ((v1) => v1 == null ? undefined : v1.surah_urls)(entry.audio) && Object.keys(entry.audio.surah_urls).length === 114);
     } catch (error) {
       console.info('Translated recitations list unavailable:', error);
       return [];
@@ -336,7 +336,7 @@
       name_en: entry.name_en,
       riwayah: entry.riwayah || 'hafs_an_asim',
       style: entry.style || 'murattal_with_translation',
-      audio_source: entry.source?.provider || 'islamic.network',
+      audio_source: ((v1) => v1 == null ? undefined : v1.provider)(entry.source) || 'islamic.network',
       audio_category: 'by_surah',
       translation: entry.translation || null,
       timing: null,
@@ -352,12 +352,12 @@
         loadTranslatedReciters()
       ]);
       try {
-        if (document.fonts?.load) {
+        if (((v1) => v1 == null ? undefined : v1.load)(document.fonts)) {
           const QuranFontSample = 'مَن جَآءَ بِٱلۡحَسَنَةِ فَلَهُۥ خَيۡرٞ مِّنۡهَا وَهُم مِّن فَزَعٖ يَوْمَئِذٍ ءَامِنُونَ';
-          const quranFontLoads = Promise.allSettled([
+          const quranFontLoads = Promise.all([
             document.fonts.load('16px "Noto Naskh Arabic"', QuranFontSample),
             document.fonts.load('16px "Noto Naskh Arabic Local"', QuranFontSample)
-          ]);
+          ].map(load => load.catch(() => null)));
           // Never hold up the first Quran render for a slow font CDN. The
           // local/system fallback is immediate; the web font swaps in later.
           await Promise.race([
@@ -373,8 +373,8 @@
       state.reciters = (recitersData.reciters || []).concat(translatedReciters.map(translatedReciterEntry));
       if (state.reciters.length < 12) throw new Error('قائمة القراء غير مكتملة.');
       if (state.reciters.some(reciter => reciter.riwayah !== 'hafs_an_asim')) throw new Error('تحتوي قائمة القراء على رواية غير حفص عن عاصم.');
-      if (state.reciters.some(reciter => Object.keys(reciter.audio?.surah_urls || {}).length !== 114)) throw new Error('يوجد قارئ لا يحتوي على روابط السور الـ114 كاملة.');
-      const ayahCount = state.quran.reduce((sum, surah) => sum + (surah.array?.length || 0), 0);
+      if (state.reciters.some(reciter => Object.keys(((v1) => v1 == null ? undefined : v1.surah_urls)(reciter.audio) || {}).length !== 114)) throw new Error('يوجد قارئ لا يحتوي على روابط السور الـ114 كاملة.');
+      const ayahCount = state.quran.reduce((sum, surah) => sum + (((v1) => v1 == null ? undefined : v1.length)(surah.array) || 0), 0);
       if (ayahCount !== 6236) throw new Error(`عدد الآيات غير مطابق: ${ayahCount}`);
 
       state.flatVerses = state.quran.flatMap(surah => surah.array.map(verse => ({ surah, verse })));
@@ -385,13 +385,13 @@
       if (savedPrefs && typeof savedPrefs === 'object') {
         if (state.reciters.some(reciter => reciter.id === savedPrefs.reciterId)) state.reciterId = savedPrefs.reciterId;
         const savedSpeed = Number(savedPrefs.speed);
-        if ([...($('#playback-speed')?.options || [])].some(option => Number(option.value) === savedSpeed)) {
+        if ([...(((v1) => v1 == null ? undefined : v1.options)($('#playback-speed')) || [])].some(option => Number(option.value) === savedSpeed)) {
           audio.playbackRate = savedSpeed;
           for (const select of [$('#playback-speed'), $('#studio-speed')]) { if (select) select.value = String(savedSpeed); }
         }
         if (savedPrefs.translationVisible) {
           state.translationVisible = true;
-          $('#translation-toggle')?.setAttribute('aria-pressed', 'true');
+          ((v1) => v1 == null ? undefined : v1.setAttribute('aria-pressed', 'true'))($('#translation-toggle'));
         }
       }
       const savedVolume = Number(readStorage(STORAGE.audioVolume, 0.85));
@@ -417,16 +417,16 @@
       const confirmedPosition = state.lastConfirmedRead;
       const launchTarget = document.body.classList.contains('player-standalone') ? readStorage('mishkat.playerLaunchTarget.v1', null) : null;
       if (document.body.classList.contains('player-standalone')) writeStorage('mishkat.playerLaunchTarget.v1', null);
-      const launchSurah = Number(launchTarget?.s || 0);
-      const launchAyah = Number(launchTarget?.a || 0);
+      const launchSurah = Number(((v1) => v1 == null ? undefined : v1.s)(launchTarget) || 0);
+      const launchAyah = Number(((v1) => v1 == null ? undefined : v1.a)(launchTarget) || 0);
       const lastView = readStorage(STORAGE.lastView, null);
-      const resumeView = getVerse(lastView?.s, lastView?.a) ? lastView : confirmedPosition;
-      const startSurahCandidate = getSurah(launchSurah) ? launchSurah : (getSurah(resumeView?.s) ? Number(resumeView.s) : 1);
+      const resumeView = getVerse(((v1) => v1 == null ? undefined : v1.s)(lastView), ((v1) => v1 == null ? undefined : v1.a)(lastView)) ? lastView : confirmedPosition;
+      const startSurahCandidate = getSurah(launchSurah) ? launchSurah : (getSurah(((v1) => v1 == null ? undefined : v1.s)(resumeView)) ? Number(resumeView.s) : 1);
       const startingSurah = startSurahCandidate;
-      const startingAyahCandidate = getVerse(startingSurah, launchAyah) ? launchAyah : (getVerse(startingSurah, resumeView?.a) ? Number(resumeView.a) : 1);
+      const startingAyahCandidate = getVerse(startingSurah, launchAyah) ? launchAyah : (getVerse(startingSurah, ((v1) => v1 == null ? undefined : v1.a)(resumeView)) ? Number(resumeView.a) : 1);
       await openSurah(startingSurah, startingAyahCandidate, false);
       initializeDashboardControls();
-      if (getVerse(lastView?.s, lastView?.a) && !document.body.classList.contains('player-standalone') && !launchTarget) setNavState('reader');
+      if (getVerse(((v1) => v1 == null ? undefined : v1.s)(lastView), ((v1) => v1 == null ? undefined : v1.a)(lastView)) && !document.body.classList.contains('player-standalone') && !launchTarget) setNavState('reader');
       updatePlayerLabels();
       updatePlayButton();
       if (document.body.classList.contains('player-standalone')) showDashboardView('player');
@@ -465,7 +465,7 @@
     const select = $('#reciter-select');
     if (select) {
       select.innerHTML = state.reciters.map(reciter =>
-        `<option value="${escapeHTML(reciter.id)}">${escapeHTML(reciter.name_ar)}${reciter.translation ? ' — ترجمة منطوقة' : (reciter.timing?.word_file ? '' : ' — حفص (دون تظليل كلمات)')}</option>`
+        `<option value="${escapeHTML(reciter.id)}">${escapeHTML(reciter.name_ar)}${reciter.translation ? ' — ترجمة منطوقة' : (((v1) => v1 == null ? undefined : v1.word_file)(reciter.timing) ? '' : ' — حفص (دون تظليل كلمات)')}</option>`
       ).join('');
       select.value = state.reciterId;
     }
@@ -548,7 +548,7 @@
       const surah = getSurah(item.s);
       const verse = getVerse(item.s, item.a);
       if (!surah || !verse) return '';
-      return `<button class="surah-item saved-item" data-open-verse="${item.s}:${item.a}">
+      return `<button class="surah-item saved-item" data-open-verse="${Number(item.s)}:${Number(item.a)}">
         <span class="surah-number"><span>${toArabicDigits(item.s)}</span></span>
         <span class="surah-item-copy"><strong>${escapeHTML(surah.name)} · ${toArabicDigits(item.a)}</strong><small>${escapeHTML(verse.ar.slice(0, 55))}${verse.ar.length > 55 ? '…' : ''}</small></span>
         <span class="surah-item-meta">۞</span>
@@ -617,13 +617,13 @@
             const cached = await cache.match(url);
             if (cached) {
               const data = await cached.json();
-              if (data?.page === page && Array.isArray(data.lines) && Array.isArray(data.verses)) return data;
+              if (((v1) => v1 == null ? undefined : v1.page)(data) === page && Array.isArray(data.lines) && Array.isArray(data.verses)) return data;
             }
           }
           const response = await fetch(url, { mode: 'cors', cache: 'no-cache' });
           if (!response.ok) throw new Error(`تعذر تحميل صفحة المصحف ${page} (${response.status}).`);
           const data = await response.clone().json();
-          if (data?.page !== page || !Array.isArray(data.lines) || !Array.isArray(data.verses)) throw new Error('بنية بيانات الصفحة غير صحيحة.');
+          if (((v1) => v1 == null ? undefined : v1.page)(data) !== page || !Array.isArray(data.lines) || !Array.isArray(data.verses)) throw new Error('بنية بيانات الصفحة غير صحيحة.');
           try { if (cache) await cache.put(url, response.clone()); } catch (_) { /* Cache storage is optional. */ }
           return data;
         } catch (error) { lastError = error; }
@@ -638,8 +638,8 @@
 
   async function requestPersistentStorage() {
     try {
-      if (navigator.storage?.persist) {
-        const alreadyPersistent = await navigator.storage.persisted?.();
+      if (((v1) => v1 == null ? undefined : v1.persist)(navigator.storage)) {
+        const alreadyPersistent = await ((v1) => v1 == null ? undefined : v1())(navigator.storage.persisted);
         if (!alreadyPersistent) await navigator.storage.persist();
       }
     } catch (error) {
@@ -660,7 +660,7 @@
 
   function surahPageRange(surahId) {
     const surah = getSurah(surahId);
-    const count = surah?.array?.length || 1;
+    const count = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.length)(v1.array))(surah) || 1;
     const first = pageIndexForVerse(surahId, 1) + 1;
     const last = pageIndexForVerse(surahId, count) + 1;
     return [Math.max(1, Math.min(604, first)), Math.max(1, Math.min(604, Math.max(first, last)))];
@@ -695,7 +695,7 @@
       const cached = await cache.match(key);
       if (cached) {
         const saved = await cached.clone().json();
-        if (saved?.page === page && Array.isArray(saved.lines) && Array.isArray(saved.verses)) return true;
+        if (((v1) => v1 == null ? undefined : v1.page)(saved) === page && Array.isArray(saved.lines) && Array.isArray(saved.verses)) return true;
       }
       let lastError = null;
       for (const url of [key]) {
@@ -703,7 +703,7 @@
           const response = await fetch(url, { mode: 'cors', cache: 'no-cache' });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const candidate = await response.json();
-          if (candidate?.page !== page || !Array.isArray(candidate.lines) || !Array.isArray(candidate.verses)) throw new Error('بيانات الصفحة غير مكتملة');
+          if (((v1) => v1 == null ? undefined : v1.page)(candidate) !== page || !Array.isArray(candidate.lines) || !Array.isArray(candidate.verses)) throw new Error('بيانات الصفحة غير مكتملة');
           await cache.put(key, new Response(JSON.stringify(candidate), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
           return true;
         } catch (error) { lastError = error; }
@@ -722,7 +722,7 @@
     if (!('caches' in window) || !navigator.onLine) return;
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
     if (connection.saveData) return;
-    if (readStorage(OFFLINE_COMPLETED_KEY, null)?.complete === true) return;
+    if (((v1) => v1 == null ? undefined : v1.complete)(readStorage(OFFLINE_COMPLETED_KEY, null)) === true) return;
     let cache;
     try { cache = await caches.open(OFFLINE_CACHE_NAME); }
     catch (_) { return; }
@@ -739,7 +739,7 @@
       }
     }
     const existing = readStorage(OFFLINE_COMPLETED_KEY, null);
-    writeStorage(OFFLINE_COMPLETED_KEY, { complete: false, pages: Math.max(existing?.pages || 0, verified), failed: 0, savedAt: new Date().toISOString() });
+    writeStorage(OFFLINE_COMPLETED_KEY, { complete: false, pages: Math.max(((v1) => v1 == null ? undefined : v1.pages)(existing) || 0, verified), failed: 0, savedAt: new Date().toISOString() });
     updateDashboardProgress();
   }
 
@@ -749,8 +749,8 @@
     if (!button) return;
     const label = button.querySelector('span');
     const status = $('#offline-download-status');
-    const saved = record?.complete ? 604 : (record?.pages || 0);
-    if (record?.complete === true) {
+    const saved = ((v1) => v1 == null ? undefined : v1.complete)(record) ? 604 : (((v1) => v1 == null ? undefined : v1.pages)(record) || 0);
+    if (((v1) => v1 == null ? undefined : v1.complete)(record) === true) {
       button.disabled = true;
       label.textContent = 'اكتمل حفظ المصحف دون اتصال';
       if (status) status.textContent = '';
@@ -771,7 +771,7 @@
   // because saved pages are skipped, and pausable between pages.
   async function precacheAllMushafPages() {
     if (!('caches' in window) || !navigator.onLine) return;
-    if (readStorage(OFFLINE_COMPLETED_KEY, null)?.complete === true) return;
+    if (((v1) => v1 == null ? undefined : v1.complete)(readStorage(OFFLINE_COMPLETED_KEY, null)) === true) return;
     // Drop the previous layout bucket so corrected pages replace stale copies.
     try { await caches.delete('mishkat-mushaf-layout-v2'); } catch (_) { /* optional cleanup */ }
     let cache;
@@ -830,15 +830,15 @@
   }
 
   function firstPageToken(pageData) {
-    if (!pageData?.lines) return null;
+    if (!((v1) => v1 == null ? undefined : v1.lines)(pageData)) return null;
     for (const line of pageData.lines) {
-      if (line.type === 'ayah-line' && line.tokens?.length) return line.tokens[0];
+      if (line.type === 'ayah-line' && ((v1) => v1 == null ? undefined : v1.length)(line.tokens)) return line.tokens[0];
     }
     return null;
   }
 
   function pageIndexForVerse(surahId, ayahId) {
-    const flat = state.flatIndex.get(`${Number(surahId)}:${Number(ayahId)}`) ?? 0;
+    const flat = ((v1) => v1 != null ? v1 : 0)(state.flatIndex.get(`${Number(surahId)}:${Number(ayahId)}`));
     let low = 0, high = state.pageStarts.length - 1, answer = 0;
     while (low <= high) {
       const mid = (low + high) >> 1;
@@ -849,8 +849,8 @@
   }
 
   function getPageEntries(pageIndex = state.pageIndex) {
-    const start = state.pageStarts[pageIndex] ?? 0;
-    const end = state.pageStarts[pageIndex + 1] ?? state.flatVerses.length;
+    const start = ((v1) => v1 != null ? v1 : 0)(state.pageStarts[pageIndex]);
+    const end = ((v1) => v1 != null ? v1 : state.flatVerses.length)(state.pageStarts[pageIndex + 1]);
     return state.flatVerses.slice(start, end);
   }
 
@@ -922,14 +922,14 @@
       (verse.words || []).forEach(word => wordLookup.set(`${key}:${word.word_index}`, word.text));
     });
     const flatLines = (pageData.lines || []).map(line => line.type === 'ayah-line' ? (line.tokens || []) : []);
-    const lastPageToken = [...flatLines].reverse().find(tokens => tokens.length)?.slice(-1)[0] || null;
+    const lastPageToken = ((v1) => v1 == null ? undefined : v1.slice(-1)[0])([...flatLines].reverse().find(tokens => tokens.length)) || null;
     const nextPageFirst = firstPageToken(nextPageData);
     const lastCanClose = Number(pageData.page) === 604 || Boolean(nextPageFirst);
     const html = (pageData.lines || []).map((line, lineIndex) => {
       if (line.type === 'surah-header') {
         const nextTokens = flatLines.slice(lineIndex + 1).find(tokens => tokens.length);
-        const firstToken = nextTokens?.[0];
-        const sid = firstToken?.s;
+        const firstToken = ((v1) => v1 == null ? undefined : v1[0])(nextTokens);
+        const sid = ((v1) => v1 == null ? undefined : v1.s)(firstToken);
         const basmala = firstToken && Number(firstToken.a) === 1 && Number(sid) !== 1 && Number(sid) !== 9
           ? '<div class="mushaf-basmala-line">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' : '';
         return `<div class="mushaf-surah-title-row"><span>${escapeHTML(line.text || '')}</span></div>${basmala}`;
@@ -945,7 +945,7 @@
           // bundled verse instead of silently omitting Quran text.
           if (!localWordFallback.has(key)) {
             const localVerse = getVerse(token.s, token.a);
-            localWordFallback.set(key, String(localVerse?.ar || '').trim().split(/\s+/).filter(Boolean));
+            localWordFallback.set(key, String(((v1) => v1 == null ? undefined : v1.ar)(localVerse) || '').trim().split(/\s+/).filter(Boolean));
           }
           text = localWordFallback.get(key)[Number(token.w)] || '';
         }
@@ -956,7 +956,7 @@
         let nextToken = tokens[tokenIndex + 1] || null;
         if (!nextToken) {
           const later = flatLines.slice(lineIndex + 1).find(items => items.length);
-          nextToken = later?.[0] || (lastCanClose && token === lastPageToken ? (nextPageFirst || null) : null);
+          nextToken = ((v1) => v1 == null ? undefined : v1[0])(later) || (lastCanClose && token === lastPageToken ? (nextPageFirst || null) : null);
         }
         const closesAyah = Boolean(nextToken && `${nextToken.s}:${nextToken.a}` !== key) || (!nextToken && Number(pageData.page) === 604 && token === lastPageToken);
         const active = Number(token.s) === state.activeSurah && Number(token.a) === state.activeAyah;
@@ -1037,14 +1037,14 @@
   }
 
   function getTimingRow(surahId, ayahId) {
-    const rows = state.timings.get(state.reciterId)?.get(Number(surahId));
-    return rows?.find(row => row.ayahId === Number(ayahId)) || null;
+    const rows = ((v1) => v1 == null ? undefined : v1.get(Number(surahId)))(state.timings.get(state.reciterId));
+    return ((v1) => v1 == null ? undefined : v1.find(row => row.ayahId === Number(ayahId)))(rows) || null;
   }
 
   async function goToPage(pageNumber, scroll = true) {
     if (state.pageRepeat) stopPageRepeat();
     const index = Math.max(0, Math.min(state.pageStarts.length - 1, Number(pageNumber) - 1));
-    const flat = state.pageStarts[index] ?? 0;
+    const flat = ((v1) => v1 != null ? v1 : 0)(state.pageStarts[index]);
     const entry = state.flatVerses[flat];
     if (!entry) return;
     state.pageIndex = index;
@@ -1064,7 +1064,7 @@
     const rows = await ensureChapterTiming();
     const firstRow = rows.find(row => row.ayahId === segment.first);
     if (!firstRow || !Number.isFinite(segment.startMs) || !Number.isFinite(segment.endMs) || segment.endMs <= segment.startMs) {
-      showReaderMessage(`تعذر تكرار هذا الجزء من الصفحة؛ لا تتوفر توقيتات كلمة موثوقة مع ${getReciter()?.name_ar}.`);
+      showReaderMessage(`تعذر تكرار هذا الجزء من الصفحة؛ لا تتوفر توقيتات كلمة موثوقة مع ${((v1) => v1 == null ? undefined : v1.name_ar)(getReciter())}.`);
       stopPageRepeat();
       return;
     }
@@ -1127,9 +1127,9 @@
         const rows = bySurah.get(segment.s) || [];
         const firstRow = rows.find(row => row.ayahId === segment.first);
         const lastRow = [...rows].reverse().find(row => row.ayahId === segment.last);
-        const firstWord = firstRow?.words?.find(word => word.index === segment.firstWord);
-        const lastWord = lastRow?.words?.find(word => word.index === segment.lastWord);
-        if (!firstWord || !lastWord) throw new Error(`توقيت الكلمات غير مكتمل في سورة ${getSurah(segment.s)?.name || segment.s}.`);
+        const firstWord = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.find(word => word.index === segment.firstWord))(v1.words))(firstRow);
+        const lastWord = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.find(word => word.index === segment.lastWord))(v1.words))(lastRow);
+        if (!firstWord || !lastWord) throw new Error(`توقيت الكلمات غير مكتمل في سورة ${((v1) => v1 == null ? undefined : v1.name)(getSurah(segment.s)) || segment.s}.`);
         segment.startMs = firstWord.start;
         segment.endMs = lastWord.end;
       }
@@ -1162,7 +1162,7 @@
     state.activeAyah = getVerse(surahId, ayahId) ? Number(ayahId) : 1;
     state.pageIndex = pageIndexForVerse(state.activeSurah, state.activeAyah);
     hideReaderMessage();
-    state.chapterRows = state.timings.get(state.reciterId)?.get(state.activeSurah) || [];
+    state.chapterRows = ((v1) => v1 == null ? undefined : v1.get(state.activeSurah))(state.timings.get(state.reciterId)) || [];
     renderReader();
     if (scroll) setTimeout(() => scrollToVerse(state.activeSurah, state.activeAyah, 'center'), 240);
     if (state.libraryMode === 'surahs') renderSurahList();
@@ -1174,7 +1174,7 @@
   // While spoken translation is playing and its panel is open, the view follows the
   // translation row of the current verse instead of jumping back up to the Arabic.
   function translationFollowActive() {
-    return Boolean(state.translationAudioOn && state.translationSession && state.translationVisible && $('#quran-content')?.classList.contains('show-translation'));
+    return Boolean(state.translationAudioOn && state.translationSession && state.translationVisible && ((v1) => v1 == null ? undefined : v1.classList.contains('show-translation'))($('#quran-content')));
   }
   function scrollToTranslationRow(surahId, ayahId, block = 'center') {
     const row = $(`.translation-row[data-tkey="${Number(surahId)}:${Number(ayahId)}"]`);
@@ -1199,7 +1199,7 @@
 
   function updateActiveVerseUI() {
     $$('.ayah-unit').forEach(unit => unit.classList.toggle('active-ayah', Number(unit.dataset.surah) === state.activeSurah && Number(unit.dataset.ayah) === state.activeAyah));
-    $('#reader-location-text').textContent = `${getSurah(state.activeSurah)?.name || ''} · الآية ${toArabicDigits(state.activeAyah)} · الصفحة ${toArabicDigits(state.pageIndex + 1)}`;
+    $('#reader-location-text').textContent = `${((v1) => v1 == null ? undefined : v1.name)(getSurah(state.activeSurah)) || ''} · الآية ${toArabicDigits(state.activeAyah)} · الصفحة ${toArabicDigits(state.pageIndex + 1)}`;
     highlightTranslationRow();
     updateBookmarkVerseButton();
     updateHeroCard();
@@ -1218,9 +1218,172 @@
     if (label) label.textContent = saved ? 'محفوظة' : 'احفظ الآية';
   }
 
+
+function buildHuffman(lengths) {
+  var maxBits = 0, i;
+  for (i = 0; i < lengths.length; i++) if (lengths[i] > maxBits) maxBits = lengths[i];
+  var blCount = new Array(maxBits + 1);
+  for (i = 0; i <= maxBits; i++) blCount[i] = 0;
+  for (i = 0; i < lengths.length; i++) if (lengths[i]) blCount[lengths[i]]++;
+  var nextCode = new Array(maxBits + 1);
+  var code = 0;
+  for (i = 1; i <= maxBits; i++) { code = (code + (blCount[i - 1] || 0)) << 1; nextCode[i] = code; }
+  var map = {};
+  for (i = 0; i < lengths.length; i++) {
+    var len = lengths[i];
+    if (!len) continue;
+    map[len + ':' + nextCode[len]] = i;
+    nextCode[len]++;
+  }
+  return { map: map, maxBits: maxBits };
+}
+
+var LENGTH_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+var LENGTH_EXTRA = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+var DIST_BASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+var DIST_EXTRA = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+var CL_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+
+function inflateRaw(data) {
+  var pos = 0, bitBuf = 0, bitCnt = 0;
+  var out = new Uint8Array(Math.max(1024, data.length * 4)), outLen = 0;
+
+  function ensure(n) {
+    if (outLen + n <= out.length) return;
+    var next = new Uint8Array(Math.max(out.length * 2, outLen + n + 1024));
+    next.set(out.subarray(0, outLen));
+    out = next;
+  }
+  function bits(n) {
+    while (bitCnt < n) {
+      if (pos >= data.length) throw new Error('inflate: بيانات ناقصة');
+      bitBuf |= data[pos++] << bitCnt;
+      bitCnt += 8;
+    }
+    var v = bitBuf & ((1 << n) - 1);
+    bitBuf >>>= n;
+    bitCnt -= n;
+    return v;
+  }
+  function decode(h) {
+    var code = 0;
+    for (var len = 1; len <= h.maxBits; len++) {
+      code = (code << 1) | bits(1);
+      var sym = h.map[len + ':' + code];
+      if (sym !== undefined) return sym;
+    }
+    throw new Error('inflate: رمز غير صالح');
+  }
+  function fixedTables() {
+    var lit = new Array(288), i;
+    for (i = 0; i < 144; i++) lit[i] = 8;
+    for (; i < 256; i++) lit[i] = 9;
+    for (; i < 280; i++) lit[i] = 7;
+    for (; i < 288; i++) lit[i] = 8;
+    var dist = new Array(30);
+    for (i = 0; i < 30; i++) dist[i] = 5;
+    return { lit: buildHuffman(lit), dist: buildHuffman(dist) };
+  }
+  function dynamicTables() {
+    var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+    var clLens = new Array(19), i;
+    for (i = 0; i < 19; i++) clLens[i] = 0;
+    for (i = 0; i < hclen; i++) clLens[CL_ORDER[i]] = bits(3);
+    var clHuff = buildHuffman(clLens);
+    var lens = [];
+    while (lens.length < hlit + hdist) {
+      var sym = decode(clHuff);
+      if (sym < 16) { lens.push(sym); continue; }
+      var rep, val = 0;
+      if (sym === 16) {
+        if (!lens.length) throw new Error('inflate: تكرار غير صالح');
+        val = lens[lens.length - 1];
+        rep = 3 + bits(2);
+      } else if (sym === 17) rep = 3 + bits(3);
+      else rep = 11 + bits(7);
+      while (rep--) lens.push(val);
+    }
+    return { lit: buildHuffman(lens.slice(0, hlit)), dist: buildHuffman(lens.slice(hlit)) };
+  }
+  function codes(tables) {
+    for (;;) {
+      var sym = decode(tables.lit);
+      if (sym < 256) { ensure(1); out[outLen++] = sym; continue; }
+      if (sym === 256) return;
+      var li = sym - 257;
+      if (li >= LENGTH_BASE.length) throw new Error('inflate: طول غير صالح');
+      var length = LENGTH_BASE[li] + (LENGTH_EXTRA[li] ? bits(LENGTH_EXTRA[li]) : 0);
+      var ds = decode(tables.dist);
+      var dist = DIST_BASE[ds] + (DIST_EXTRA[ds] ? bits(DIST_EXTRA[ds]) : 0);
+      if (dist > outLen) throw new Error('inflate: مسافة غير صالحة');
+      ensure(length);
+      for (var k = 0; k < length; k++) { out[outLen] = out[outLen - dist]; outLen++; }
+    }
+  }
+
+  var last = 0;
+  while (!last) {
+    last = bits(1);
+    var type = bits(2);
+    if (type === 0) {
+      bitBuf = 0; bitCnt = 0;
+      var len = data[pos] | (data[pos + 1] << 8);
+      pos += 4;
+      ensure(len);
+      out.set(data.subarray(pos, pos + len), outLen);
+      outLen += len;
+      pos += len;
+    } else if (type === 1) {
+      codes(fixedTables());
+    } else if (type === 2) {
+      codes(dynamicTables());
+    } else {
+      throw new Error('inflate: نوع كتلة غير صالح');
+    }
+  }
+  return out.subarray(0, outLen);
+}
+
+function gunzip(bytes) {
+  var i = 0;
+  if (bytes.length > 18 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    var flags = bytes[3];
+    i = 10;
+    if (flags & 4) { var xlen = bytes[i] | (bytes[i + 1] << 8); i += 2 + xlen; }
+    if (flags & 8) { while (i < bytes.length && bytes[i] !== 0) i++; i++; }
+    if (flags & 16) { while (i < bytes.length && bytes[i] !== 0) i++; i++; }
+    if (flags & 2) i += 2;
+  }
+  return inflateRaw(bytes.subarray(i));
+}
+
+function utf8(bytes) {
+  if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+  var s = '', i = 0;
+  while (i < bytes.length) {
+    var c = bytes[i++];
+    if (c < 0x80) s += String.fromCharCode(c);
+    else if (c < 0xE0) s += String.fromCharCode(((c & 0x1F) << 6) | (bytes[i++] & 0x3F));
+    else if (c < 0xF0) s += String.fromCharCode(((c & 0x0F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F));
+    else {
+      var cp = ((c & 0x07) << 18) | ((bytes[i++] & 0x3F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F);
+      cp -= 0x10000;
+      s += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+    }
+  }
+  return s;
+}
+
+  // Plain-code gzip decoder used when the browser has no DecompressionStream
+  // (Safari before 16.4, older Chrome and Firefox). Same output as the native path.
+  function gunzipFallback(buffer) {
+    return utf8(gunzip(new Uint8Array(buffer)));
+  }
+
   async function decompressGzip(buffer) {
     if (typeof DecompressionStream === 'undefined') {
-      throw new Error('المتصفح لا يدعم فك ضغط ملفات التوقيت. استخدم إصدارًا حديثًا من Chrome أو Firefox.');
+      // No native gzip in this browser: decode it here so word timing still works.
+      return gunzipFallback(buffer);
     }
     const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).text();
@@ -1229,7 +1392,7 @@
   async function loadTiming(reciter = getReciter()) {
     if (!reciter) throw new Error('لم يتم اختيار قارئ.');
     if (state.timings.has(reciter.id)) return state.timings.get(reciter.id);
-    const timingPath = reciter.timing?.word_file;
+    const timingPath = ((v1) => v1 == null ? undefined : v1.word_file)(reciter.timing);
     if (!timingPath) throw new Error('لا يوجد ملف توقيت لهذا القارئ.');
     const response = await fetch(timingPath);
     if (!response.ok) throw new Error(`تعذر تحميل توقيتات ${reciter.name_ar}.`);
@@ -1270,7 +1433,7 @@
 
   function getAudioUrl(surahId = state.activeSurah) {
     const reciter = getReciter();
-    return reciter?.audio?.surah_urls?.[String(surahId)] || null;
+    return ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : ((v3) => v3 == null ? undefined : v3[String(surahId)])(v2.surah_urls))(v1.audio))(reciter) || null;
   }
 
   // ---- Per-ayah translated audio (v8.6) ----
@@ -1278,9 +1441,8 @@
   // separate recording of that verse's spoken translation, then the next verse.
   // Arabic recitation stays the site's own reciter audio; translation audio is the
   // per-ayah files on cdn.islamic.network (30-330 KB each) and the translated text
-  // comes from api.alquran.cloud, cached in memory per surah.
+  // comes from the site's own pinned files (data/translations), cached in memory per surah.
   const TRANSLATION_AUDIO_CDN = 'https://cdn.islamic.network/quran/audio';
-  const TRANSLATION_TEXT_API = 'https://api.alquran.cloud/v1/surah';
   const TRANSLATION_AUDIO_LANGS = [
     { id: 'en', label: 'الإنجليزية', audio: 'en.walk', bitrate: 192, text: 'en.sahih', dir: 'ltr', note: 'Saheeh International' },
     { id: 'ru', label: 'الروسية', audio: 'ru.kuliev-audio', bitrate: 128, text: 'ru.kuliev', dir: 'ltr', note: 'Kuliev' },
@@ -1316,10 +1478,10 @@
   function translationTextFor(surahId, ayahId, lang = currentTranslationLang()) {
     if (lang.id === 'en') {
       const verse = getVerse(surahId, ayahId);
-      if (verse?.en) return verse.en;
+      if (((v1) => v1 == null ? undefined : v1.en)(verse)) return verse.en;
     }
     const cached = state.translationTexts.get(`${lang.id}:${Number(surahId)}`);
-    return cached?.get(Number(ayahId)) || '';
+    return ((v1) => v1 == null ? undefined : v1.get(Number(ayahId)))(cached) || '';
   }
 
   async function loadSurahTranslation(surahId, lang = currentTranslationLang()) {
@@ -1335,10 +1497,10 @@
         const local = await fetch(localUrl, { cache: 'default' });
         if (local.ok) response = local;
       } catch (_) { /* not cached yet and offline: fall through to the API */ }
-      if (!response) response = await fetch(`${TRANSLATION_TEXT_API}/${Number(surahId)}/${lang.text}`);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      // No external fallback: an unverified translation text is worse than a missing one.
+      if (!response || !response.ok) throw new Error(`ملف الترجمة المحلي غير متاح (${response ? response.status : 'offline'})`);
       const payload = await response.json();
-      const ayahs = payload?.data?.ayahs;
+      const ayahs = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.ayahs)(v1.data))(payload);
       if (!Array.isArray(ayahs)) throw new Error('unexpected payload');
       state.translationTexts.set(key, new Map(ayahs.map(item => [Number(item.numberInSurah), String(item.text || '').replace(/\s+/g, ' ').trim()])));
     } catch (error) {
@@ -1354,7 +1516,7 @@
     const surah = getSurah(surahId);
     const text = translationTextFor(surahId, ayahId, lang);
     const body = text ? escapeHTML(text) : (lang.id === 'en' ? '' : '<span class="translation-pending">جارٍ تحميل نص الترجمة…</span>');
-    return `<div class="translation-row${lang.dir === 'rtl' ? ' rtl' : ''}" data-tkey="${Number(surahId)}:${Number(ayahId)}"><strong>${escapeHTML(surah?.name || '')} · ${toArabicDigits(ayahId)}</strong><p>${body}</p></div>`;
+    return `<div class="translation-row${lang.dir === 'rtl' ? ' rtl' : ''}" data-tkey="${Number(surahId)}:${Number(ayahId)}"><strong>${escapeHTML(((v1) => v1 == null ? undefined : v1.name)(surah) || '')} · ${toArabicDigits(ayahId)}</strong><p>${body}</p></div>`;
   }
 
   function refreshTranslationText() {
@@ -1473,7 +1635,7 @@
   // a translation clip that was speaking is cut and the recitation resumes.
   function releaseTranslatedSessionToPlainRecitation(clipWasSpeaking) {
     const rows = state.chapterRows || [];
-    if (!rows.length || !getReciter()?.timing?.word_file) return;
+    if (!rows.length || !((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.word_file)(v1.timing))(getReciter())) return;
     const wasPlayingArabic = !audio.paused && !audio.ended;
     if (!wasPlayingArabic && !clipWasSpeaking) return;
     state.clipEnd = null;
@@ -1538,10 +1700,10 @@
     writeStorage(STORAGE.audioSession, {
       v: 1,
       url: state.currentSource,
-      reciterId: reciter?.id || null,
-      reciterName: reciter?.name_ar || '',
+      reciterId: ((v1) => v1 == null ? undefined : v1.id)(reciter) || null,
+      reciterName: ((v1) => v1 == null ? undefined : v1.name_ar)(reciter) || '',
       surah: state.activeSurah,
-      surahName: surah?.name || '',
+      surahName: ((v1) => v1 == null ? undefined : v1.name)(surah) || '',
       ayah: state.activeAyah,
       time: audio.currentTime || 0,
       playing: !audio.paused && !audio.ended,
@@ -1601,7 +1763,7 @@
     const attempt = state.lastPlayAttempt;
     hideReaderMessage();
     try {
-      if (attempt?.kind === 'ayah' && getVerse(attempt.surahId || state.activeSurah, attempt.ayahId)) {
+      if (((v1) => v1 == null ? undefined : v1.kind)(attempt) === 'ayah' && getVerse(attempt.surahId || state.activeSurah, attempt.ayahId)) {
         if (Number(attempt.surahId) && Number(attempt.surahId) !== state.activeSurah) await openSurah(Number(attempt.surahId), Number(attempt.ayahId), false);
         return await playAyah(Number(attempt.ayahId));
       }
@@ -1709,7 +1871,7 @@
 
   async function playSurah() {
     hideReaderMessage();
-    if (state.translationAudioOn && getReciter()?.timing?.word_file) {
+    if (state.translationAudioOn && ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.word_file)(v1.timing))(getReciter())) {
       // With translated audio on, listening runs verse by verse so that every
       // verse is followed by its spoken translation before the next one.
       await openSurah(state.activeSurah, 1, false);
@@ -1719,7 +1881,7 @@
     state.isFullSurahPlaying = true;
     if (state.pageRepeat) stopPageRepeat();
     await openSurah(state.activeSurah, 1, false);
-    if (getReciter()?.timing?.word_file) await ensureChapterTiming();
+    if (((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.word_file)(v1.timing))(getReciter())) await ensureChapterTiming();
     try {
       await ensureAudioSource(state.activeSurah);
       state.clipEnd = null;
@@ -1795,7 +1957,7 @@
             });
           } catch (error) {
             try { await response.body.cancel(); } catch (_) {}
-            if (error?.name === 'AbortError') return;
+            if (((v1) => v1 == null ? undefined : v1.name)(error) === 'AbortError') return;
             console.info('Save dialog was unavailable; using a normal download link.', error);
           }
           if (handle) {
@@ -1833,7 +1995,7 @@
   async function playAyah(ayahId) {
     hideReaderMessage();
     state.isFullSurahPlaying = false;
-    if (!getReciter()?.timing?.word_file) {
+    if (!((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.word_file)(v1.timing))(getReciter())) {
       // Translated editions are full-surah files with no per-ayah timings.
       showToast('هذا التسجيل سورة كاملة (تلاوة وترجمة منطوقة). سيبدأ من أول السورة.');
       return playSurah();
@@ -1845,7 +2007,7 @@
     if (!row) {
       const reciter = getReciter();
       state.translationSession = false;
-      showReaderMessage(`توقيت الآية ${toArabicDigits(ayahId)} غير موجود في ملف هذا التسجيل (${reciter?.name_ar || ''}). جرّب قارئًا آخر أو استمع إلى السورة كاملة.`);
+      showReaderMessage(`توقيت الآية ${toArabicDigits(ayahId)} غير موجود في ملف هذا التسجيل (${((v1) => v1 == null ? undefined : v1.name_ar)(reciter) || ''}). جرّب قارئًا آخر أو استمع إلى السورة كاملة.`);
       setActiveVerse(ayahId, true);
       return;
     }
@@ -1895,27 +2057,27 @@
   function updatePlayerLabels() {
     const reciter = getReciter();
     const surah = getSurah(state.activeSurah);
-    $('#player-reciter').textContent = reciter?.name_ar || 'اختر قارئًا';
+    $('#player-reciter').textContent = ((v1) => v1 == null ? undefined : v1.name_ar)(reciter) || 'اختر قارئًا';
     $('#player-surah').textContent = surah ? `سورة ${surah.name} · الآية ${toArabicDigits(state.activeAyah)}` : 'جاهز للاستماع';
     $('#player-avatar').textContent = reciterInitial(reciter);
     const albumSurahName = $('#album-surah-name');
     const albumReciterName = $('#album-reciter-name');
     if (albumSurahName) albumSurahName.textContent = surah ? `سورة ${surah.name}` : '—';
-    if (albumReciterName) albumReciterName.textContent = reciter?.name_ar || '—';
+    if (albumReciterName) albumReciterName.textContent = ((v1) => v1 == null ? undefined : v1.name_ar)(reciter) || '—';
     if ($('#record-disc')) $('#record-disc').classList.toggle('spinning', !audio.paused && !audio.ended);
     updatePlayerStudioSelection();
     updateDashboardProgress();
     const currentName = $('#reciter-current-name');
     const currentEn = $('#reciter-current-en');
     const currentAvatar = $('#reciter-current-avatar');
-    if (currentName) currentName.textContent = reciter?.name_ar || 'اختر قارئًا';
-    if (currentEn) currentEn.textContent = reciter?.name_en || 'Hafs an Asim';
+    if (currentName) currentName.textContent = ((v1) => v1 == null ? undefined : v1.name_ar)(reciter) || 'اختر قارئًا';
+    if (currentEn) currentEn.textContent = ((v1) => v1 == null ? undefined : v1.name_en)(reciter) || 'Hafs an Asim';
     if (currentAvatar) {
       currentAvatar.textContent = reciterInitial(reciter);
       currentAvatar.style.setProperty('--hue', String(reciterHue(reciter)));
     }
     $$('#reciter-grid .reciter-chip').forEach(chip => {
-      const active = chip.dataset.reciter === reciter?.id;
+      const active = chip.dataset.reciter === ((v1) => v1 == null ? undefined : v1.id)(reciter);
       chip.classList.toggle('active', active);
       chip.setAttribute('aria-pressed', String(active));
       const check = $('.check', chip);
@@ -1976,8 +2138,8 @@
   }
 
   function pageContainsWord(pageData, surahId, ayahId, oneBasedWordIndex) {
-    const verse = pageData?.verses?.find(item => Number(item.surah_number) === Number(surahId) && Number(item.ayah_number) === Number(ayahId));
-    return Boolean(verse?.words?.some(item => Number(item.word_index) === Number(oneBasedWordIndex) - 1));
+    const verse = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.find(item => Number(item.surah_number) === Number(surahId) && Number(item.ayah_number) === Number(ayahId)))(v1.verses))(pageData);
+    return Boolean(((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.some(item => Number(item.word_index) === Number(oneBasedWordIndex) - 1))(v1.words))(verse));
   }
 
   async function syncPageToActiveWord(surahId, ayahId, wordIndex) {
@@ -2141,7 +2303,7 @@
     const text = `${verse.ar}\n\n[${surah.name} : ${toArabicDigits(ayahId)}]`;
     try {
       if (navigator.share) await navigator.share({ title: `سورة ${surah.name}`, text });
-      else if (navigator.clipboard?.writeText) {
+      else if (((v1) => v1 == null ? undefined : v1.writeText)(navigator.clipboard)) {
         await navigator.clipboard.writeText(text);
         showToast('نُسخت الآية إلى الحافظة');
       } else {
@@ -2164,7 +2326,7 @@
   }
 
   function scrollToReader() {
-    $('#reader')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ((v1) => v1 == null ? undefined : v1.scrollIntoView({ behavior: 'smooth', block: 'start' }))($('#reader'));
   }
 
   const TAFSIR_SOURCES = ['التفسير الميسر', 'تفسير ابن كثير', 'تفسير السعدي', 'تفسير القرطبي', 'تفسير الطبري'];
@@ -2210,7 +2372,7 @@
       state.heardAyahs.add(key);
       writeStorage(STORAGE.heardAyahs, [...state.heardAyahs]);
     }
-    state.lastListened = { s: Number(surahId), a: Number(ayahId), reciter: getReciter()?.name_ar || '', at: Date.now() };
+    state.lastListened = { s: Number(surahId), a: Number(ayahId), reciter: ((v1) => v1 == null ? undefined : v1.name_ar)(getReciter()) || '', at: Date.now() };
     writeStorage(STORAGE.lastListened, state.lastListened);
     updateDashboardProgress();
   }
@@ -2219,9 +2381,9 @@
     if (!surah || state.chapterRows.length) return;
     for (const verse of surah.array || []) state.heardAyahs.add(`${state.activeSurah}:${Number(verse.id)}`);
     writeStorage(STORAGE.heardAyahs, [...state.heardAyahs]);
-    const lastVerse = surah.array?.[surah.array.length - 1];
+    const lastVerse = ((v1) => v1 == null ? undefined : v1[surah.array.length - 1])(surah.array);
     if (lastVerse) {
-      state.lastListened = { s: state.activeSurah, a: Number(lastVerse.id), reciter: getReciter()?.name_ar || '', at: Date.now() };
+      state.lastListened = { s: state.activeSurah, a: Number(lastVerse.id), reciter: ((v1) => v1 == null ? undefined : v1.name_ar)(getReciter()) || '', at: Date.now() };
       writeStorage(STORAGE.lastListened, state.lastListened);
     }
     updateDashboardProgress();
@@ -2231,7 +2393,7 @@
     const percent = Math.min(100, Math.max(0, Math.round((confirmedPages / 604) * 100)));
     const latest = state.lastConfirmedRead;
     const lastReadSurah = latest ? getSurah(latest.s) : null;
-    const lastReadAyah = Number(latest?.a || 1);
+    const lastReadAyah = Number(((v1) => v1 == null ? undefined : v1.a)(latest) || 1);
     $('#progress-percentage').textContent = `${dashboardNumber(percent)}٪`;
     $('#progress-position').textContent = `${dashboardNumber(confirmedPages)} صفحة مؤكدة من ٦٠٤`;
     $('#progress-ring-value').textContent = `${dashboardNumber(percent)}٪`;
@@ -2241,22 +2403,22 @@
     if (homeLastRead) homeLastRead.textContent = latest && lastReadSurah ? `سورة ${lastReadSurah.name} · الآية ${dashboardNumber(lastReadAyah)}` : 'ابدأ رحلتك من سورة الفاتحة';
     $('#listened-count').textContent = dashboardNumber(state.heardAyahs.size);
     $('#bookmark-total').textContent = dashboardNumber(state.bookmarks.length);
-    $('#progress-reciter').textContent = getReciter()?.name_ar || '—';
+    $('#progress-reciter').textContent = ((v1) => v1 == null ? undefined : v1.name_ar)(getReciter()) || '—';
     const last = state.lastListened;
     const listenedSurah = last ? getSurah(last.s) : null;
     $('#last-listened-surah').textContent = listenedSurah ? `سورة ${listenedSurah.name}` : 'لم تبدأ الاستماع بعد';
     const lastVerse = last ? getVerse(last.s, last.a) : null;
-    const versePreview = lastVerse?.ar ? `${lastVerse.ar.slice(0, 54)}${lastVerse.ar.length > 54 ? '…' : ''}` : '';
-    $('#last-listened-ayah').textContent = last ? `الآية ${dashboardNumber(last.a)} · ${versePreview} · ${last.reciter || getReciter()?.name_ar || ''}` : 'ابدأ الاستماع لتظهر هنا';
+    const versePreview = ((v1) => v1 == null ? undefined : v1.ar)(lastVerse) ? `${lastVerse.ar.slice(0, 54)}${lastVerse.ar.length > 54 ? '…' : ''}` : '';
+    $('#last-listened-ayah').textContent = last ? `الآية ${dashboardNumber(last.a)} · ${versePreview} · ${last.reciter || ((v1) => v1 == null ? undefined : v1.name_ar)(getReciter()) || ''}` : 'ابدأ الاستماع لتظهر هنا';
     const offlineRecord = readStorage('mishkat.mushaf-layout-cache.v3', null);
-    $('#offline-pages-count').textContent = offlineRecord?.complete ? '٦٠٤ / ٦٠٤' : `${dashboardNumber(offlineRecord?.pages || 0)} / ٦٠٤`;
+    $('#offline-pages-count').textContent = ((v1) => v1 == null ? undefined : v1.complete)(offlineRecord) ? '٦٠٤ / ٦٠٤' : `${dashboardNumber(((v1) => v1 == null ? undefined : v1.pages)(offlineRecord) || 0)} / ٦٠٤`;
     updateOfflineDownloadUI(offlineRecord);
     const activeSurah = getSurah(state.activeSurah);
     if (activeSurah) {
       const albumSurahName = $('#album-surah-name');
       const albumReciterName = $('#album-reciter-name');
       if (albumSurahName) albumSurahName.textContent = `سورة ${activeSurah.name}`;
-      if (albumReciterName) albumReciterName.textContent = getReciter()?.name_ar || '—';
+      if (albumReciterName) albumReciterName.textContent = ((v1) => v1 == null ? undefined : v1.name_ar)(getReciter()) || '—';
     }
     updatePlayerStudioSelection();
   }
@@ -2269,15 +2431,15 @@
     const type = String(surah.type || '').includes('مدنية') || String(surah.type_en || '').toLowerCase().includes('medina') ? 'مدنية' : 'مكية';
     const page = pageIndexForVerse(Number(surah.id), 1) + 1;
     const items = [
-      ['نوع السورة', type], ['عدد الآيات', dashboardNumber(surah.array?.length || 0)],
+      ['نوع السورة', type], ['عدد الآيات', dashboardNumber(((v1) => v1 == null ? undefined : v1.length)(surah.array) || 0)],
       ['عدد الكلمات', dashboardNumber(surah.words || 0)], ['عدد الحروف', dashboardNumber(surah.letters || 0)],
       ['ترتيب المصحف', dashboardNumber(surah.id)], ['صفحة البداية', dashboardNumber(page)]
     ];
     $('#surah-info-grid').innerHTML = items.map(([label, value]) => `<div class="surah-info-cell"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('');
   }
   function renderStudioLists() {
-    renderStudioReciterList($('#studio-reciter-search')?.value || '');
-    renderStudioSurahList($('#studio-surah-search')?.value || '');
+    renderStudioReciterList(((v1) => v1 == null ? undefined : v1.value)($('#studio-reciter-search')) || '');
+    renderStudioSurahList(((v1) => v1 == null ? undefined : v1.value)($('#studio-surah-search')) || '');
   }
   function renderStudioReciterList(query = '') {
     const host = $('#studio-reciter-list');
@@ -2285,7 +2447,7 @@
     const q = normalizeArabic(query);
     const items = state.reciters.filter(reciter => !q || normalizeArabic(`${reciter.name_ar} ${reciter.name_en || ''}`).includes(q));
     $('#studio-reciter-count').textContent = `${dashboardNumber(items.length)} قارئ`;
-    host.innerHTML = items.map(reciter => `<button class="studio-list-item studio-reciter-item ${reciter.id === state.reciterId ? 'active' : ''}" data-studio-reciter="${escapeHTML(reciter.id)}" aria-pressed="${reciter.id === state.reciterId}"><span class="studio-item-avatar">${escapeHTML(reciterInitial(reciter))}</span><span class="studio-item-copy"><strong>${escapeHTML(reciter.name_ar)}</strong><small>${reciter.translation ? 'تلاوة مع ترجمة' : (reciter.timing?.word_file ? 'تزامن الكلمات متاح' : 'تلاوة كاملة')}</small></span>${reciter.id === state.reciterId ? '<span class="studio-item-check">✓</span>' : ''}</button>`).join('') || '<p class="dashboard-note">لا يوجد قارئ بهذا الاسم.</p>';
+    host.innerHTML = items.map(reciter => `<button class="studio-list-item studio-reciter-item ${reciter.id === state.reciterId ? 'active' : ''}" data-studio-reciter="${escapeHTML(reciter.id)}" aria-pressed="${reciter.id === state.reciterId}"><span class="studio-item-avatar">${escapeHTML(reciterInitial(reciter))}</span><span class="studio-item-copy"><strong>${escapeHTML(reciter.name_ar)}</strong><small>${reciter.translation ? 'تلاوة مع ترجمة' : (((v1) => v1 == null ? undefined : v1.word_file)(reciter.timing) ? 'تزامن الكلمات متاح' : 'تلاوة كاملة')}</small></span>${reciter.id === state.reciterId ? '<span class="studio-item-check">✓</span>' : ''}</button>`).join('') || '<p class="dashboard-note">لا يوجد قارئ بهذا الاسم.</p>';
   }
   function renderStudioSurahList(query = '') {
     const host = $('#studio-surah-list');
@@ -2295,14 +2457,14 @@
     state.studioWindowCenter = state.activeSurah;
     const items = state.quran.filter(surah => windowed ? inSurahWindow(surah) : (!q || normalizeArabic(`${surah.name} ${surah.name_en || ''} ${surah.name_translation || ''} ${surah.id}`).includes(q)));
     const more = windowed ? `<button class="studio-list-item studio-surah-item" data-studio-show-all type="button"><span class="studio-item-copy"><strong>عرض كل السور (${dashboardNumber(state.quran.length)})</strong></span></button>` : '';
-    host.innerHTML = items.map(surah => `<button class="studio-list-item studio-surah-item ${Number(surah.id) === state.activeSurah ? 'active' : ''}" data-studio-surah="${surah.id}" aria-pressed="${Number(surah.id) === state.activeSurah}"><span class="studio-surah-number">${dashboardNumber(surah.id)}</span><span class="studio-item-copy"><strong>${escapeHTML(surah.name)}</strong><small>${escapeHTML(String(surah.type || ''))} · ${dashboardNumber(surah.array?.length || 0)} آية</small></span>${Number(surah.id) === state.activeSurah ? '<span class="studio-item-check">✓</span>' : ''}</button>`).join('') + more || '<p class="dashboard-note">لا توجد سورة بهذا الاسم.</p>';
+    host.innerHTML = items.map(surah => `<button class="studio-list-item studio-surah-item ${Number(surah.id) === state.activeSurah ? 'active' : ''}" data-studio-surah="${surah.id}" aria-pressed="${Number(surah.id) === state.activeSurah}"><span class="studio-surah-number">${dashboardNumber(surah.id)}</span><span class="studio-item-copy"><strong>${escapeHTML(surah.name)}</strong><small>${escapeHTML(String(surah.type || ''))} · ${dashboardNumber(((v1) => v1 == null ? undefined : v1.length)(surah.array) || 0)} آية</small></span>${Number(surah.id) === state.activeSurah ? '<span class="studio-item-check">✓</span>' : ''}</button>`).join('') + more || '<p class="dashboard-note">لا توجد سورة بهذا الاسم.</p>';
   }
   function updatePlayerStudioSelection() {
-    if (!state.showAllStudioSurahs && !($('#studio-surah-search')?.value || '') && state.studioWindowCenter !== state.activeSurah) renderStudioSurahList('');
+    if (!state.showAllStudioSurahs && !(((v1) => v1 == null ? undefined : v1.value)($('#studio-surah-search')) || '') && state.studioWindowCenter !== state.activeSurah) renderStudioSurahList('');
     const reciter = getReciter();
     const surah = getSurah(state.activeSurah);
     $$('[data-studio-reciter]').forEach(item => {
-      const active = item.dataset.studioReciter === reciter?.id;
+      const active = item.dataset.studioReciter === ((v1) => v1 == null ? undefined : v1.id)(reciter);
       item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active));
     });
     $$('[data-studio-surah]').forEach(item => {
@@ -2312,7 +2474,7 @@
     const ayah = $('#studio-ayah-label');
     if (ayah) ayah.textContent = `الآية ${dashboardNumber(state.activeAyah)} · ${audio.paused ? 'جاهز للاستماع' : 'تُتلى الآن'}`;
     const name = $('#album-surah-name'); if (name && surah) name.textContent = `سورة ${surah.name}`;
-    const artist = $('#album-reciter-name'); if (artist) artist.textContent = reciter?.name_ar || '—';
+    const artist = $('#album-reciter-name'); if (artist) artist.textContent = ((v1) => v1 == null ? undefined : v1.name_ar)(reciter) || '—';
   }
   async function selectStudioSurah(surahId) {
     const id = Number(surahId);
@@ -2350,12 +2512,12 @@
     showDashboardView('progress');
     document.body.classList.remove('reader-mode');
     $$('.nav-link[data-nav]').forEach(link => link.classList.toggle('active', link.dataset.nav === 'home'));
-    $('#home-dashboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ((v1) => v1 == null ? undefined : v1.scrollIntoView({ behavior: 'smooth', block: 'start' }))($('#home-dashboard'));
   }
   function showDashboardView(name, target = null) {
     if (name === 'player' && !document.body.classList.contains('player-standalone')) {
-      const surah = Number(target?.s || state.activeSurah || 1);
-      const ayah = Number(target?.a || state.activeAyah || 1);
+      const surah = Number(((v1) => v1 == null ? undefined : v1.s)(target) || state.activeSurah || 1);
+      const ayah = Number(((v1) => v1 == null ? undefined : v1.a)(target) || state.activeAyah || 1);
       writeStorage('mishkat.playerLaunchTarget.v1', { s: surah, a: ayah, at: Date.now() });
       location.href = 'player.html';
       return;
@@ -2379,8 +2541,8 @@
     if (name === 'player') { renderStudioLists(); updatePlayerLabels(); updateDashboardProgress(); }
     if (name === 'tafsir') {
       syncTafsirSelection();
-      loadTafsirForSurah(Number(target?.s || $('#tafsir-surah-select').value || state.activeSurah)).then(() => {
-        if (target?.a) { $('#tafsir-ayah-number').value = String(target.a); renderSelectedTafsir(); }
+      loadTafsirForSurah(Number(((v1) => v1 == null ? undefined : v1.s)(target) || $('#tafsir-surah-select').value || state.activeSurah)).then(() => {
+        if (((v1) => v1 == null ? undefined : v1.a)(target)) { $('#tafsir-ayah-number').value = String(target.a); renderSelectedTafsir(); }
       });
     }
     if (name === 'hadith') loadHadithCollection().catch(error => { $('#hadith-list').innerHTML = `<p class="dashboard-note">${escapeHTML(error.message)} يمكن تنزيل المجموعة محلياً عبر أدوات المشروع.</p>`; });
@@ -2430,11 +2592,11 @@
     const aid = Number($('#tafsir-ayah-number').value || 1);
     const source = $('#tafsir-source-select').value || TAFSIR_SOURCES[0];
     const verse = getVerse(sid, aid);
-    $('#tafsir-verse-text').textContent = verse?.ar || '';
+    $('#tafsir-verse-text').textContent = ((v1) => v1 == null ? undefined : v1.ar)(verse) || '';
     $('#tafsir-source-label').textContent = source;
     const surahTafsir = state.tafsirCache.get(sid);
-    const entry = surahTafsir?.ayahs?.find(item => Number(item.ayah_number) === aid);
-    const tafsir = entry?.tafsir?.find(item => item.type === source)?.text || '';
+    const entry = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.find(item => Number(item.ayah_number) === aid))(v1.ayahs))(surahTafsir);
+    const tafsir = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : ((v3) => v3 == null ? undefined : v3.text)(v2.find(item => item.type === source)))(v1.tafsir))(entry) || '';
     $('#tafsir-text').textContent = tafsir.trim() || 'لا يتوفر نص مستقل لهذا الموضع في ملف المصدر؛ قد يكون الشرح متصلاً بالآية السابقة.';
   }
   const HADITH_COLLECTIONS = {
@@ -2452,7 +2614,7 @@
     if (entries.length < config.min) throw new Error(`مجموعة ${config.name} ناقصة: ${entries.length} حديثاً فقط.`);
     return entries;
   }
-  async function loadHadithCollection(collectionId = $('#hadith-collection')?.value || state.hadithCollectionId) {
+  async function loadHadithCollection(collectionId = ((v1) => v1 == null ? undefined : v1.value)($('#hadith-collection')) || state.hadithCollectionId) {
     const config = HADITH_COLLECTIONS[collectionId] || HADITH_COLLECTIONS.nawawi;
     state.hadithCollectionId = collectionId;
     state.hadithCollectionName = config.name;
@@ -2495,14 +2657,14 @@
     state.hadiths = validateHadithEdition(data, config).map((item, index) => ({
       number: Number(item.hadithnumber || item.arabicnumber || index + 1),
       text: String(item.text || '').replace(/<br\s*\/?\s*>/gi, '\n').replace(/<[^>]*>/g, '').trim(),
-      reference: `${config.name} · رقم ${item.reference?.hadith || item.hadithnumber || item.arabicnumber || index + 1}`
+      reference: `${config.name} · رقم ${((v1) => v1 == null ? undefined : v1.hadith)(item.reference) || item.hadithnumber || item.arabicnumber || index + 1}`
     }));
     state.hadithCollectionCache.clear();
     state.hadithCollectionCache.set(collectionId, state.hadiths);
     state.selectedHadith = 0;
     renderHadithList();
   }
-  function renderHadithList(query = $('#hadith-search')?.value || '') {
+  function renderHadithList(query = ((v1) => v1 == null ? undefined : v1.value)($('#hadith-search')) || '') {
     const q = normalizeArabic(query);
     const matches = state.hadiths.map((hadith, index) => ({ ...hadith, index })).filter(h => !q || normalizeArabic(h.text).includes(q) || String(h.number).includes(q));
     $('#hadith-list').innerHTML = matches.map(h => `<button class="hadith-item ${h.index === state.selectedHadith ? 'active' : ''}" data-hadith-index="${h.index}">الحديث ${dashboardNumber(h.number)}</button>`).join('') || '<p class="dashboard-note">لا توجد نتائج مطابقة.</p>';
@@ -2585,9 +2747,9 @@
     const pages = Object.keys(state.readPageRecords || {}).length;
     const percent = Math.round((pages / 604) * 100);
     const latest = state.lastConfirmedRead;
-    const lastSurah = latest ? getSurah(latest.s)?.name : 'لم تبدأ بعد';
+    const lastSurah = latest ? ((v1) => v1 == null ? undefined : v1.name)(getSurah(latest.s)) : 'لم تبدأ بعد';
     try {
-      if (document.fonts?.ready) await document.fonts.ready;
+      if (((v1) => v1 == null ? undefined : v1.ready)(document.fonts)) await document.fonts.ready;
       const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 1500;
       const ctx = canvas.getContext('2d');
       const bg = ctx.createLinearGradient(0,0,1200,1500); bg.addColorStop(0,'#101718'); bg.addColorStop(.55,'#080b0c'); bg.addColorStop(1,'#14201e');
@@ -2762,7 +2924,7 @@
     if (word) {
       state.isFullSurahPlaying = false;
       // Translated editions are full-surah files with no per-ayah timings.
-      if (!getReciter()?.timing?.word_file) {
+      if (!((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.word_file)(v1.timing))(getReciter())) {
         showToast('هذا التسجيل سورة كاملة (تلاوة وترجمة منطوقة). سيبدأ من أول السورة.');
         return playSurah();
       }
@@ -2774,7 +2936,7 @@
       if (!state.timings.has(state.reciterId)) await ensureChapterTiming();
       const row = getTimingRow(surahId, ayahId);
       const wordIndex = Number(word.dataset.word);
-      const part = row?.words?.find(item => item.index === wordIndex);
+      const part = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.find(item => item.index === wordIndex))(v1.words))(row);
       if (part && word.dataset.sync === 'word') {
         try {
           await ensureAudioSource(surahId);
@@ -2793,7 +2955,7 @@
   $('#next-page').addEventListener('click', () => goToPage(state.pageIndex + 2));
   $('#repeat-page').addEventListener('click', togglePageRepeat);
   $('#download-surah-audio').addEventListener('click', downloadCurrentSurahAudio);
-  $('#offline-download-toggle')?.addEventListener('click', () => {
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => {
     if (offlineDownloadState.running) {
       offlineDownloadState.paused = !offlineDownloadState.paused;
       showToast(offlineDownloadState.paused ? 'توقف الحفظ مؤقتًا؛ سيُستأنف من حيث توقف.' : 'استؤنف حفظ صفحات المصحف.');
@@ -2809,7 +2971,7 @@
       offlineDownloadState.paused = false;
       updateDashboardProgress();
     });
-  });
+  }))($('#offline-download-toggle'));
   $('#page-number-input').addEventListener('change', event => { const n = Number(event.target.value); if (Number.isFinite(n)) goToPage(n); });
   $('#page-number-input').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); $('#page-number-input').blur(); } });
   $('#player-toggle').addEventListener('click', togglePlayback);
@@ -2907,9 +3069,9 @@
     state.chapterRows = [];
     updatePlayerLabels();
     updatePlayButton();
-    showToast(`تم اختيار ${getReciter()?.name_ar || 'القارئ'}`);
+    showToast(`تم اختيار ${((v1) => v1 == null ? undefined : v1.name_ar)(getReciter()) || 'القارئ'}`);
     // Load only the chosen reciter's timing data when needed, without downloading audio.
-    if (getReciter()?.timing?.word_file) await ensureChapterTiming();
+    if (((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.word_file)(v1.timing))(getReciter())) await ensureChapterTiming();
     else { state.chapterRows = []; hideReaderMessage(); }
     setActiveVerse(currentAyah, false);
     renderReader();
@@ -2924,8 +3086,8 @@
     savePrefs();
     if (state.translationVisible) refreshTranslationText();
   });
-  $('#translation-audio-toggle')?.addEventListener('click', () => setTranslationAudioEnabled(!state.translationAudioOn));
-  $('#translation-audio-lang')?.addEventListener('change', event => setTranslationLang(event.target.value));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => setTranslationAudioEnabled(!state.translationAudioOn)))($('#translation-audio-toggle'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('change', event => setTranslationLang(event.target.value)))($('#translation-audio-lang'));
   $('#font-larger').addEventListener('click', () => applyFontSize(state.fontSize + .15));
   $('#font-reset').addEventListener('click', () => applyFontSize(DEFAULT_QURAN_FONT_SIZE));
   $('#font-smaller').addEventListener('click', () => applyFontSize(state.fontSize - .15));
@@ -3004,31 +3166,31 @@
   $$('.dashboard-tab').forEach(button => button.addEventListener('click', () => showDashboardView(button.dataset.dashboardView)));
   $$('[data-open-reader]').forEach(button => button.addEventListener('click', () => setNavState('reader')));
   $('#confirm-page-read').addEventListener('click', markCurrentPageRead);
-  $('#bookmark-verse-toggle')?.addEventListener('click', () => { toggleBookmark(state.activeAyah); updateBookmarkVerseButton(); });
-  $('#dashboard-continue').addEventListener('click', async () => { const lv=readStorage(STORAGE.lastView,null); const saved=getVerse(lv?.s,lv?.a)?lv:(state.lastConfirmedRead||{s:1,a:1}); await openSurah(saved.s,saved.a,true); setNavState('reader'); });
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => { toggleBookmark(state.activeAyah); updateBookmarkVerseButton(); }))($('#bookmark-verse-toggle'));
+  $('#dashboard-continue').addEventListener('click', async () => { const lv=readStorage(STORAGE.lastView,null); const saved=getVerse(((v1) => v1 == null ? undefined : v1.s)(lv),((v1) => v1 == null ? undefined : v1.a)(lv))?lv:(state.lastConfirmedRead||{s:1,a:1}); await openSurah(saved.s,saved.a,true); setNavState('reader'); });
   $('#hero-browse').addEventListener('click', () => { setNavState('reader'); });
   $('#daily-ayah-play').addEventListener('click', () => playDailyVerse());
   $('#daily-ayah-open').addEventListener('click', openDailyVerseInReader);
   $('#dashboard-surah-select').addEventListener('change', event => renderSurahInformation(Number(event.target.value)));
   $('#surah-info-open').addEventListener('click', async () => { const sid=Number($('#dashboard-surah-select').value); await openSurah(sid,1,true); setNavState('reader'); });
-  $('#album-prev-surah')?.addEventListener('click', () => changePlayerSurah(-1));
-  $('#album-next-surah')?.addEventListener('click', () => changePlayerSurah(1));
-  $('#album-play-toggle')?.addEventListener('click', togglePlayback);
-  $('#album-open-mushaf')?.addEventListener('click', () => { setNavState('reader'); scrollToReader(); });
-  $('#album-repeat')?.addEventListener('click', () => { state.playerRepeat=!state.playerRepeat; if(state.playerRepeat) state.playerAutoNext=false; updatePlayerModeButtons(); });
-  $('#album-auto-next')?.addEventListener('click', () => { state.playerAutoNext=!state.playerAutoNext; if(state.playerAutoNext) state.playerRepeat=false; updatePlayerModeButtons(); });
-  $('#studio-surah-list')?.addEventListener('click', event => { if (event.target.closest('[data-studio-show-all]')) { state.showAllStudioSurahs = true; renderStudioSurahList(''); return; } const item=event.target.closest('[data-studio-surah]'); if(item) selectStudioSurah(item.dataset.studioSurah); });
-  $('#studio-reciter-list')?.addEventListener('click', event => { const item=event.target.closest('[data-studio-reciter]'); if(item) selectStudioReciter(item.dataset.studioReciter); });
-  $('#studio-surah-search')?.addEventListener('input', event => renderStudioSurahList(event.target.value));
-  $('#studio-reciter-search')?.addEventListener('input', event => renderStudioReciterList(event.target.value));
-  $('#studio-progress')?.addEventListener('input', () => { state.isSeeking=true; const d=audio.duration||0; $('#studio-current-time').textContent=formatTime((Number($('#studio-progress').value)/1000)*d); paintRangeFill($('#studio-progress')); });
-  $('#studio-progress')?.addEventListener('change', () => { if(Number.isFinite(audio.duration)&&audio.duration>0) audio.currentTime=(Number($('#studio-progress').value)/1000)*audio.duration; state.isSeeking=false; });
-  $('#studio-volume')?.addEventListener('input', event => { audio.volume=Math.max(0,Math.min(1,Number(event.target.value))); writeStorage(STORAGE.audioVolume,audio.volume); $('#studio-mute').textContent=audio.volume===0?'◖×':'◖))'; paintRangeFill(event.target); });
-  $('#studio-mute')?.addEventListener('click', () => { if(audio.volume>0){state.previousVolume=audio.volume;audio.volume=0;}else audio.volume=state.previousVolume||0.85; $('#studio-volume').value=String(audio.volume); writeStorage(STORAGE.audioVolume,audio.volume); $('#studio-mute').textContent=audio.volume===0?'◖×':'◖))'; });
-  $('#studio-speed')?.addEventListener('change', event => { audio.playbackRate=Number(event.target.value)||1; savePrefs(); $('#playback-speed').value=event.target.value; });
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => changePlayerSurah(-1)))($('#album-prev-surah'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => changePlayerSurah(1)))($('#album-next-surah'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', togglePlayback))($('#album-play-toggle'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => { setNavState('reader'); scrollToReader(); }))($('#album-open-mushaf'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => { state.playerRepeat=!state.playerRepeat; if(state.playerRepeat) state.playerAutoNext=false; updatePlayerModeButtons(); }))($('#album-repeat'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => { state.playerAutoNext=!state.playerAutoNext; if(state.playerAutoNext) state.playerRepeat=false; updatePlayerModeButtons(); }))($('#album-auto-next'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', event => { if (event.target.closest('[data-studio-show-all]')) { state.showAllStudioSurahs = true; renderStudioSurahList(''); return; } const item=event.target.closest('[data-studio-surah]'); if(item) selectStudioSurah(item.dataset.studioSurah); }))($('#studio-surah-list'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', event => { const item=event.target.closest('[data-studio-reciter]'); if(item) selectStudioReciter(item.dataset.studioReciter); }))($('#studio-reciter-list'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('input', event => renderStudioSurahList(event.target.value)))($('#studio-surah-search'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('input', event => renderStudioReciterList(event.target.value)))($('#studio-reciter-search'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('input', () => { state.isSeeking=true; const d=audio.duration||0; $('#studio-current-time').textContent=formatTime((Number($('#studio-progress').value)/1000)*d); paintRangeFill($('#studio-progress')); }))($('#studio-progress'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('change', () => { if(Number.isFinite(audio.duration)&&audio.duration>0) audio.currentTime=(Number($('#studio-progress').value)/1000)*audio.duration; state.isSeeking=false; }))($('#studio-progress'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('input', event => { audio.volume=Math.max(0,Math.min(1,Number(event.target.value))); writeStorage(STORAGE.audioVolume,audio.volume); $('#studio-mute').textContent=audio.volume===0?'◖×':'◖))'; paintRangeFill(event.target); }))($('#studio-volume'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => { if(audio.volume>0){state.previousVolume=audio.volume;audio.volume=0;}else audio.volume=state.previousVolume||0.85; $('#studio-volume').value=String(audio.volume); writeStorage(STORAGE.audioVolume,audio.volume); $('#studio-mute').textContent=audio.volume===0?'◖×':'◖))'; }))($('#studio-mute'));
+  ((v1) => v1 == null ? undefined : v1.addEventListener('change', event => { audio.playbackRate=Number(event.target.value)||1; savePrefs(); $('#playback-speed').value=event.target.value; }))($('#studio-speed'));
   $('#open-in-surah-player').addEventListener('click', openSurahInPlayer);
   $('#tafsir-surah-select').addEventListener('change', event => loadTafsirForSurah(Number(event.target.value)));
-  $('#tafsir-ayah-number').addEventListener('change', () => { const max=getSurah(Number($('#tafsir-surah-select').value))?.array?.length||1; const value=Math.max(1,Math.min(max,Number($('#tafsir-ayah-number').value)||1)); $('#tafsir-ayah-number').value=String(value); renderSelectedTafsir(); });
+  $('#tafsir-ayah-number').addEventListener('change', () => { const max=((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.length)(v1.array))(getSurah(Number($('#tafsir-surah-select').value)))||1; const value=Math.max(1,Math.min(max,Number($('#tafsir-ayah-number').value)||1)); $('#tafsir-ayah-number').value=String(value); renderSelectedTafsir(); });
   $('#tafsir-ayah-number').addEventListener('keydown', event => { if(event.key==='Enter'){event.preventDefault();$('#tafsir-ayah-number').dispatchEvent(new Event('change'));} });
   $('#tafsir-source-select').addEventListener('change', renderSelectedTafsir);
   $('#tafsir-read-ayah').addEventListener('click', async () => { const sid=Number($('#tafsir-surah-select').value), aid=Number($('#tafsir-ayah-number').value); await openSurah(sid,aid,false); await playAyah(aid); });
@@ -3050,7 +3212,7 @@
     if(!verse)return;
     try {
       let copied = false;
-      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(verse.ar); copied = true; }
+      if (((v1) => v1 == null ? undefined : v1.writeText)(navigator.clipboard)) { await navigator.clipboard.writeText(verse.ar); copied = true; }
       else {
         const input = document.createElement('textarea');
         input.value = verse.ar; input.setAttribute('readonly', '');
@@ -3061,14 +3223,14 @@
       if (!copied) throw new Error('Clipboard unavailable');
       showToast('تم نسخ الآية كاملة بالتشكيل.');
     } catch (_) { showToast('تعذر النسخ؛ تحقق من صلاحية الحافظة في المتصفح.'); }
-    menu.hidden=true; window.getSelection()?.removeAllRanges();
+    menu.hidden=true; ((v1) => v1 == null ? undefined : v1.removeAllRanges())(window.getSelection());
   });
-  $('#selection-play').addEventListener('click', async () => { const menu=$('#ayah-selection-menu'),sid=Number(menu.dataset.surah),aid=Number(menu.dataset.ayah); menu.hidden=true; if(sid!==state.activeSurah)await openSurah(sid,aid,false); await playAyah(aid); window.getSelection()?.removeAllRanges(); });
-  $('#selection-tafsir').addEventListener('click', async () => { const menu=$('#ayah-selection-menu'),sid=Number(menu.dataset.surah),aid=Number(menu.dataset.ayah); menu.hidden=true; await openTafsirAt(sid,aid); window.getSelection()?.removeAllRanges(); });
+  $('#selection-play').addEventListener('click', async () => { const menu=$('#ayah-selection-menu'),sid=Number(menu.dataset.surah),aid=Number(menu.dataset.ayah); menu.hidden=true; if(sid!==state.activeSurah)await openSurah(sid,aid,false); await playAyah(aid); ((v1) => v1 == null ? undefined : v1.removeAllRanges())(window.getSelection()); });
+  $('#selection-tafsir').addEventListener('click', async () => { const menu=$('#ayah-selection-menu'),sid=Number(menu.dataset.surah),aid=Number(menu.dataset.ayah); menu.hidden=true; await openTafsirAt(sid,aid); ((v1) => v1 == null ? undefined : v1.removeAllRanges())(window.getSelection()); });
 
   // Top bar surface while scrolling.
   const topbar = $('#topbar');
-  const onScroll = () => topbar?.classList.toggle('scrolled', window.scrollY > 12);
+  const onScroll = () => ((v1) => v1 == null ? undefined : v1.classList.toggle('scrolled', window.scrollY > 12))(topbar);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
@@ -3082,7 +3244,7 @@
       if (!$('#page-index-dialog').hidden) { closePageIndex(); return; }
       if (state.focusMode) { setFocusMode(false); return; }
       if (document.body.classList.contains('library-open')) { setLibraryOpen(false); return; }
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      if (document.fullscreenElement) ((v1) => v1 == null ? undefined : v1().catch(() => {}))(document.exitFullscreen);
     }
     if ((event.key === '/' && !typing) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
       event.preventDefault();

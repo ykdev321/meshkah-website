@@ -30,7 +30,7 @@
   const MANIFEST_PATH = 'data/integrity/manifest.json';
   const CHUNKS_PATH = 'data/integrity/chunks.json';
 
-  if (!('serviceWorker' in navigator) || !('indexedDB' in window) || !window.crypto?.subtle || !('caches' in window)) return;
+  if (!('serviceWorker' in navigator) || !('indexedDB' in window) || !((v1) => v1 == null ? undefined : v1.subtle)(window.crypto) || !('caches' in window)) return;
 
   const abs = rel => new URL(rel, document.baseURI).href;
   const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
@@ -79,7 +79,7 @@
         if (!m.ok || !c.ok) throw new Error(`integrity documents unavailable (${m.status}/${c.status})`);
         const manifest = await m.json();
         const chunks = await c.json();
-        const expected = manifest.files?.[CHUNKS_PATH]?.sha256;
+        const expected = ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2.sha256)(v1[CHUNKS_PATH]))(manifest.files);
         if (!expected || chunks.version !== 1) throw new Error('integrity documents inconsistent');
         return { manifest, chunks };
       })().catch(error => { docsPromise = null; throw error; });
@@ -152,7 +152,7 @@
   async function tick(options = {}) {
     const force = options === true || Boolean(options.force);
     if (running) return { skipped: 'busy' };
-    if (navigator.connection?.saveData && !force) return { skipped: 'data-saver' };
+    if (((v1) => v1 == null ? undefined : v1.saveData)(navigator.connection) && !force) return { skipped: 'data-saver' };
     running = true;
     try {
       const work = async () => {
@@ -176,7 +176,7 @@
         const pending = [];
         for (const path of orderedPaths(chunks)) {
           const entry = chunks.files[path];
-          if (manifest.files[path]?.sha256 !== entry.sha256) continue;
+          if (((v1) => v1 == null ? undefined : v1.sha256)(manifest.files[path]) !== entry.sha256) continue;
           if (await isPinned(cache, path, entry)) continue;
           pending.push(path);
         }
@@ -206,19 +206,19 @@
         }
         return { bytes: fetched, filesDone, pendingBefore: pending.length, path: lastTarget, chunk: lastRow ? lastRow.next : 0, of: lastOf };
       };
-      if (navigator.locks?.request) {
+      if (((v1) => v1 == null ? undefined : v1.request)(navigator.locks)) {
         const out = await navigator.locks.request('mishkat-pinned-tick', { ifAvailable: true }, lock => lock ? work() : { skipped: 'other-tab' });
         return out;
       }
       return await work();
     } catch (error) {
-      log('tick failed (will retry later):', error?.message || error);
-      return { error: String(error?.message || error) };
+      log('tick failed (will retry later):', ((v1) => v1 == null ? undefined : v1.message)(error) || error);
+      return { error: String(((v1) => v1 == null ? undefined : v1.message)(error) || error) };
     } finally { running = false; }
   }
 
   async function persistenceState() {
-    try { return Boolean(await navigator.storage?.persisted?.()); } catch (_) { return false; }
+    try { return Boolean(await ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2())(v1.persisted))(navigator.storage)); } catch (_) { return false; }
   }
 
   async function status() {
@@ -231,8 +231,8 @@
       totalBytes += entry.size;
       if (await isPinned(cache, path, entry)) { pinnedFiles++; pinnedBytes += entry.size; }
       else {
-        remainingChunks += entry.chunks.length - Math.min(entry.chunks.length, progress.get(path)?.next || 0);
-        const saved = Math.min(entry.chunks.length, progress.get(path)?.next || 0) * chunks.chunkBytes;
+        remainingChunks += entry.chunks.length - Math.min(entry.chunks.length, ((v1) => v1 == null ? undefined : v1.next)(progress.get(path)) || 0);
+        const saved = Math.min(entry.chunks.length, ((v1) => v1 == null ? undefined : v1.next)(progress.get(path)) || 0) * chunks.chunkBytes;
         remainingBytes += Math.max(0, entry.size - saved);
       }
     }
@@ -251,7 +251,7 @@
   function start() {
     // Ask the browser to keep this cache and not evict it. Best effort: the browser may refuse,
     // and the visitor can still clear site data at any time.
-    navigator.storage?.persist?.().then(ok => log('persistent storage', ok ? 'granted' : 'not granted')).catch(() => {});
+    ((v1) => v1 == null ? undefined : ((v2) => v2 == null ? undefined : v2().then(ok => log('persistent storage', ok ? 'granted' : 'not granted')).catch(() => {}))(v1.persist))(navigator.storage);
     const run = () => { if (navigator.serviceWorker.controller) tick(); };
     setTimeout(() => {
       navigator.serviceWorker.ready.then(run).catch(() => {});

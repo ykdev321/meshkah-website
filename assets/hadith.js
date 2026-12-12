@@ -41,7 +41,7 @@
       .trim();
   }
   function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    return String(((v1) => v1 != null ? v1 : '')(value)).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
   function showToast(message) {
     const toast = $('#toast');
@@ -58,7 +58,7 @@
     return entries;
   }
 
-  async function loadHadithCollection(collectionId = $('#hadith-collection')?.value || state.collectionId) {
+  async function loadHadithCollection(collectionId = ((v1) => v1 == null ? undefined : v1.value)($('#hadith-collection')) || state.collectionId) {
     const config = HADITH_COLLECTIONS[collectionId] || HADITH_COLLECTIONS.nawawi;
     state.collectionId = collectionId;
     state.collectionName = config.name;
@@ -101,7 +101,7 @@
     state.hadiths = validateHadithEdition(data, config).map((item, index) => ({
       number: Number(item.hadithnumber || item.arabicnumber || index + 1),
       text: String(item.text || '').replace(/<br\s*\/?\s*>/gi, '\n').replace(/<[^>]*>/g, '').trim(),
-      reference: `${config.name} · رقم ${item.reference?.hadith || item.hadithnumber || item.arabicnumber || index + 1}`
+      reference: `${config.name} · رقم ${((v1) => v1 == null ? undefined : v1.hadith)(item.reference) || item.hadithnumber || item.arabicnumber || index + 1}`
     }));
     state.collectionCache.clear();
     state.collectionCache.set(collectionId, state.hadiths);
@@ -109,7 +109,7 @@
     renderHadithList();
   }
 
-  function renderHadithList(query = $('#hadith-search')?.value || '') {
+  function renderHadithList(query = ((v1) => v1 == null ? undefined : v1.value)($('#hadith-search')) || '') {
     const q = normalizeArabic(query);
     const matches = state.hadiths.map((hadith, index) => ({ ...hadith, index })).filter(h => !q || normalizeArabic(h.text).includes(q) || String(h.number).includes(q));
     $('#hadith-list').innerHTML = matches.map(h => `<button class="hadith-item ${h.index === state.selectedHadith ? 'active' : ''}" data-hadith-index="${h.index}">الحديث ${toArabicDigits(h.number)}</button>`).join('') || '<p class="dashboard-note">لا توجد نتائج مطابقة.</p>';
@@ -132,7 +132,7 @@
     const text = `${selected.text}\n\n[${selected.reference}]`;
     try {
       let copied = false;
-      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); copied = true; }
+      if (((v1) => v1 == null ? undefined : v1.writeText)(navigator.clipboard)) { await navigator.clipboard.writeText(text); copied = true; }
       else {
         const input = document.createElement('textarea');
         input.value = text; input.setAttribute('readonly', '');
@@ -171,7 +171,7 @@
   $('#theme-toggle').addEventListener('click', () => applyTheme(document.body.classList.contains('light-theme') ? 'dark' : 'light'));
 
   const topbar = $('#topbar');
-  const onScroll = () => topbar?.classList.toggle('scrolled', window.scrollY > 12);
+  const onScroll = () => ((v1) => v1 == null ? undefined : v1.classList.toggle('scrolled', window.scrollY > 12))(topbar);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 

@@ -86,11 +86,21 @@
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!raw || raw.v !== 1) return defaults();
-      return Object.assign(defaults(), raw, {
-        plan: Object.assign({ days: 0 }, raw.plan || {}),
-        reminder: Object.assign({ on: true, time: '20:00' }, raw.reminder || {}),
-        days: raw.days || {}
-      });
+      // Pick the fields explicitly instead of merging the stored object: a
+      // merged object would let a crafted key (__proto__) reach the prototype
+      // chain, and every number is coerced so nothing textual reaches innerHTML.
+      const reminder = raw.reminder || {};
+      const plan = raw.plan || {};
+      return {
+        v: 1,
+        unit: raw.unit === 'verses' ? 'verses' : 'pages',
+        goal: Math.max(1, Math.min(1000, Number(raw.goal) || 4)),
+        plan: { days: Math.max(0, Math.min(1000, Number(plan.days) || 0)) },
+        reminder: { on: reminder.on !== false, time: /^\d{2}:\d{2}$/.test(String(reminder.time || '')) ? String(reminder.time) : '20:00' },
+        days: raw.days && typeof raw.days === 'object' && !Array.isArray(raw.days) ? raw.days : {},
+        notifiedOn: typeof raw.notifiedOn === 'string' ? raw.notifiedOn : null,
+        started: typeof raw.started === 'string' ? raw.started : null
+      };
     } catch (_) {
       return defaults();
     }
@@ -276,8 +286,9 @@
     if (els.khatmaCard) els.khatmaCard.hidden = !hasPlan;
     if (els.planInvite) els.planInvite.hidden = hasPlan;
     els.remaining.textContent = left === 0 ? T('خلصت', 'Done') : countText(left, state.unit);
-    els.planName.innerHTML = state.plan.days > 0
-      ? T('خطة ' + mark(state.plan.days) + ' يوم', mark(state.plan.days) + '-day plan')
+    const planDays = Math.max(0, Number(state.plan.days) || 0);
+    els.planName.innerHTML = planDays > 0
+      ? T('خطة ' + mark(planDays) + ' يوم', mark(planDays) + '-day plan')
       : T('بدون خطة', 'No plan');
     const total = state.unit === 'verses' ? AYAHS : PAGES;
     if (state.plan.days > 0) {

@@ -504,3 +504,8 @@ html body:not(.light-theme) .topbar.scrolled,
 html.lite body:not(.light-theme) .topbar.scrolled { background: #08090a; border-bottom-color: rgba(255, 255, 255, .08); }
 html body.light-theme .topbar { background: rgba(247, 244, 236, .97); }
 html body.light-theme .topbar.scrolled { background: #f7f4ec; border-bottom-color: rgba(23, 26, 24, .1); }
+
+/* Browsers without aspect-ratio: keep the calendar cells tall enough to read. */
+@supports not (aspect-ratio: 1 / 1) {
+  .ward-cal-day { min-height: 42px; }
+}

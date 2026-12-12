@@ -43,7 +43,7 @@
     applyTheme(document.body.classList.contains('light-theme') ? 'dark' : 'light');
   });
 
-  const onScroll = () => topbar?.classList.toggle('scrolled', window.scrollY > 12);
+  const onScroll = () => ((v1) => v1 == null ? undefined : v1.classList.toggle('scrolled', window.scrollY > 12))(topbar);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 })();
