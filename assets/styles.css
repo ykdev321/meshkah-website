@@ -803,6 +803,98 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .modal-head h2 { margin: 4px 0 0; color: var(--ink); font-family: var(--serif); font-size: 29px; font-weight: 400; line-height: 1.3; }
 .modal-head p { max-width: 540px; margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.8; }
 .modal-note { margin: 14px 2px 0; display: flex; align-items: center; gap: 7px; color: var(--muted-2); font-size: 8.5px; line-height: 1.7; }
+
+/* ------------------------------------------------------------
+   Download dialog: file size, duration and a preview player (v8.7.1)
+   ------------------------------------------------------------ */
+.download-card { width: min(540px, 100%); }
+.download-card .modal-head h2 { font-size: 26px; }
+.download-hero { margin-top: 17px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.download-hero-card {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), .085), rgba(var(--accent-rgb), .022));
+}
+.download-hero-label { color: var(--muted-2); font-size: 9px; letter-spacing: .02em; }
+.download-hero-value { color: var(--accent-strong); font-family: var(--serif); font-size: 23px; font-weight: 400; line-height: 1.35; }
+.download-hero-value.is-loading { color: var(--muted); font-family: var(--sans); font-size: 10.5px; line-height: 2.9; }
+.download-rows { margin: 11px 0 0; display: grid; }
+.download-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--rule); }
+.download-row:last-child { border-bottom: 0; }
+.download-row dt { color: var(--muted); font-size: 10px; }
+.download-row dd { margin: 0; color: var(--ink-soft); font-size: 12px; text-align: end; }
+.download-preview {
+  margin-top: 13px;
+  padding: 12px 14px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .028);
+}
+.download-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 9.5px; }
+.download-preview-state { color: var(--accent); font-size: 9px; }
+.download-preview-bar { margin-top: 10px; display: flex; align-items: center; gap: 13px; }
+.download-play {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(var(--accent-rgb), .45);
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), .12);
+  color: var(--accent-strong);
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s, transform .2s;
+}
+.download-play:hover { background: rgba(var(--accent-rgb), .22); border-color: rgba(var(--accent-rgb), .7); transform: translateY(-1px); }
+.download-play svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+.download-track { flex: 1; min-width: 0; }
+.download-track input[type=range] {
+  width: 100%;
+  height: 5px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(to left, var(--accent) var(--fill, 0%), rgba(255, 255, 255, .14) var(--fill, 0%));
+  outline-offset: 3px;
+  cursor: pointer;
+}
+html.lang-en .download-track input[type=range] { background: linear-gradient(to right, var(--accent) var(--fill, 0%), rgba(255, 255, 255, .14) var(--fill, 0%)); }
+.download-track input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .18);
+  cursor: pointer;
+}
+.download-track input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .18);
+  cursor: pointer;
+}
+.download-times { margin-top: 6px; display: flex; justify-content: space-between; color: var(--muted-2); font-size: 9px; font-variant-numeric: tabular-nums; }
+.download-actions { margin-top: 15px; display: flex; gap: 9px; }
+.download-actions .btn { flex: 1; }
+.download-actions .btn-primary { flex: 1.5; }
+.download-actions .btn.loading { opacity: .7; pointer-events: none; }
+@media (max-width: 520px) {
+  .download-card .modal-head h2 { font-size: 23px; }
+  .download-hero-value { font-size: 20px; }
+  .download-hero-value.is-loading { font-size: 10px; line-height: 3.2; }
+  .download-actions .btn { padding: 0 14px; font-size: 11.5px; }
+}
 .reciter-picker { margin-top: 16px; display: grid; gap: 14px; }
 .reciter-group { display: grid; gap: 6px; }
 .reciter-group-head { padding: 0 3px 6px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 8.5px; }

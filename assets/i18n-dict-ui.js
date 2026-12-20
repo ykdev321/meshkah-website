@@ -192,6 +192,7 @@ window.MESHKAH_I18N_UI = {
 'الصفحة السابقة': 'Previous page',
 'فتح السورة الحالية في المشغل': 'Open the current surah in the player',
 'تحميل ملف MP3 للسورة الحالية': 'Download the MP3 of the current surah',
+'تحميل السورة · الحجم والمدة والمعاينة': 'Download the surah · size, duration and preview',
 'تأكيد أنك قرأت هذه الصفحة': 'Confirm that you have read this page',
 'اقرأ عن موقع مشكاة': 'Read about Mishkat',
 'روابط الموقع': 'Site links',

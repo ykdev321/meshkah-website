@@ -1899,6 +1899,295 @@ function utf8(bytes) {
 
   const DIRECT_DOWNLOAD_MAX_BYTES = 200 * 1024 * 1024;
 
+  // ------------------------------------------------------------------
+  // Download dialog (v8.7.1): before anything is downloaded the user sees
+  // the reciter, the surah, the file type, the file size and the duration,
+  // and can listen to the recitation in a small preview player.
+  // ------------------------------------------------------------------
+  const DOWNLOAD_ESTIMATE_KBPS = 128; // the islamic.network editions are 128 kbps
+  const DOWNLOAD_NO_CORS_HOST = 'cdn.islamic.network';
+  const downloadDialog = { token: 0, size: 0, sizeFailed: false, duration: 0, durationFailed: false, approx: false, seeking: false };
+
+  function dialogIsEnglish() { return window.MESHKAH_LANG === 'en'; }
+  function dialogText(arabic, english) { return dialogIsEnglish() ? english : arabic; }
+  function dialogDigits(value) { return dialogIsEnglish() ? String(value) : toArabicDigits(String(value)); }
+  function setDialogText(selector, text) {
+    const element = $(selector);
+    if (element) element.textContent = text;
+  }
+  function formatFileSize(bytes, approximate) {
+    const megabytes = bytes / (1024 * 1024);
+    const digits = megabytes >= 100 ? String(Math.round(megabytes)) : megabytes >= 10 ? megabytes.toFixed(1) : megabytes.toFixed(2);
+    const value = dialogIsEnglish() ? digits : digits.replace('.', '٫');
+    return (approximate ? '≈ ' : '') + dialogDigits(value) + dialogText(' ميجابايت', ' MB');
+  }
+  function formatClock(seconds) {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const rest = total % 60;
+    const two = value => (value < 10 ? '0' + value : String(value));
+    return dialogDigits(hours > 0 ? hours + ':' + two(minutes) + ':' + two(rest) : minutes + ':' + two(rest));
+  }
+  function estimateAudioBytes(seconds) { return Math.round(seconds * DOWNLOAD_ESTIMATE_KBPS * 1000 / 8); }
+  function surahEnglishName(surah) {
+    // The interface dictionary first, so the dialog uses the same English name
+    // as the rest of the site (Al-Kahf, not "The Cave").
+    const dictionary = window.MESHKAH_SURAH_EN || {};
+    return dictionary[surah.name] || surah.name_translation || surah.name_en || surah.name;
+  }
+  function surahTitleText(surah) {
+    if (!surah) return '';
+    if (dialogIsEnglish()) return 'Surah ' + surahEnglishName(surah);
+    return 'سورة ' + surah.name;
+  }
+  function anyDialogLayerOpen() {
+    return ['#reciter-dialog', '#page-index-dialog', '#search-overlay'].some(selector => {
+      const element = $(selector);
+      return Boolean(element) && !element.hidden;
+    }) || state.focusMode;
+  }
+  function updateDownloadSize() {
+    const value = $('#download-size-value');
+    if (!value) return;
+    if (downloadDialog.size) {
+      downloadDialog.approx = false;
+      value.textContent = formatFileSize(downloadDialog.size, false);
+      value.classList.remove('is-loading');
+    } else if (downloadDialog.sizeFailed && downloadDialog.duration) {
+      // No readable Content-Length: the size is estimated from the duration.
+      downloadDialog.approx = true;
+      value.textContent = formatFileSize(estimateAudioBytes(downloadDialog.duration), true);
+      value.classList.remove('is-loading');
+    } else if (downloadDialog.sizeFailed && downloadDialog.durationFailed) {
+      value.textContent = dialogText('غير متاح', 'Not available');
+      value.classList.remove('is-loading');
+    } else {
+      value.textContent = dialogText('جارٍ حساب الحجم…', 'Checking the size…');
+      value.classList.add('is-loading');
+    }
+  }
+  function updateDownloadBitrate() {
+    const slot = $('#download-preview-state');
+    if (!slot) return;
+    const bytes = downloadDialog.size || (downloadDialog.duration ? estimateAudioBytes(downloadDialog.duration) : 0);
+    if (!bytes || !downloadDialog.duration) return;
+    const kbps = Math.round(bytes * 8 / downloadDialog.duration / 1000);
+    slot.textContent = (downloadDialog.approx ? '≈ ' : '') + dialogDigits(kbps) + dialogText(' كيلوبت/ث', ' kbps');
+  }
+  // A HEAD request gives the exact byte count on the hosts that allow CORS.
+  // cdn.islamic.network sends no CORS header, so those editions fall back to
+  // an estimate from the duration at their published 128 kbps.
+  function readDownloadSize(url, token) {
+    if (url.indexOf('//' + DOWNLOAD_NO_CORS_HOST + '/') !== -1) {
+      // That host sends no CORS header at all, so the request would only fail.
+      downloadDialog.sizeFailed = true;
+      updateDownloadSize();
+      updateDownloadBitrate();
+      return;
+    }
+    const request = fetch(url, { method: 'HEAD', mode: 'cors' }).then(response => {
+      if (!response.ok) return 0;
+      return Number(response.headers.get('content-length')) || 0;
+    }).catch(() => 0);
+    const timeout = new Promise(resolve => setTimeout(() => resolve(-1), 9000));
+    Promise.race([request, timeout]).then(result => {
+      if (downloadDialog.token !== token) return;
+      if (result > 0) { downloadDialog.size = result; downloadDialog.sizeFailed = false; }
+      else { downloadDialog.sizeFailed = true; }
+      updateDownloadSize();
+      updateDownloadBitrate();
+    });
+  }
+  function setPreviewPlaying(playing) {
+    const button = $('#download-preview-toggle');
+    if (!button) return;
+    button.classList.toggle('is-playing', playing);
+    button.setAttribute('aria-label', playing ? dialogText('إيقاف المعاينة', 'Pause the preview') : dialogText('تشغيل المعاينة', 'Play the preview'));
+    const icon = $('use', button);
+    if (icon) icon.setAttribute('href', playing ? '#i-pause' : '#i-play');
+  }
+  function updatePreviewProgress(ratioOverride) {
+    const preview = $('#download-preview-audio');
+    const seek = $('#download-preview-seek');
+    if (!preview || !seek) return;
+    const duration = Number(preview.duration) || downloadDialog.duration || 0;
+    const ratio = typeof ratioOverride === 'number' ? ratioOverride : (duration ? Math.min(1, preview.currentTime / duration) : 0);
+    seek.value = String(Math.round(ratio * 1000));
+    seek.style.setProperty('--fill', (ratio * 100).toFixed(2) + '%');
+    setDialogText('#download-preview-elapsed', formatClock(preview.currentTime));
+  }
+  async function toggleDownloadPreview() {
+    const preview = $('#download-preview-audio');
+    if (!preview) return;
+    if (!preview.paused) { preview.pause(); return; }
+    const main = $('#audio');
+    if (main && !main.paused) main.pause();
+    try {
+      await preview.play();
+    } catch (error) {
+      showToast(dialogText('تعذّر تشغيل المعاينة الآن. جرّب مرة أخرى.', 'The preview could not play now. Try again.'));
+    }
+  }
+  function openDownloadDialog() {
+    const dialog = $('#download-dialog');
+    if (!dialog) return;
+    const surah = getSurah(state.activeSurah);
+    const reciter = getReciter();
+    const url = getAudioUrl(state.activeSurah);
+    if (!surah || !reciter || !url) {
+      showToast('لا يتوفر رابط صوتي للسورة والقارئ المحددين.');
+      return;
+    }
+    downloadDialog.token += 1;
+    const token = downloadDialog.token;
+    downloadDialog.size = 0;
+    downloadDialog.sizeFailed = false;
+    downloadDialog.duration = 0;
+    downloadDialog.durationFailed = false;
+    downloadDialog.approx = false;
+    downloadDialog.seeking = false;
+
+    setDialogText('#download-dialog-eyebrow', dialogText('تحميل التلاوة', 'Download the recitation'));
+    setDialogText('#download-dialog-title', surahTitleText(surah));
+    setDialogText('#download-dialog-sub', dialogText('ملف صوتي واحد للسورة كاملة بصوت القارئ المختار. راجع التفاصيل واسمع قبل التنزيل.', 'One audio file for the whole surah, recited by the selected reciter. Check the details and listen before you download.'));
+    setDialogText('#download-size-label', dialogText('حجم الملف', 'File size'));
+    setDialogText('#download-duration-label', dialogText('المدة', 'Duration'));
+    setDialogText('#download-reciter-label', dialogText('القارئ', 'Reciter'));
+    setDialogText('#download-surah-label', dialogText('السورة', 'Surah'));
+    setDialogText('#download-type-label', dialogText('نوع الملف', 'File type'));
+    setDialogText('#download-preview-title', dialogText('معاينة قبل التنزيل', 'Listen before you download'));
+    setDialogText('#download-dialog-start-label', dialogText('تحميل الملف', 'Download the file'));
+    setDialogText('#download-dialog-cancel', dialogText('إلغاء', 'Cancel'));
+    setDialogText('#download-dialog-note', dialogText('التلاوة تُبث من مصدرها الأصلي، ويُحفظ الملف على جهازك بعد التنزيل.', 'The recitation streams from its original source; the file is saved to your device after the download.'));
+    setDialogText('#download-reciter-value', dialogIsEnglish() ? (reciter.name_en || reciter.name_ar) : reciter.name_ar);
+    const ayahCount = surah.array ? surah.array.length : 0;
+    setDialogText('#download-surah-value', dialogIsEnglish()
+      ? surahEnglishName(surah) + (ayahCount ? ' · ' + ayahCount + ' ayahs' : '')
+      : surah.name + (ayahCount ? ' · ' + toArabicDigits(ayahCount) + ' آيات' : ''));
+    setDialogText('#download-type-value', dialogText('MP3 · صوت', 'MP3 · audio'));
+
+    const sizeValue = $('#download-size-value');
+    if (sizeValue) { sizeValue.textContent = dialogText('جارٍ حساب الحجم…', 'Checking the size…'); sizeValue.classList.add('is-loading'); }
+    const durationValue = $('#download-duration-value');
+    if (durationValue) { durationValue.textContent = dialogText('جارٍ قراءة المدة…', 'Reading the duration…'); durationValue.classList.add('is-loading'); }
+    setDialogText('#download-preview-state', dialogText('جارٍ التجهيز…', 'Preparing…'));
+    setDialogText('#download-preview-elapsed', formatClock(0));
+    setDialogText('#download-preview-total', '—');
+    const seek = $('#download-preview-seek');
+    if (seek) { seek.value = '0'; seek.style.setProperty('--fill', '0%'); }
+
+    const startButton = $('#download-dialog-start');
+    if (startButton) { startButton.disabled = false; startButton.classList.remove('loading'); }
+    setPreviewPlaying(false);
+
+    const preview = $('#download-preview-audio');
+    if (preview) {
+      try { preview.pause(); } catch (_) {}
+      preview.removeAttribute('src');
+      try { preview.load(); } catch (_) {}
+      preview.preload = 'metadata';
+      preview.src = url;
+    }
+
+    dialog.hidden = false;
+    document.body.classList.add('dialog-open');
+    setTimeout(() => { const close = $('#download-dialog-close'); if (close) close.focus(); }, 30);
+
+    readDownloadSize(url, token);
+    setTimeout(() => {
+      if (downloadDialog.token !== token) return;
+      if (!downloadDialog.size) downloadDialog.sizeFailed = true;
+      if (!downloadDialog.duration) {
+        downloadDialog.durationFailed = true;
+        const durationSlot = $('#download-duration-value');
+        if (durationSlot) { durationSlot.textContent = dialogText('غير متاح', 'Not available'); durationSlot.classList.remove('is-loading'); }
+      }
+      updateDownloadSize();
+    }, 12000);
+  }
+  function closeDownloadDialog() {
+    const dialog = $('#download-dialog');
+    if (!dialog || dialog.hidden) return;
+    const preview = $('#download-preview-audio');
+    if (preview) {
+      try { preview.pause(); } catch (_) {}
+      preview.removeAttribute('src');
+      try { preview.load(); } catch (_) {}
+    }
+    setPreviewPlaying(false);
+    downloadDialog.token += 1;
+    dialog.hidden = true;
+    document.body.classList.toggle('dialog-open', anyDialogLayerOpen());
+    const trigger = $('#download-surah-audio');
+    if (trigger) trigger.focus();
+  }
+  async function startSurahDownload() {
+    const button = $('#download-dialog-start');
+    if (button) { button.disabled = true; button.classList.add('loading'); }
+    closeDownloadDialog();
+    try {
+      await downloadCurrentSurahAudio();
+    } finally {
+      if (button) { button.disabled = false; button.classList.remove('loading'); }
+    }
+  }
+  function setupDownloadDialog() {
+    const dialog = $('#download-dialog');
+    if (!dialog) return;
+    const trigger = $('#download-surah-audio');
+    if (trigger) trigger.addEventListener('click', openDownloadDialog);
+    $('#download-dialog-close').addEventListener('click', closeDownloadDialog);
+    $('#download-dialog-cancel').addEventListener('click', closeDownloadDialog);
+    const scrim = $('[data-close-download]');
+    if (scrim) scrim.addEventListener('click', closeDownloadDialog);
+    $('#download-dialog-start').addEventListener('click', startSurahDownload);
+    $('#download-preview-toggle').addEventListener('click', toggleDownloadPreview);
+
+    const preview = $('#download-preview-audio');
+    if (!preview) return;
+    preview.addEventListener('loadedmetadata', () => {
+      const duration = Number(preview.duration);
+      if (!duration || !isFinite(duration) || duration <= 0) return;
+      downloadDialog.duration = duration;
+      downloadDialog.durationFailed = false;
+      const durationSlot = $('#download-duration-value');
+      if (durationSlot) { durationSlot.textContent = formatClock(duration); durationSlot.classList.remove('is-loading'); }
+      setDialogText('#download-preview-total', formatClock(duration));
+      updateDownloadSize();
+      updateDownloadBitrate();
+    });
+    preview.addEventListener('error', () => {
+      if (!downloadDialog.duration) {
+        downloadDialog.durationFailed = true;
+        const durationSlot = $('#download-duration-value');
+        if (durationSlot) { durationSlot.textContent = dialogText('غير متاح', 'Not available'); durationSlot.classList.remove('is-loading'); }
+      }
+      setDialogText('#download-preview-state', dialogText('المعاينة غير متاحة الآن', 'Preview unavailable'));
+      updateDownloadSize();
+    });
+    preview.addEventListener('play', () => setPreviewPlaying(true));
+    preview.addEventListener('pause', () => setPreviewPlaying(false));
+    preview.addEventListener('ended', () => { setPreviewPlaying(false); try { preview.currentTime = 0; } catch (_) {} updatePreviewProgress(0); });
+    preview.addEventListener('timeupdate', () => { if (!downloadDialog.seeking) updatePreviewProgress(); });
+
+    const seek = $('#download-preview-seek');
+    if (!seek) return;
+    seek.addEventListener('input', () => {
+      downloadDialog.seeking = true;
+      const ratio = Number(seek.value) / 1000;
+      seek.style.setProperty('--fill', (ratio * 100).toFixed(2) + '%');
+      const duration = Number(preview.duration) || downloadDialog.duration || 0;
+      setDialogText('#download-preview-elapsed', formatClock(duration * ratio));
+    });
+    seek.addEventListener('change', () => {
+      const duration = Number(preview.duration) || downloadDialog.duration || 0;
+      if (duration > 0) { try { preview.currentTime = duration * Number(seek.value) / 1000; } catch (_) {} }
+      downloadDialog.seeking = false;
+      updatePreviewProgress();
+    });
+  }
+
   async function downloadCurrentSurahAudio() {
     const surah = getSurah(state.activeSurah);
     const reciter = getReciter();
@@ -2954,7 +3243,7 @@ function utf8(bytes) {
   $('#previous-page').addEventListener('click', () => goToPage(state.pageIndex));
   $('#next-page').addEventListener('click', () => goToPage(state.pageIndex + 2));
   $('#repeat-page').addEventListener('click', togglePageRepeat);
-  $('#download-surah-audio').addEventListener('click', downloadCurrentSurahAudio);
+  setupDownloadDialog();
   ((v1) => v1 == null ? undefined : v1.addEventListener('click', () => {
     if (offlineDownloadState.running) {
       offlineDownloadState.paused = !offlineDownloadState.paused;
@@ -3240,6 +3529,7 @@ function utf8(bytes) {
     const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
     if (event.key === 'Escape') {
       if (!$('#search-overlay').hidden) { closeSearch(); return; }
+      if (!$('#download-dialog').hidden) { closeDownloadDialog(); return; }
       if (!$('#reciter-dialog').hidden) { closeReciterDialog(); return; }
       if (!$('#page-index-dialog').hidden) { closePageIndex(); return; }
       if (state.focusMode) { setFocusMode(false); return; }
