@@ -1,7 +1,7 @@
 // Mishkat v8.7 — pinned text. The Quran text, mushaf page layouts, tafsir and hadith are served from a permanent
 // cache (PINNED_CACHE) only after their SHA-256 matches data/integrity/manifest.json, and are never refreshed or edited.
 // The manifest itself is pinned by MANIFEST_SHA256 below (written by tools/build-integrity.py).
-const CACHE_NAME = 'mishkat-app-v8-7-0-pinned';
+const CACHE_NAME = 'mishkat-app-v8-7-1-pinned';
 const PINNED_CACHE = 'mishkat-pinned-v1';
 const MANIFEST_SHA256 = 'e5163b26e798428dfb983b427edcba48dd2e6d709dd55c8ba44b5d5ef746de35';
 const MANIFEST_PATH = 'data/integrity/manifest.json';

@@ -255,7 +255,7 @@
 <button class="page-tool" id="previous-page" title="الصفحة السابقة"><svg class="mirror-icon"><use href="#i-next"></use></svg><span>السابقة</span></button>
 <button aria-pressed="false" class="page-tool repeat-page" id="repeat-page" title="تكرار الصفحة"><svg><use href="#i-repeat"></use></svg><span>تكرار الصفحة</span></button>
 <button class="page-tool" id="open-in-surah-player" title="فتح السورة الحالية في المشغل"><svg><use href="#i-headphones"></use></svg><span>الفتح في مشغل السور</span></button>
-<button class="page-tool download-audio" id="download-surah-audio" title="تحميل ملف MP3 للسورة الحالية"><svg><use href="#i-download"></use></svg><span>تحميل السورة</span></button>
+<button class="page-tool download-audio" id="download-surah-audio" title="تحميل السورة · الحجم والمدة والمعاينة"><svg><use href="#i-download"></use></svg><span>تحميل السورة</span></button>
 <button class="page-tool" id="focus-page-btn" title="الشاشة كاملة — تكبير صفحة المصحف"><svg><use href="#i-expand"></use></svg><span>الشاشة كاملة</span></button>
 <button class="page-tool next-page" id="next-page" title="الصفحة التالية"><span>الصفحة التالية</span><svg><use href="#i-next"></use></svg></button>
 <button aria-pressed="false" class="page-tool page-read-confirm" id="confirm-page-read" title="تأكيد أنك قرأت هذه الصفحة"><svg><use href="#i-check"></use></svg><span>أنهيت قراءة الصفحة</span></button></div>
@@ -367,5 +367,39 @@
 <p class="dashboard-note">ستُنشأ صورة PNG على جهازك. لا يُرسل اسمك أو سجل قراءتك إلى أي خادم.</p>
 <div class="progress-share-actions"><button class="btn btn-ghost" id="progress-share-cancel">إلغاء</button><button class="btn btn-primary" id="progress-share-generate"><svg><use href="#i-download"></use></svg><span>إنشاء الصورة</span></button></div>
 </section>
-</div></body>
+</div><div class="modal-layer" hidden="" id="download-dialog">
+<div class="modal-scrim" data-close-download=""></div>
+<section aria-labelledby="download-dialog-title" aria-modal="true" class="modal-card download-card glass-panel" role="dialog">
+<header class="modal-head">
+<div><span class="eyebrow"><span class="eyebrow-dot"></span><span id="download-dialog-eyebrow">تحميل التلاوة</span></span><h2 id="download-dialog-title">تحميل السورة</h2><p id="download-dialog-sub">ملف صوتي واحد للسورة كاملة بصوت القارئ المختار. راجع التفاصيل واسمع قبل التنزيل.</p></div>
+<button aria-label="إغلاق نافذة التحميل" class="icon-btn" id="download-dialog-close"><svg><use href="#i-close"></use></svg></button>
+</header>
+<div class="download-hero">
+<div class="download-hero-card"><span class="download-hero-label" id="download-size-label">حجم الملف</span><strong class="download-hero-value" id="download-size-value">—</strong></div>
+<div class="download-hero-card"><span class="download-hero-label" id="download-duration-label">المدة</span><strong class="download-hero-value" id="download-duration-value">—</strong></div>
+</div>
+<dl class="download-rows">
+<div class="download-row"><dt id="download-reciter-label">القارئ</dt><dd id="download-reciter-value">—</dd></div>
+<div class="download-row"><dt id="download-surah-label">السورة</dt><dd id="download-surah-value">—</dd></div>
+<div class="download-row"><dt id="download-type-label">نوع الملف</dt><dd id="download-type-value">MP3</dd></div>
+</dl>
+<div class="download-preview">
+<div class="download-preview-head"><span id="download-preview-title">معاينة قبل التنزيل</span><span class="download-preview-state" id="download-preview-state">جارٍ التجهيز…</span></div>
+<div class="download-preview-bar">
+<button aria-label="تشغيل المعاينة" class="download-play" id="download-preview-toggle" type="button"><svg><use href="#i-play"></use></svg></button>
+<div class="download-track">
+<input aria-label="موضع المعاينة" id="download-preview-seek" max="1000" min="0" type="range" value="0"/>
+<div class="download-times"><span id="download-preview-elapsed">٠:٠٠</span><span id="download-preview-total">—</span></div>
+</div>
+</div>
+</div>
+<div class="download-actions">
+<button class="btn btn-ghost" id="download-dialog-cancel" type="button">إلغاء</button>
+<button class="btn btn-primary" id="download-dialog-start" type="button"><svg><use href="#i-download"></use></svg><span id="download-dialog-start-label">تحميل الملف</span></button>
+</div>
+<p class="modal-note"><span class="live-dot"></span><span id="download-dialog-note">التلاوة تُبث من مصدرها الأصلي، ويُحفظ الملف على جهازك بعد التنزيل.</span></p>
+<audio id="download-preview-audio" preload="metadata"></audio>
+</section>
+</div>
+</body>
 </html>
