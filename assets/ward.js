@@ -264,6 +264,17 @@
     els.finishBtn.disabled = target === 0;
     els.addBtn.disabled = target === 0;
     els.finishLabel.textContent = target > 0 && done >= target ? T('الورد مكتمل', 'Portion complete') : T('خلّصت ورد النهارده', 'Finish today');
+
+    // A page confirmed by mistake is his to take back. The undo sits beside the two
+    // buttons and only appears while there is something to undo; the streak, the
+    // khatma ticks and the stats are all counted from the stored days, so each of
+    // them corrects itself the moment the number goes back down.
+    if (els.undo) {
+      const canUndo = !customToday && target > 0 && done > 0;
+      els.undo.hidden = !canUndo;
+      els.undo.disabled = !canUndo;
+      if (els.undoLabel) els.undoLabel.textContent = T('تراجع عن آخر صفحة', 'Undo the last page');
+    }
   }
 
   function renderStats() {
@@ -410,6 +421,23 @@
     save();
     renderAll();
     if (els.live) els.live.textContent = T('تم تسجيل ورد النهارده', 'Portion saved for today');
+  }
+
+  // One step back, one page at a time: a day finished by mistake comes back to
+  // «target − 1» on the first tap and keeps going down to nothing.
+  function undoOne() {
+    const today = dateKey();
+    const done = doneFor(today);
+    if (customFor(today) || done <= 0) return;
+    setDay(today, { done: done - 1 });
+    save();
+    renderAll();
+    if (els.live) {
+      const left = done - 1;
+      els.live.textContent = left > 0
+        ? T('تراجعنا عن آخر صفحة — باقي ' + num(left) + ' ' + unitLabel(state.unit, left), 'The last page is undone: ' + num(left) + ' ' + unitLabel(state.unit, left) + ' to go')
+        : T('تراجعنا عن آخر صفحة — ورد النهارده رجع من الأول', 'The last page is undone: today is back to the start');
+    }
   }
 
   // ---------- day sheet ----------
@@ -635,6 +663,8 @@
       ringOf: $('#ward-ring-of'),
       todayLine: $('#ward-today-line'),
       addBtn: $('#ward-add'),
+      undo: $('#ward-undo'),
+      undoLabel: $('#ward-undo-label'),
       addLabel: $('#ward-add-label'),
       finishBtn: $('#ward-finish'),
       finishLabel: $('#ward-finish span'),
@@ -701,6 +731,7 @@
 
     els.addBtn.addEventListener('click', addOne);
     els.finishBtn.addEventListener('click', finishToday);
+    if (els.undo) els.undo.addEventListener('click', undoOne);
 
     paintTheme(savedTheme() === 'light');
     const themeBtn = $('#theme-toggle');

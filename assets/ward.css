@@ -103,6 +103,9 @@ body.light-theme .ward-ring-center strong.is-word { color: var(--ward-green-deep
 }
 .ward-btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .ward-btn:active { transform: scale(.96); }
+/* a button that is not available yet is gone, not just invisible */
+.ward-btn[hidden] { display: none; }
+.ward-undo { font-size: 11.5px; }
 .ward-btn-primary {
   border-color: transparent;
   background: linear-gradient(180deg, #f7e7bd, #e9d3a0);
